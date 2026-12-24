@@ -589,7 +589,7 @@ impl Sanaga {
             ui.set_max_width(560.0);
             ui.add(Label::new(RichText::new(m).size(14.0).color(th.sub)).wrap());
             ui.add_space(18.0);
-            let b = egui::Button::new(RichText::new(tr("Actualiser")).color(Color32::WHITE).size(14.0)).fill(th.accent).corner_radius(CornerRadius::same(16)).min_size(vec2(120.0, 34.0));
+            let b = egui::Button::new(RichText::new(tr("Actualiser")).color(th.on_accent).size(14.0)).fill(th.accent).corner_radius(CornerRadius::same(16)).min_size(vec2(120.0, 34.0));
             if ui.add(b).clicked() {
                 retry = true;
             }

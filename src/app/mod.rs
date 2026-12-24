@@ -6,6 +6,7 @@ mod aitools;
 mod assistant;
 mod bookmarks;
 mod buttons;
+mod capsule;
 mod chrome;
 mod containers;
 mod crashes;

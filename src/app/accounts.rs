@@ -161,7 +161,7 @@ impl Sanaga {
                         if ui.button(tr("Pas maintenant")).clicked() {
                             keep = false;
                         }
-                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE)).fill(th.accent);
+                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent);
                         if ui.add(save).clicked() {
                             keep = false;
                             let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
@@ -194,7 +194,7 @@ impl Sanaga {
                         }
                         for u in users.iter().take(3) {
                             let label = if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) };
-                            let b = egui::Button::new(RichText::new(label).color(Color32::WHITE)).fill(th.accent);
+                            let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(th.accent);
                             if ui.add(b).clicked() {
                                 keep = false;
                                 let (tab, site, u) = (*tab, site.clone(), u.clone());
@@ -438,7 +438,7 @@ impl Sanaga {
                         });
                     });
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(Color32::WHITE)).fill(th.accent);
+                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(th.on_accent)).fill(th.accent);
                         if ui.add(b).clicked() {
                             toggle = Some(e.id.clone());
                             review_done = true;

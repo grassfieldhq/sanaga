@@ -97,7 +97,7 @@ impl Sanaga {
                 ui.horizontal(|ui| {
                     if dir.is_some()
                         && ui
-                            .add(egui::Button::new(RichText::new(tr("Nouvelle demande")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(150.0, 32.0)).corner_radius(CornerRadius::same(10)))
+                            .add(egui::Button::new(RichText::new(tr("Nouvelle demande")).color(th.on_accent)).fill(th.accent).min_size(vec2(150.0, 32.0)).corner_radius(CornerRadius::same(10)))
                             .clicked()
                     {
                         *f = SkillForm { page: true, open: true, ..Default::default() };
@@ -133,7 +133,7 @@ impl Sanaga {
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let ready = !skills::slug(&f.name).is_empty() && !f.prompt.trim().is_empty() && !f.busy;
-                    let b = egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE))
+                    let b = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent))
                         .fill(if ready { th.accent } else { th.sub })
                         .min_size(vec2(130.0, 32.0))
                         .corner_radius(CornerRadius::same(10));

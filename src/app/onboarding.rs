@@ -165,7 +165,7 @@ impl Sanaga {
                                 ui.add_space(12.0);
                                 if ui
                                     .add(
-                                        egui::Button::new(RichText::new(tr("Importer maintenant")).color(Color32::WHITE))
+                                        egui::Button::new(RichText::new(tr("Importer maintenant")).color(th.on_accent))
                                             .fill(th.accent)
                                             .min_size(vec2(180.0, 34.0))
                                             .corner_radius(CornerRadius::same(10)),
@@ -210,7 +210,7 @@ impl Sanaga {
                         _ => {
                             title(ui, Icon::StarFilled, tr("Tout est prêt"), tr("Faites de Sanaga votre navigateur, ou gardez celui de maintenant."));
                             if ui
-                                .add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(180.0, 34.0)).corner_radius(CornerRadius::same(10)))
+                                .add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(th.on_accent)).fill(th.accent).min_size(vec2(180.0, 34.0)).corner_radius(CornerRadius::same(10)))
                                 .clicked()
                             {
                                 make_default = true;
@@ -235,7 +235,7 @@ impl Sanaga {
             }
             let label = if step + 1 == STEPS { tr("Commencer") } else { tr("Continuer") };
             let nr = Rect::from_min_size(pos2(row.right() - 130.0, row.top()), vec2(130.0, 34.0));
-            if ui.put(nr, egui::Button::new(RichText::new(label).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(10))).clicked() {
+            if ui.put(nr, egui::Button::new(RichText::new(label).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(10))).clicked() {
                 if step + 1 == STEPS {
                     finish = true;
                 } else {

@@ -39,7 +39,7 @@ impl Sanaga {
 
     /// A shortcut named by the window itself (the keyboard's play / pause keys).
     pub fn run_command(&mut self, name: &str) {
-        self.run_shortcut(name);
+        self.menu_action(name);
     }
 
     /// The keyboard's play / pause key: for the tab that is heard, else the

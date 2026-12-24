@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::migrate::{self, Source};
-use eframe::egui::{Align, Color32, Layout, Margin, RichText};
+use eframe::egui::{Align, Layout, Margin, RichText};
 
 thread_local! {
     /// The other browsers found on this computer (see `Kept`).
@@ -163,7 +163,7 @@ impl Sanaga {
                             ui.label(RichText::new(what).size(12.0).color(th.sub));
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            let b = egui::Button::new(RichText::new(tr("Importer")).color(Color32::WHITE)).fill(th.accent);
+                            let b = egui::Button::new(RichText::new(tr("Importer")).color(th.on_accent)).fill(th.accent);
                             if ui.add_enabled(!busy, b).clicked() {
                                 go = Some(s.clone());
                             }

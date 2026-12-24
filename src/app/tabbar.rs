@@ -7,7 +7,7 @@
 
 use super::chrome::focus_ring;
 use super::chrome::site_badge;
-use super::toolbar::{click_area, named_tab, spinner, window_buttons, window_drag};
+use super::toolbar::{click_area, named_tab, spinner, window_drag};
 use super::*;
 use crate::icons::{self, Icon};
 use eframe::egui::{Align2, Color32, Sense};
@@ -43,9 +43,11 @@ impl Sanaga {
         });
 
         let cy = full.center().y;
-        let mut left = full.left() + 8.0;
+        let (mut left, mut right_edge) = (full.left() + 8.0, full.right());
         if self.window_buttons_in() == super::layout::WindowButtonsIn::TabRow {
-            left = window_buttons(ui, full.left() + 18.0, cy) + 14.0;
+            let (l, r) = self.window_controls(ui, full, th);
+            left = l.max(left);
+            right_edge = r;
         }
         let plus_d = TRACK_H;
         // the tabs shown: pinned first, then tabs and group labels (Chrome)
@@ -55,7 +57,7 @@ impl Sanaga {
         self.group_label_rects.clear();
         let pinned_n = order.iter().filter(|&&i| self.tabs[i].pinned).count();
         let normal_n = (order.len() - pinned_n).max(1) as f32;
-        let right_full = full.right() - 8.0 - plus_d - 6.0;
+        let right_full = right_edge - 8.0 - plus_d - 6.0;
         // too many tabs to show their titles: arrows at both ends of the track
         // and a button with their number (it opens the list of all tabs)
         let fits = |right: f32| (right - left - pinned_n as f32 * PIN_W - labels_w) / normal_n >= MIN_W;
@@ -338,7 +340,7 @@ impl Sanaga {
         ui.set_clip_rect(saved_clip);
 
         // the round + after the track
-        let pr = Rect::from_center_size(pos2(full.right() - 8.0 - plus_d / 2.0, cy), vec2(plus_d, plus_d));
+        let pr = Rect::from_center_size(pos2(right_edge - 8.0 - plus_d / 2.0, cy), vec2(plus_d, plus_d));
         let presp = ui.interact(pr, egui::Id::new("tabbar-plus"), Sense::click());
         ui.painter().circle_filled(pr.center(), plus_d / 2.0, if presp.hovered() { th.track.gamma_multiply(1.6) } else { th.track });
         focus_ring(ui, &presp, pr.shrink(2.0), plus_d / 2.0, th);

@@ -209,7 +209,7 @@ impl Sanaga {
                             let c = pos2(cell.center().x, cell.top() + 21.0);
                             let resp = ui.interact(cell, egui::Id::new(("share-to", k)), Sense::click());
                             let fill = if resp.hovered() { th.accent } else { th.omnibox };
-                            let ink = if resp.hovered() { Color32::WHITE } else { th.text };
+                            let ink = if resp.hovered() { th.on_accent } else { th.text };
                             ui.painter().circle_filled(c, 21.0, fill);
                             match icon {
                                 Some(i) => icons::paint(ui.painter(), Rect::from_center_size(c, vec2(18.0, 18.0)), *i, ink),

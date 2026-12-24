@@ -12,6 +12,10 @@ pub struct SystemLook {
     pub accent: String,
     /// Dark appearance now?
     pub dark: bool,
+    /// The window's buttons are on the right (Settings › Desktop and Dock).
+    pub controls_right: bool,
+    /// Accessibility › Increase contrast.
+    pub increase_contrast: bool,
 }
 
 fn config_file() -> Option<PathBuf> {
@@ -56,7 +60,28 @@ pub fn parse(text: &str, hour: u32) -> Option<SystemLook> {
         "auto" => !(7..19).contains(&hour),
         _ => true,
     };
-    Some(SystemLook { accent: accent.unwrap_or_else(|| "multicolor".into()), dark })
+    let controls_right = object(text, "windows").and_then(|o| crate::ai::json_string(o, "controlsSide")).as_deref() == Some("right");
+    let increase_contrast = object(text, "accessibility").is_some_and(|o| is_true(o, "increaseContrast"));
+    Some(SystemLook { accent: accent.unwrap_or_else(|| "multicolor".into()), dark, controls_right, increase_contrast })
+}
+
+/// What is inside the object named `key` (one that holds no other object).
+fn object<'a>(text: &'a str, key: &str) -> Option<&'a str> {
+    let name = format!("\"{key}\"");
+    text.match_indices(&name).find_map(|(i, m)| {
+        let inside = text[i + m.len()..].trim_start().strip_prefix(':')?.trim_start().strip_prefix('{')?;
+        Some(&inside[..inside.find('}').unwrap_or(inside.len())])
+    })
+}
+
+/// `"key": true` in this object?
+fn is_true(object: &str, key: &str) -> bool {
+    object.split_once(&format!("\"{key}\"")).and_then(|(_, after)| after.trim_start().strip_prefix(':')).is_some_and(|v| v.trim_start().starts_with("true"))
+}
+
+/// Another desktop's high-contrast theme (GNOME: Accessibility › High contrast).
+pub fn high_contrast_theme() -> bool {
+    crate::shell::active() && gtk::Settings::default().and_then(|s| s.gtk_theme_name()).is_some_and(|name| name.to_lowercase().contains("highcontrast"))
 }
 
 /// A string value of `key` directly in the top object (not inside another).
@@ -113,10 +138,22 @@ mod tests {
     #[test]
     fn reads_grassfield_settings() {
         let text = r#"{ "icons": {"mode": "default", "folderColor": "accent", "appearance": "x"}, "accent": { "color": "orange" }, "appearance": "light", "z": 1 }"#;
-        assert_eq!(parse(text, 12), Some(SystemLook { accent: "orange".into(), dark: false }));
+        assert_eq!(parse(text, 12), Some(SystemLook { accent: "orange".into(), dark: false, controls_right: false, increase_contrast: false }));
         let auto = r#"{ "appearance": "auto" }"#;
         assert!(parse(auto, 22).unwrap().dark);
         assert!(!parse(auto, 10).unwrap().dark);
         assert_eq!(parse("{}", 12).unwrap().accent, "multicolor");
+    }
+
+    #[test]
+    fn reads_the_side_of_the_buttons_and_the_contrast() {
+        let text = r#"{ "windows": { "titlebarDoubleClick": "fill", "controlsSide": "right" }, "accessibility": {"reduceMotion": false, "increaseContrast": true} }"#;
+        let look = parse(text, 12).unwrap();
+        assert!(look.controls_right && look.increase_contrast);
+        // the words in another object, or a value that is not one, change nothing
+        let other = parse(r#"{ "windows": { "controlsSide": "left" }, "accessibility": { "increaseContrast": "true" }, "x": { "controlsSide": "right" } }"#, 12).unwrap();
+        assert!(!other.controls_right && !other.increase_contrast);
+        let bare = parse("{}", 12).unwrap();
+        assert!(!bare.controls_right && !bare.increase_contrast);
     }
 }

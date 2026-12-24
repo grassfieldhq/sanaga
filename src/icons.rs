@@ -401,22 +401,24 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
     }
 }
 
-/// Sanaga's logo, in the family of Grassfield's apps: a rounded square in
-/// Grassfield green (lighter at the top), with the Sanaga river flowing across.
-/// The icon's colours the person can choose (Settings › Appearance): name,
-/// top and bottom of the square, the upper wave.
-pub const ICON_STYLES: [(&str, [u8; 3], [u8; 3], [u8; 3]); 5] = [
-    ("Prairie", [0x5F, 0xB8, 0x66], [0x3B, 0x87, 0x44], [0xD8, 0xF5, 0xDA]),
-    ("Océan", [0x5A, 0xA2, 0xF0], [0x2A, 0x5D, 0xB0], [0xD6, 0xE8, 0xFD]),
-    ("Crépuscule", [0xF6, 0xA3, 0x5C], [0xD2, 0x53, 0x2A], [0xFD, 0xE3, 0xCF]),
-    ("Nuit", [0x4A, 0x51, 0x60], [0x1C, 0x1F, 0x26], [0xC9, 0xD1, 0xDD]),
-    ("Lavande", [0xB3, 0x9D, 0xFB], [0x6D, 0x3F, 0xD9], [0xE9, 0xE1, 0xFE]),
+/// Sanaga's logo, in the family of Grassfield's apps: a rounded square lit
+/// from the top, with the river the browser is named after winding down
+/// between its banks. The icon's colours the person can choose (Settings ›
+/// Appearance): name, top and bottom of the square. The first is the
+/// default: the blue of a lake (green is the Store's).
+pub const ICON_STYLES: [(&str, [u8; 3], [u8; 3]); 6] = [
+    ("Fleuve", [0x4F, 0x8B, 0xB0], [0x26, 0x4C, 0x69]),
+    ("Océan", [0x5A, 0xA2, 0xF0], [0x2A, 0x5D, 0xB0]),
+    ("Crépuscule", [0xF6, 0xA3, 0x5C], [0xD2, 0x53, 0x2A]),
+    ("Nuit", [0x4A, 0x51, 0x60], [0x1C, 0x1F, 0x26]),
+    ("Lavande", [0xB3, 0x9D, 0xFB], [0x6D, 0x3F, 0xD9]),
+    ("Prairie", [0x5F, 0xB8, 0x66], [0x3B, 0x87, 0x44]),
 ];
 
 /// The icon style in use (index in `ICON_STYLES`).
 pub static ICON_STYLE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-fn style() -> (&'static str, [u8; 3], [u8; 3], [u8; 3]) {
+fn style() -> (&'static str, [u8; 3], [u8; 3]) {
     ICON_STYLES[(ICON_STYLE.load(std::sync::atomic::Ordering::Relaxed) as usize).min(ICON_STYLES.len() - 1)]
 }
 
@@ -424,20 +426,71 @@ fn f3(c: [u8; 3]) -> [f32; 3] {
     [c[0] as f32, c[1] as f32, c[2] as f32]
 }
 
+/// The river's middle, from its spring to the shore, and half its width, as
+/// parts of the logo's size.
+const RIVER: [(f32, f32, f32); 9] = [
+    (0.615, 0.144, 0.017),
+    (0.558, 0.202, 0.023),
+    (0.389, 0.288, 0.037),
+    (0.375, 0.394, 0.048),
+    (0.577, 0.481, 0.063),
+    (0.683, 0.591, 0.081),
+    (0.567, 0.712, 0.102),
+    (0.423, 0.837, 0.131),
+    (0.327, 0.962, 0.160),
+];
+/// The shore: the river ends there, level.
+const SHORE: f32 = 0.827;
+/// The near bank: a darker ground under this line (left, middle, right).
+const BANK: [f32; 3] = [0.44, 0.40, 0.42];
+const BANK_SHADE: f32 = 0.2;
+/// The corner of the square (`radius.tileRatio` of Grassfield's tokens).
+const CORNER: f32 = 0.225;
+
+/// The river as a smooth line: its middle and half its width, step by step.
+fn river() -> Vec<(f32, f32, f32)> {
+    const STEPS: usize = 10;
+    let last = RIVER.len() - 1;
+    let mut out = Vec::with_capacity(last * STEPS + 1);
+    for k in 0..last {
+        let (a, b, c, d) = (RIVER[k.saturating_sub(1)], RIVER[k], RIVER[k + 1], RIVER[(k + 2).min(last)]);
+        for i in 0..STEPS + usize::from(k + 1 == last) {
+            let t = i as f32 / STEPS as f32;
+            let at = |a: f32, b: f32, c: f32, d: f32| 0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t * t * t);
+            out.push((at(a.0, b.0, c.0, d.0), at(a.1, b.1, c.1, d.1), at(a.2, b.2, c.2, d.2)));
+        }
+    }
+    out
+}
+
+/// How high the near bank is at `t` (0 to 1 across the logo).
+fn bank_y(t: f32) -> f32 {
+    let [a, b, c] = BANK;
+    // (a swell through the three heights)
+    a + (c - a) * t + (b - (a + c) / 2.0 + 0.05) * (PI * t).sin() + 0.035 * (2.0 * PI * t).sin()
+}
+
 /// The logo as an SVG picture in a style, with an optional badge (an emoji,
-/// for a profile's own launcher).
+/// for a profile's own launcher). `packaging/sanaga.svg` is this, in the
+/// default style.
 pub fn logo_svg(style_index: usize, badge: &str) -> String {
-    let (_, top, bottom, wave) = ICON_STYLES[style_index.min(ICON_STYLES.len() - 1)];
+    let (_, top, bottom) = ICON_STYLES[style_index.min(ICON_STYLES.len() - 1)];
     let hex = |c: [u8; 3]| format!("#{:02X}{:02X}{:02X}", c[0], c[1], c[2]);
-    let pts = |k: f32| {
-        (0..=48)
-            .map(|i| {
-                let t = 0.14 + 0.72 * i as f32 / 48.0;
-                format!("{:.2},{:.2}", 8.96 + t * 238.08, 8.96 + wave_y(t, k) * 238.08)
-            })
-            .collect::<Vec<_>>()
-            .join(" ")
-    };
+    // the square is 224 of the picture's 256: as large as the other icons of a Dock
+    let at = |v: f32| 16.0 + v * 224.0;
+    let line = river();
+    let mut left = Vec::with_capacity(line.len());
+    let mut right = Vec::with_capacity(line.len());
+    for (i, (x, y, w)) in line.iter().enumerate() {
+        let (a, b) = (line[i.saturating_sub(1)], line[(i + 1).min(line.len() - 1)]);
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let len = dx.hypot(dy).max(1e-6);
+        left.push(format!("{:.1},{:.1}", at(x - dy / len * w), at(y + dx / len * w)));
+        right.push(format!("{:.1},{:.1}", at(x + dy / len * w), at(y - dx / len * w)));
+    }
+    right.reverse();
+    left.append(&mut right);
+    let bank: Vec<String> = (0..=24).map(|i| i as f32 / 24.0).map(|t| format!("{:.1},{:.1}", at(t), at(bank_y(t)))).collect();
     let badge_svg = if badge.trim().is_empty() {
         String::new()
     } else {
@@ -445,82 +498,99 @@ pub fn logo_svg(style_index: usize, badge: &str) -> String {
         format!("<circle cx=\"196\" cy=\"196\" r=\"54\" fill=\"#FFFFFF\" stroke=\"{}\" stroke-width=\"6\"/><text x=\"196\" y=\"214\" font-size=\"60\" text-anchor=\"middle\">{b}</text>", hex(bottom))
     };
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient></defs>\
-<rect x=\"8.96\" y=\"8.96\" width=\"238.08\" height=\"238.08\" rx=\"54.76\" fill=\"url(#g)\"/>\
-<polyline points=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"20.24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\
-<polyline points=\"{}\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"20.24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>{badge_svg}</svg>\n",
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient>\
+<clipPath id=\"s\"><rect x=\"16\" y=\"16\" width=\"224\" height=\"224\" rx=\"{:.1}\"/></clipPath><clipPath id=\"w\"><rect x=\"16\" y=\"16\" width=\"224\" height=\"{:.1}\"/></clipPath></defs>\
+<rect x=\"16\" y=\"16\" width=\"224\" height=\"224\" rx=\"{:.1}\" fill=\"url(#g)\"/>\
+<polygon clip-path=\"url(#s)\" points=\"{} 240,240 16,240\" fill=\"#000000\" fill-opacity=\"{BANK_SHADE}\"/>\
+<polygon clip-path=\"url(#w)\" points=\"{}\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\
+<rect x=\"17\" y=\"17\" width=\"222\" height=\"222\" rx=\"{:.1}\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.35\" stroke-width=\"2\"/>{badge_svg}</svg>\n",
         hex(top),
         hex(bottom),
-        pts(WAVES[0].0),
-        hex(wave),
-        pts(WAVES[1].0)
+        224.0 * CORNER,
+        224.0 * SHORE,
+        224.0 * CORNER,
+        bank.join(" "),
+        left.join(" "),
+        224.0 * CORNER - 1.0,
     )
-}
-
-/// The river's two waves: (height from the middle, thickness), as parts of the
-/// logo's size; the upper one light mint, the lower one white.
-const WAVES: [(f32, f32, [u8; 3]); 2] = [(-0.11, 0.085, [0xD8, 0xF5, 0xDA]), (0.13, 0.085, [0xFF, 0xFF, 0xFF])];
-
-fn wave_y(t: f32, k: f32) -> f32 {
-    // t: 0..1 across the logo; result: height as a part of the size
-    0.5 + k + (t * PI * 2.0 - PI * 0.35).sin() * 0.075
 }
 
 /// The logo drawn in Sanaga's interface (`radius` = half its size).
 pub fn logo(p: &Painter, center: Pos2, radius: f32) {
-    let size = radius * 2.0;
-    let rect = Rect::from_center_size(center, vec2(size, size));
-    let corner = (size * 0.23).min(255.0) as u8;
-    // the green, lighter at the top: a gradient mesh clipped by rounded corners
-    p.rect_filled(rect, egui::CornerRadius::same(corner), lerp_col(0.5));
-    let inner = rect.shrink2(vec2(0.0, size * 0.12));
-    let mut mesh = egui::Mesh::default();
-    let top = lerp_col(0.0);
-    let bottom = lerp_col(1.0);
-    let band = Rect::from_min_max(pos2(rect.left() + size * 0.0, inner.top()), pos2(rect.right(), inner.bottom()));
-    mesh.colored_vertex(band.left_top(), top);
-    mesh.colored_vertex(band.right_top(), top);
-    mesh.colored_vertex(band.right_bottom(), bottom);
-    mesh.colored_vertex(band.left_bottom(), bottom);
-    mesh.add_triangle(0, 1, 2);
-    mesh.add_triangle(0, 2, 3);
-    p.rect_filled(Rect::from_min_max(rect.left_top(), pos2(rect.right(), inner.top() + 1.0)), egui::CornerRadius { nw: corner, ne: corner, sw: 0, se: 0 }, top);
-    p.rect_filled(Rect::from_min_max(pos2(rect.left(), inner.bottom() - 1.0), rect.right_bottom()), egui::CornerRadius { nw: 0, ne: 0, sw: corner, se: corner }, bottom);
-    p.add(Shape::mesh(mesh));
-    let (_, _, _, wave) = style();
-    for (k, w, col) in [(WAVES[0].0, WAVES[0].1, wave), WAVES[1]] {
-        let pts: Vec<Pos2> = (0..=48)
-            .map(|i| {
-                let t = 0.14 + 0.72 * i as f32 / 48.0;
-                pos2(rect.left() + t * size, rect.top() + wave_y(t, k) * size)
-            })
-            .collect();
-        p.add(Shape::line(pts, Stroke::new(size * w, Color32::from_rgb(col[0], col[1], col[2]))));
-        // round ends
-        for t in [0.14f32, 0.86] {
-            p.circle_filled(pos2(rect.left() + t * size, rect.top() + wave_y(t, k) * size), size * w / 2.0, Color32::from_rgb(col[0], col[1], col[2]));
-        }
-    }
+    logo_in(p, center, radius, ICON_STYLE.load(std::sync::atomic::Ordering::Relaxed) as usize);
 }
 
-fn lerp_col(t: f32) -> Color32 {
-    let (_, top, bottom, _) = style();
-    let (top, bottom) = (f3(top), f3(bottom));
-    let c = |i: usize| (top[i] + (bottom[i] - top[i]) * t) as u8;
-    Color32::from_rgb(c(0), c(1), c(2))
+/// The same in one of the styles of `ICON_STYLES`.
+pub fn logo_in(p: &Painter, center: Pos2, radius: f32, style_index: usize) {
+    let (_, top, bottom) = ICON_STYLES[style_index.min(ICON_STYLES.len() - 1)];
+    let (from, to) = (f3(top), f3(bottom));
+    let lerp_col = |t: f32| {
+        let c = |i: usize| (from[i] + (to[i] - from[i]) * t) as u8;
+        Color32::from_rgb(c(0), c(1), c(2))
+    };
+    let size = radius * 2.0;
+    let rect = Rect::from_center_size(center, vec2(size, size));
+    let corner = (size * CORNER).min(255.0) as u8;
+    // the ground, lighter at the top: a smooth edge, and the gradient on it
+    // (a mesh in the square's own shape, half a pixel inside that edge)
+    p.rect_filled(rect, egui::CornerRadius::same(corner), lerp_col(0.5));
+    let inner = rect.shrink(0.5 / p.ctx().pixels_per_point());
+    let mut mesh = egui::Mesh::default();
+    mesh.colored_vertex(inner.center(), lerp_col(0.5));
+    let r = inner.width() * CORNER;
+    let corners = [(inner.left() + r, inner.top() + r, 2.0), (inner.right() - r, inner.top() + r, 3.0), (inner.right() - r, inner.bottom() - r, 0.0), (inner.left() + r, inner.bottom() - r, 1.0)];
+    for (cx, cy, from) in corners {
+        for i in 0..=8 {
+            let at = pos2(cx, cy) + egui::Vec2::angled((from + i as f32 / 8.0) * PI / 2.0) * r;
+            mesh.colored_vertex(at, lerp_col((at.y - rect.top()) / size));
+        }
+    }
+    let n = mesh.vertices.len() as u32 - 1;
+    for i in 0..n {
+        mesh.add_triangle(0, 1 + i, 1 + (i + 1) % n);
+    }
+    p.add(Shape::mesh(mesh));
+    // the near bank, a shade darker (its lower corners are the square's)
+    let at = |x: f32, y: f32| rect.min + vec2(x, y) * size;
+    let shade = Color32::from_black_alpha((BANK_SHADE * 255.0) as u8);
+    let mut ground = egui::Mesh::default();
+    for i in 0..=16u32 {
+        let t = i as f32 / 16.0;
+        let cut = CORNER - (CORNER * CORNER - (CORNER - t.min(1.0 - t).min(CORNER)).powi(2)).max(0.0).sqrt();
+        ground.colored_vertex(at(t, bank_y(t)), shade);
+        ground.colored_vertex(at(t, 1.0 - cut), shade);
+        if i > 0 {
+            let k = 2 * i;
+            ground.add_triangle(k - 2, k - 1, k);
+            ground.add_triangle(k - 1, k, k + 1);
+        }
+    }
+    p.add(Shape::mesh(ground));
+    // the river: discs side by side along its middle, cut level at the shore
+    let water = p.with_clip_rect(p.clip_rect().intersect(Rect::from_min_max(rect.min, at(1.0, SHORE))));
+    let line = river();
+    for pair in line.windows(2) {
+        let ((x0, y0, w0), (x1, y1, w1)) = (pair[0], pair[1]);
+        // (close enough to one another for their size to read as one band)
+        let n = (((x1 - x0).hypot(y1 - y0) / (w0 * 0.35)).ceil() as usize).max(1);
+        for i in 0..n {
+            let t = i as f32 / n as f32;
+            water.circle_filled(at(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t), (w0 + (w1 - w0) * t) * size, Color32::WHITE);
+        }
+    }
 }
 
 /// RGBA pixels for the window and launcher icon (same logo, with a little
 /// margin like the other Grassfield icons), drawn with smooth edges.
 pub fn window_icon(size: u32) -> egui::IconData {
-    let (_, top, bottom, wave) = style();
+    let (_, top, bottom) = style();
     let (logo_top, logo_bottom) = (f3(top), f3(bottom));
-    let waves = [(WAVES[0].0, WAVES[0].1, wave), WAVES[1]];
+    let line = river();
     let mut rgba = vec![0u8; (size * size * 4) as usize];
     let s = size as f32;
-    let margin = s * 0.035;
+    let margin = s * 0.0625;
     let box_size = s - 2.0 * margin;
-    let radius = box_size * 0.23;
+    let radius = box_size * CORNER;
     const SS: u32 = 4; // samples per side, for smooth edges
     for y in 0..size {
         for x in 0..size {
@@ -544,18 +614,11 @@ pub fn window_icon(size: u32) -> egui::IconData {
                     for (i, c) in col.iter_mut().enumerate() {
                         *c = logo_top[i] + (logo_bottom[i] - logo_top[i]) * v;
                     }
-                    for (k, w, wc) in waves {
-                        if (0.14..=0.86).contains(&u)
-                            || ((u - 0.14).abs() * box_size).hypot((v - wave_y(0.14, k)) * box_size) < w * box_size / 2.0
-                            || ((u - 0.86).abs() * box_size).hypot((v - wave_y(0.86, k)) * box_size) < w * box_size / 2.0
-                        {
-                            let uu = u.clamp(0.14, 0.86);
-                            let d = (v - wave_y(uu, k)).abs();
-                            let end = ((u - uu) * box_size).hypot(d * box_size);
-                            if (uu == u && d < w / 2.0) || (uu != u && end < w * box_size / 2.0) {
-                                col = [wc[0] as f32, wc[1] as f32, wc[2] as f32];
-                            }
-                        }
+                    if v > bank_y(u) {
+                        col = col.map(|c| c * (1.0 - BANK_SHADE));
+                    }
+                    if v < SHORE && line.iter().any(|(rx, ry, w)| (u - rx).hypot(v - ry) < *w) {
+                        col = [255.0; 3];
                     }
                     acc[0] += col[0];
                     acc[1] += col[1];
@@ -573,4 +636,30 @@ pub fn window_icon(size: u32) -> egui::IconData {
         }
     }
     egui::IconData { rgba, width: size, height: size }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The icon the packages install is the logo as Sanaga draws it.
+    /// (`SANAGA_WRITE_ICON=1 cargo test packaged` writes it again.)
+    #[test]
+    fn the_packaged_icon_is_the_logo() {
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/packaging/sanaga.svg");
+        let logo = logo_svg(0, "");
+        if std::env::var_os("SANAGA_WRITE_ICON").is_some() {
+            std::fs::write(file, &logo).unwrap();
+        }
+        assert_eq!(std::fs::read_to_string(file).unwrap(), logo);
+    }
+
+    #[test]
+    fn the_river_stays_inside_the_square() {
+        let line = river();
+        assert!(line.iter().filter(|r| r.1 - r.2 < SHORE).all(|(x, y, w)| x - w > 0.1 && x + w < 0.9 && *y > 0.1 && *w > 0.0));
+        assert!((0..=20).map(|i| bank_y(i as f32 / 20.0)).all(|y| (0.3..0.6).contains(&y)));
+        // a badge is written as text, never as a picture's markup
+        assert!(logo_svg(3, "<b>&").contains("&lt;b>&amp;"));
+    }
 }

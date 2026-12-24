@@ -179,7 +179,7 @@ impl Sanaga {
                             reset = true;
                         }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.add(egui::Button::new(RichText::new(tr("Terminé")).color(Color32::WHITE)).fill(th.accent)).clicked() {
+                            if ui.add(egui::Button::new(RichText::new(tr("Terminé")).color(th.on_accent)).fill(th.accent)).clicked() {
                                 close = true;
                             }
                         });

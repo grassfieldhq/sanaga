@@ -490,7 +490,7 @@ fn menu_line(ui: &mut Ui, mark: Mark, label: &str, keys: &str) -> bool {
     if hovered {
         ui.painter().rect_filled(r, CornerRadius::same(6), accent);
     }
-    let col = if hovered { Color32::WHITE } else { ui.visuals().text_color() };
+    let col = if hovered { crate::theme::ink_on(accent) } else { ui.visuals().text_color() };
     match mark {
         Mark::Icon(icon) => icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 14.0, r.center().y), vec2(13.0, 13.0)), icon, col),
         Mark::Dot(dot) => {

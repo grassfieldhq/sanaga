@@ -94,7 +94,7 @@ impl Sanaga {
                             remove = true;
                         }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.add(egui::Button::new(RichText::new(tr("OK")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(72.0, 28.0)).corner_radius(CornerRadius::same(8))).clicked() {
+                            if ui.add(egui::Button::new(RichText::new(tr("OK")).color(th.on_accent)).fill(th.accent).min_size(vec2(72.0, 28.0)).corner_radius(CornerRadius::same(8))).clicked() {
                                 done = true;
                             }
                         });
@@ -252,7 +252,7 @@ impl Sanaga {
                             ui.add(TextEdit::singleline(&mut self.bm_edit.0).hint_text(tr("Nom")).desired_width(f32::INFINITY));
                             ui.add(TextEdit::singleline(&mut self.bm_edit.1).hint_text(tr("Adresse")).desired_width(f32::INFINITY));
                             ui.horizontal(|ui| {
-                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked()
+                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked()
                                     || ui.input(|x| x.key_pressed(Key::Enter))
                                 {
                                     save = Some((i, self.bm_edit.0.clone(), self.bm_edit.1.clone()));

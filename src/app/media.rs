@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::icons::{self, Icon};
-use eframe::egui::{Align, Color32, Layout, RichText, Sense};
+use eframe::egui::{Align, Layout, RichText, Sense};
 use std::sync::atomic::Ordering as AtomicOrdering;
 
 /// Install progress: nothing yet, running, done, failed.
@@ -60,7 +60,7 @@ impl Sanaga {
                 }
                 match state {
                     DONE => {
-                        if ui.add(egui::Button::new(RichText::new(tr("Recharger")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                        if ui.add(egui::Button::new(RichText::new(tr("Recharger")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                             act = Some("reload");
                         }
                     }
@@ -73,7 +73,7 @@ impl Sanaga {
                             // (only this button, in Sanaga's own bar, starts it:
                             // never a page)
                             if crate::codecs::terminal().is_some()
-                                && ui.add(egui::Button::new(RichText::new(tr("Installer dans un terminal")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked()
+                                && ui.add(egui::Button::new(RichText::new(tr("Installer dans un terminal")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked()
                             {
                                 act = Some("install");
                             }
@@ -199,7 +199,7 @@ impl Sanaga {
                         ui.spinner();
                         ui.label(RichText::new(tr("Installation…")).color(th.sub));
                     } else {
-                        if crate::codecs::terminal().is_some() && ui.add(egui::Button::new(RichText::new(tr("Installer dans un terminal")).color(Color32::WHITE)).fill(th.accent)).clicked() {
+                        if crate::codecs::terminal().is_some() && ui.add(egui::Button::new(RichText::new(tr("Installer dans un terminal")).color(th.on_accent)).fill(th.accent)).clicked() {
                             act = Some("install");
                         }
                         if ui.button(tr("Copier la commande")).clicked() {

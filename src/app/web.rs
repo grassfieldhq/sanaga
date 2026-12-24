@@ -1080,7 +1080,7 @@ impl Sanaga {
                 if ui.button(tr("Arrêter l'essai")).clicked() {
                     act = Some(false);
                 }
-                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l'extension")).color(egui::Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l'extension")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                     act = Some(true);
                 }
             });

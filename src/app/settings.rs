@@ -862,7 +862,7 @@ impl Sanaga {
                 let tile = Rect::from_center_size(pos2(r.left() + 18.0, r.center().y), vec2(22.0, 22.0));
                 s.painter().rect_filled(tile, CornerRadius::same(6), sec.tile());
                 icons::paint(s.painter(), tile.shrink(5.0), sec.icon(), Color32::WHITE);
-                let col = if sel { Color32::WHITE } else { th.text };
+                let col = if sel { th.on_accent } else { th.text };
                 let clip = Rect::from_min_max(pos2(r.left() + 36.0, r.top()), pos2(r.right() - 6.0, r.bottom()));
                 s.painter().with_clip_rect(clip).fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, sec.label(), FontId::proportional(13.0), col);
                 if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
@@ -1099,7 +1099,7 @@ impl Sanaga {
             group(ui, th, "", |ui, rows| {
                 let label = if is_default { tr("Sanaga est votre navigateur par défaut.") } else { tr("Sanaga n'est pas votre navigateur par défaut.") };
                 rows.row(ui, tr("Navigateur par défaut"), label, false, |ui| {
-                    if !is_default && ui.add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked() {
+                    if !is_default && ui.add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked() {
                         acts.push(Act::MakeDefault);
                     }
                     if is_default {
@@ -1879,23 +1879,11 @@ impl Sanaga {
             group(ui, th, tr("Icône de l'application"), |ui, _rows| {
                 Frame::new().inner_margin(Margin::symmetric(10, 10)).show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        for (k, (name, top, bottom, _)) in crate::icons::ICON_STYLES.iter().enumerate() {
+                        for (k, (name, _, _)) in crate::icons::ICON_STYLES.iter().enumerate() {
                             let (r, resp) = ui.allocate_exact_size(vec2(84.0, 84.0), Sense::click());
                             focus_ring(ui, &resp, r, 10.0, th);
                             let tile = Rect::from_center_size(pos2(r.center().x, r.top() + 30.0), vec2(48.0, 48.0));
-                            let mut mesh = egui::Mesh::default();
-                            let (t, b) = (Color32::from_rgb(top[0], top[1], top[2]), Color32::from_rgb(bottom[0], bottom[1], bottom[2]));
-                            mesh.colored_vertex(tile.left_top(), t);
-                            mesh.colored_vertex(tile.right_top(), t);
-                            mesh.colored_vertex(tile.right_bottom(), b);
-                            mesh.colored_vertex(tile.left_bottom(), b);
-                            mesh.add_triangle(0, 1, 2);
-                            mesh.add_triangle(0, 2, 3);
-                            ui.painter().rect_filled(tile, CornerRadius::same(11), b);
-                            ui.painter().add(egui::Shape::mesh(mesh));
-                            for dy in [-6.0f32, 6.0] {
-                                ui.painter().line_segment([pos2(tile.left() + 9.0, tile.center().y + dy), pos2(tile.right() - 9.0, tile.center().y + dy - 3.0)], Stroke::new(4.0, Color32::WHITE));
-                            }
+                            crate::icons::logo_in(ui.painter(), tile.center(), 24.0, k);
                             if k == current {
                                 ui.painter().rect_stroke(tile.expand(3.0), CornerRadius::same(13), Stroke::new(2.0, th.accent), egui::StrokeKind::Outside);
                             }

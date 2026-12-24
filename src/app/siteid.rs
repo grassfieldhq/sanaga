@@ -50,7 +50,7 @@ impl Sanaga {
                     always = true;
                 }
                 for (k, w) in ways.iter().take(2).enumerate() {
-                    let b = if k == 0 { egui::Button::new(RichText::new(&w.label).color(Color32::WHITE)).fill(th.accent) } else { egui::Button::new(&w.label) };
+                    let b = if k == 0 { egui::Button::new(RichText::new(&w.label).color(th.on_accent)).fill(th.accent) } else { egui::Button::new(&w.label) };
                     if ui.add(b.corner_radius(CornerRadius::same(8))).clicked() {
                         open = Some(w.clone());
                     }
@@ -234,7 +234,7 @@ impl Sanaga {
                 ui.label(RichText::new(why).size(14.0).color(th.sub));
                 ui.add_space(26.0);
                 if let Some(first) = ways.first() {
-                    let b = egui::Button::new(RichText::new(&first.label).size(15.0).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(20)).min_size(vec2(260.0, 42.0));
+                    let b = egui::Button::new(RichText::new(&first.label).size(15.0).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(20)).min_size(vec2(260.0, 42.0));
                     if ui.add(b).clicked() {
                         open = Some(first.clone());
                     }

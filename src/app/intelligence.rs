@@ -366,7 +366,7 @@ impl Sanaga {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(RichText::new(tr("Trouvés sur cet ordinateur :")).color(th.text));
                             for t in &found {
-                                let b = egui::Button::new(RichText::new(tf("Utiliser {}", &[&t.name()])).color(Color32::WHITE)).fill(th.accent);
+                                let b = egui::Button::new(RichText::new(tf("Utiliser {}", &[&t.name()])).color(th.on_accent)).fill(th.accent);
                                 if ui.add(b).clicked() {
                                     use_tool = Some(*t);
                                 }
@@ -413,7 +413,7 @@ impl Sanaga {
             ui.horizontal(|ui| {
                 // (once one is written: the same button writes it again, in its place)
                 let label = if f.pending.is_some() { tr("Écrire à nouveau") } else { tr("Créer l'extension") };
-                let b = egui::Button::new(RichText::new(label).color(Color32::WHITE)).fill(if ready { th.accent } else { th.sub }).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
+                let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(if ready { th.accent } else { th.sub }).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
                 if ui.add_enabled(ready, b).clicked() {
                     create = true;
                 }
@@ -453,7 +453,7 @@ impl Sanaga {
                 if f.pending.is_some() {
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
+                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(th.on_accent)).fill(th.accent).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
                         if ui.add(b).clicked() {
                             enable = true;
                         }

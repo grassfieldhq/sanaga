@@ -212,7 +212,7 @@ impl Sanaga {
                             ui.add(TextEdit::singleline(&mut self.bm_edit.0).hint_text(tr("Nom")).desired_width(f32::INFINITY));
                             ui.add(TextEdit::singleline(&mut self.bm_edit.1).hint_text(tr("Adresse")).desired_width(f32::INFINITY));
                             ui.horizontal(|ui| {
-                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE)).fill(th.accent)).clicked() {
+                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent)).clicked() {
                                     acts.push(Do::SaveBookmark(i, self.bm_edit.0.clone(), self.bm_edit.1.clone()));
                                 }
                                 if ui.button(tr("Annuler")).clicked() {

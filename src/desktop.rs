@@ -1,4 +1,4 @@
-//! Sanaga draws its own title bar (window buttons in the toolbar, like Safari).
+//! Sanaga draws its own title bar (the window's buttons are in its toolbar: app/capsule.rs).
 //! This module tells the desktop not to add a second one, and lets the window
 //! be resized from its edges.
 
@@ -43,7 +43,7 @@ fn two_ints(s: &str) -> Option<(i64, i64)> {
 /// How Hyprland is told which window is meant: the window in use, by its
 /// address, when it is one of this Sanaga's — the person has just clicked
 /// in it — and this process otherwise. Naming the process alone, a second
-/// window's green button, F11 or drag acted on whichever window of Sanaga
+/// window's zoom button, F11 or drag acted on whichever window of Sanaga
 /// Hyprland found first.
 fn this_window(sock: &PathBuf) -> String {
     let pid = std::process::id();
@@ -274,7 +274,7 @@ fn window_geom(sock: &PathBuf, window: &str) -> Option<((i64, i64), (i64, i64))>
     Some((at, size))
 }
 
-/// Green button / double-click: fill the screen, or go back.
+/// Zoom button / double-click: fill the screen, or go back.
 /// Full screen (F11): the page takes the whole screen.
 pub fn toggle_fullscreen(ctx: &egui::Context, on: bool) {
     if let Some(sock) = hypr_socket() {
@@ -303,7 +303,7 @@ pub fn toggle_maximize(ctx: &egui::Context) {
     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(now));
 }
 
-/// Yellow button: put the window away.
+/// Minimise button: put the window away.
 pub fn minimize(ctx: &egui::Context) {
     if hypr_socket().is_some() && std::path::Path::new("/usr/share/grassfield/shell").exists() {
         // the desktop's own "minimize" (it acts on the active window: this one)

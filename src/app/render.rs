@@ -871,7 +871,7 @@ fn render_block(ui: &mut Ui, b: &Block, idx: usize, forms: &mut [crate::html::Fo
             }
         }
         Block::Button { form, label, name, value } => {
-            let b = egui::Button::new(RichText::new(label).size(base * 0.9).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(14));
+            let b = egui::Button::new(RichText::new(label).size(base * 0.9).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(14));
             if ui.add(b).clicked() {
                 rc.actions.push(Action::Submit { form: *form, button: Some((name.clone(), value.clone())) });
             }

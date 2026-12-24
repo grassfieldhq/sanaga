@@ -381,7 +381,7 @@ impl Sanaga {
                 if ui.button(tr("Autoriser cette fois")).clicked() {
                     answer = Some((true, false));
                 }
-                let b = egui::Button::new(RichText::new(tr("Toujours autoriser")).color(Color32::WHITE)).fill(th.accent);
+                let b = egui::Button::new(RichText::new(tr("Toujours autoriser")).color(th.on_accent)).fill(th.accent);
                 if ask.kind != "screen" && ui.add(b).clicked() {
                     answer = Some((true, true));
                 }
@@ -422,7 +422,7 @@ impl Sanaga {
                 if ui.button(tr("Ne pas autoriser")).clicked() {
                     answer = Some(false);
                 }
-                let b = egui::Button::new(RichText::new(tr("Autoriser")).color(Color32::WHITE)).fill(th.accent);
+                let b = egui::Button::new(RichText::new(tr("Autoriser")).color(th.on_accent)).fill(th.accent);
                 if ui.add(b).clicked() {
                     answer = Some(true);
                 }

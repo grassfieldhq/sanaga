@@ -165,7 +165,7 @@ impl Sanaga {
                         if resp.hovered() {
                             ui.painter().rect_filled(r, CornerRadius::same(7), th.accent);
                         }
-                        let col = if resp.hovered() { Color32::WHITE } else { th.text };
+                        let col = if resp.hovered() { th.on_accent } else { th.text };
                         let label = super::toolbar::toolbar_button_label(k);
                         let short = label.split(',').next().unwrap_or(label);
                         ui.painter().text(pos2(r.left() + 12.0, r.center().y), Align2::LEFT_CENTER, short, FontId::proportional(13.5), col);
@@ -257,8 +257,7 @@ impl Sanaga {
             }
         }
         let ready = !f.label.trim().is_empty() && !f.value.trim().is_empty();
-        if ui.add_enabled(ready, egui::Button::new(RichText::new(tr("Ajouter le bouton")).color(if ready { Color32::WHITE } else { th.sub })).fill(if ready { th.accent } else { th.track })).clicked()
-        {
+        if ui.add_enabled(ready, egui::Button::new(RichText::new(tr("Ajouter le bouton")).color(if ready { th.on_accent } else { th.sub })).fill(if ready { th.accent } else { th.track })).clicked() {
             let b = CustomButton { label: f.label.trim().to_string(), symbol: f.symbol.trim().to_string(), kind: f.kind, value: f.value.trim().to_string() };
             *f = ButtonForm::default();
             self.store.buttons.push(b);

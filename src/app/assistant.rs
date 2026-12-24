@@ -1363,7 +1363,7 @@ impl Sanaga {
                             if !waited {
                                 ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64((shown + ARM_DELAY - now).max(0.01)));
                             }
-                            let accept = ui.add_enabled(readable && waited, egui::Button::new(RichText::new(yes).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(9)));
+                            let accept = ui.add_enabled(readable && waited, egui::Button::new(RichText::new(yes).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(9)));
                             if accept.clicked() && accept_armed(shown, now, press, accept.clicked_by(egui::PointerButton::Primary)) {
                                 allow = Some(true);
                             }
@@ -1528,7 +1528,7 @@ impl Sanaga {
                     }
                 } else {
                     let ready = available.is_ok() && !a.input.trim().is_empty();
-                    let b = egui::Button::new(RichText::new(tr("Envoyer")).color(Color32::WHITE)).fill(if ready { th.accent } else { th.sub }).corner_radius(CornerRadius::same(9));
+                    let b = egui::Button::new(RichText::new(tr("Envoyer")).color(th.on_accent)).fill(if ready { th.accent } else { th.sub }).corner_radius(CornerRadius::same(9));
                     if ui.add_enabled(ready, b).clicked() || (ready && enter) {
                         send = true;
                     }

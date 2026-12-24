@@ -508,7 +508,7 @@ impl Sanaga {
                     });
                     ui.add_space(10.0);
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Créer et ouvrir")).color(Color32::WHITE)).fill(th.accent);
+                        let b = egui::Button::new(RichText::new(tr("Créer et ouvrir")).color(th.on_accent)).fill(th.accent);
                         if ui.add(b).clicked() {
                             create = true;
                         }

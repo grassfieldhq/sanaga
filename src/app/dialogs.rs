@@ -155,7 +155,7 @@ impl Sanaga {
                                 DialogKind::Login(_) => (tr("Se connecter"), tr("Annuler")),
                                 _ => (tr("OK"), tr("Annuler")),
                             };
-                            let b = egui::Button::new(RichText::new(ok_label).color(Color32::WHITE).size(13.5)).fill(th.accent).corner_radius(CornerRadius::same(10)).min_size(vec2(84.0, 32.0));
+                            let b = egui::Button::new(RichText::new(ok_label).color(th.on_accent).size(13.5)).fill(th.accent).corner_radius(CornerRadius::same(10)).min_size(vec2(84.0, 32.0));
                             if ui.add(b).clicked() {
                                 ok = true;
                             }

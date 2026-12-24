@@ -240,8 +240,7 @@ impl Sanaga {
             if !can_keep {
                 ui.label(RichText::new(tr("Une fenêtre d'invité ne garde pas d'outils.")).size(12.5).color(th.sub));
             } else if !f.open {
-                if ui.add(egui::Button::new(RichText::new(tr("Ajouter un serveur")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(160.0, 32.0)).corner_radius(CornerRadius::same(10))).clicked()
-                {
+                if ui.add(egui::Button::new(RichText::new(tr("Ajouter un serveur")).color(th.on_accent)).fill(th.accent).min_size(vec2(160.0, 32.0)).corner_radius(CornerRadius::same(10))).clicked() {
                     *f = McpForm { open: true, program: true, ..Default::default() };
                 }
             } else {
@@ -289,7 +288,7 @@ impl Sanaga {
                 ui.horizontal(|ui| {
                     let name = mcp::server_name(&f.name);
                     let ready = !name.is_empty() && !f.target.trim().is_empty();
-                    let b = egui::Button::new(RichText::new(tr("Ajouter")).color(Color32::WHITE))
+                    let b = egui::Button::new(RichText::new(tr("Ajouter")).color(th.on_accent))
                         .fill(if ready { th.accent } else { th.sub })
                         .min_size(vec2(120.0, 32.0))
                         .corner_radius(CornerRadius::same(10));

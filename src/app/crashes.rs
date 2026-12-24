@@ -6,7 +6,7 @@ use super::pages::centered_column;
 use super::*;
 use crate::crash::{self, Kind};
 use crate::icons::{self, Icon};
-use eframe::egui::{Align, Color32, Label, Layout, Margin, RichText, Sense};
+use eframe::egui::{Align, Label, Layout, Margin, RichText, Sense};
 
 thread_local! {
     /// The reports kept on this computer, as last read (see `Kept`).
@@ -72,7 +72,7 @@ impl Sanaga {
                 if ui.button(tr("Voir le rapport")).clicked() {
                     act = Some("report");
                 }
-                if lost > 0 && ui.add(egui::Button::new(RichText::new(tr("Rouvrir les onglets")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                if lost > 0 && ui.add(egui::Button::new(RichText::new(tr("Rouvrir les onglets")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                     act = Some("reopen");
                 }
             });
@@ -154,7 +154,7 @@ impl Sanaga {
                     ui.add(Label::new(RichText::new(r.text.trim_end()).monospace().size(12.0).color(th.sub)).wrap().selectable(true));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        if ui.add(egui::Button::new(RichText::new(tr("Envoyer sur GitHub…")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                        if ui.add(egui::Button::new(RichText::new(tr("Envoyer sur GitHub…")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                             send = Some(crash::issue_url(r));
                         }
                         let copied = self.crash_copied.as_ref().is_some_and(|(p, at)| *p == r.path && now - at < 2.0);
