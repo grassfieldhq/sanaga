@@ -978,10 +978,15 @@ pub fn shown_uri(v: &WebView) -> String {
 pub fn shortcut_key(display: Option<&gtk::gdk::Display>, keyval: gtk::gdk::Key, keycode: u32) -> gtk::gdk::Key {
     let ascii = |k: gtk::gdk::Key| k.to_unicode().filter(|c| c.is_ascii() && !c.is_ascii_control());
     // (arrows, F keys, Tab… and keys that already give a Latin character)
-    if keyval.to_unicode().is_none() || ascii(keyval).is_some() {
+    if keyval.to_unicode().is_none() || ascii(keyval).is_some_and(|c| !digit_row_sign(c)) {
         return keyval;
     }
     let others = display.and_then(|d| d.map_keycode(keycode)).unwrap_or_default();
+    // (&, ", ' and ( are 1, 3, 4 and 5 without Shift on an AZERTY keyboard:
+    // Ctrl with that key is that tab. On another keyboard they stay signs.)
+    if ascii(keyval).is_some() {
+        return others.iter().map(|(_, k)| *k).find(|k| ascii(*k).is_some_and(|c| c.is_ascii_digit())).unwrap_or(keyval);
+    }
     if let Some((_, k)) = others.iter().find(|(at, k)| at.level() == 0 && ascii(*k).is_some_and(|c| c.is_ascii_alphabetic())) {
         return *k;
     }
@@ -989,6 +994,12 @@ pub fn shortcut_key(display: Option<&gtk::gdk::Display>, keyval: gtk::gdk::Key, 
         return *k;
     }
     qwerty_letter(keycode).and_then(|c| gtk::gdk::Key::from_name(c.to_string())).unwrap_or(keyval)
+}
+
+/// A sign the digit keys of some keyboards give without Shift, and that is
+/// no shortcut of Sanaga's by itself (- and = are: they zoom).
+fn digit_row_sign(c: char) -> bool {
+    matches!(c, '&' | '"' | '\'' | '(' | ')' | '!' | '_')
 }
 
 /// The letter printed on this key of a QWERTY keyboard (`keycode`: the
