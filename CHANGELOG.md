@@ -60,6 +60,29 @@ The security review and the functional review of 0.6.0.
 - A message longer than 4 MB from an outside tools' server ends the call
   cleanly instead of being read whole into memory.
 
+### The window, in Grassfield's form
+- **The window's buttons are Grassfield's capsule**: one neutral capsule with
+  a cross, a bar and a rounded square, the same as in the system's apps and
+  title bars. (They were three coloured dots, told apart by colour alone.)
+  Close, minimise and zoom show the accent under the pointer, pale symbols in
+  a window behind the others, a stronger outline with Increase Contrast; Alt
+  turns zoom into full screen. The capsule goes to the right when Grassfield's
+  settings say so, and its lines fall on the screen's pixels at 100, 125, 150
+  and 200 %.
+- **Sanaga's menus are in the desktop's menu bar** (Grassfield, KDE): File,
+  Edit, View, History, Bookmarks, Tab and Tools, with their shortcuts, ticks
+  and greyed lines. A desktop without such a bar is left alone.
+- **Grassfield's current colours**: the window, the sidebar and the accents
+  are those of the system's design tokens. Words on the accent (main
+  buttons, the line pointed at in a menu) are dark on a light accent: white
+  was too pale on the dark look's green (2.8:1).
+- **A new icon**: a white river on lake blue, as large as the other icons of a
+  Dock. The green one stays in Settings › Appearance ("Meadow").
+
+### Fixed
+- **Ctrl+1 to Ctrl+9 on a French keyboard**: &, ", ' and ( are the digit
+  keys without Shift; Ctrl with them did nothing.
+
 ## [0.6.0] — 2026-11-17
 
 What the comparison with the Dia browser asked for
