@@ -1685,6 +1685,74 @@ fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBu
     });
 }
 
+/// A file downloaded in a private tab: the engine writes the address it came
+/// from in the file itself (and in the system's notes about files). A
+/// neutral mark takes its place: the file manager still asks before opening
+/// a program that comes from the Internet, and nothing says which site.
+/// (The engine writes it on its own time, just after the end: looked at
+/// again for a few seconds.)
+fn forget_origin(path: &Path) {
+    let path = path.to_path_buf();
+    let clean = |p: &Path| {
+        if let Err(e) = crate::guard::mark_download_unnamed(p) {
+            eprintln!("download mark: {e}");
+        }
+        let f = gtk::gio::File::for_path(p);
+        let noted =
+            f.query_info("metadata::download-uri", gtk::gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS, None::<&gtk::gio::Cancellable>).ok().and_then(|i| i.attribute_as_string("metadata::download-uri"));
+        if noted.is_some_and(|n| !n.is_empty()) {
+            let _ = f.set_attribute_string("metadata::download-uri", "", gtk::gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS, None::<&gtk::gio::Cancellable>);
+        }
+    };
+    clean(&path);
+    let left = Cell::new(20u32);
+    gtk::glib::timeout_add_local(Duration::from_millis(250), move || {
+        clean(&path);
+        left.set(left.get() - 1);
+        if left.get() == 0 {
+            gtk::glib::ControlFlow::Break
+        } else {
+            gtk::glib::ControlFlow::Continue
+        }
+    });
+}
+
+/// Runs in the engine's PDF reader (pdf.js, in a frame of its own origin
+/// that no page can be): hands it a search asked by Sanaga, and says how
+/// many it found in the whole document and which one is shown.
+const PDF_FIND_JS: &str = r#"(function () {
+  if (location.protocol !== 'webkit-pdfjs-viewer:') return;
+  var listening = false;
+  window.addEventListener('message', function (e) {
+    var ask = e.data && e.data.sanagaFind, app = window.PDFViewerApplication;
+    if (!ask || e.source !== window.parent || !app || !app.eventBus) return;
+    var tell = function (c, over) { window.parent.postMessage({ sanagaFound: [c ? c.current : 0, c ? c.total : 0, over ? 1 : 0] }, '*'); };
+    if (!listening) {
+      listening = true;
+      app.eventBus.on('updatefindmatchescount', function (x) { tell(x.matchesCount, false); });
+      // (state 3: still reading the document)
+      app.eventBus.on('updatefindcontrolstate', function (x) { tell(x.matchesCount, x.state !== 3); });
+    }
+    if (!ask.q) return app.eventBus.dispatch('findbarclose', { source: window });
+    app.eventBus.dispatch('find', { source: window, type: ask.again ? 'again' : '', query: ask.q, caseSensitive: false, entireWord: false, highlightAll: true, findPrevious: ask.back, matchDiacritics: false });
+  });
+})();"#;
+
+/// Runs in Sanaga's world of the page around the reader: passes a search to
+/// it, and its answers back.
+const PDF_ASK_JS: &str = r#"function (ask) {
+  var frame = document.querySelector('iframe');
+  if (!frame || !frame.contentWindow) return;
+  if (!window.__sanagaPdf) {
+    window.__sanagaPdf = true;
+    window.addEventListener('message', function (e) {
+      var found = e.source === frame.contentWindow && e.data && e.data.sanagaFound;
+      if (found) window.ipc.postMessage('pdf:' + found.map(Number).join('/'));
+    });
+  }
+  frame.contentWindow.postMessage({ sanagaFind: ask }, '*');
+}"#;
+
 /// The JavaScript world of Sanaga's own scripts. The page's scripts (and
 /// any frame inside it) can't see it, can't replace its functions and can't
 /// reach its message channel: only Sanaga's scripts, run in the top frame,
@@ -1719,6 +1787,8 @@ fn add_scripts(ucm: &UserContentManager, own: &[&str], page: &[&str]) {
     for js in page {
         ucm.add_script(&UserScript::new(js, UserContentInjectedFrames::TopFrame, UserScriptInjectionTime::Start, &[], &[]));
     }
+    // (the engine's PDF reader only: an origin no site can have)
+    ucm.add_script(&UserScript::new(PDF_FIND_JS, UserContentInjectedFrames::AllFrames, UserScriptInjectionTime::Start, &["webkit-pdfjs-viewer://*/*"], &[]));
 }
 
 /// How long a key press in the page vouches for the shortcut message that
@@ -2487,6 +2557,9 @@ impl PageView {
     /// next match (the one before when `backwards`).
     pub fn find(&self, text: &str, backwards: bool, fresh: bool) {
         use webkit6::FindOptions;
+        if self.shows_pdf() {
+            return self.find_in_pdf(text, backwards, fresh);
+        }
         let Some(find) = self.view.find_controller() else { return };
         let fresh = fresh || find.search_text().as_deref() != Some(text);
         self.find_fresh.set(fresh);
@@ -2502,8 +2575,25 @@ impl PageView {
             find.search_next();
         }
     }
+    /// The page shown is a PDF, drawn by the engine's reader.
+    fn shows_pdf(&self) -> bool {
+        let kind = self.view.main_resource().and_then(|r| r.response()).and_then(|r| r.mime_type());
+        kind.is_some_and(|k| k.eq_ignore_ascii_case("application/pdf"))
+    }
+
+    /// Find in a PDF: asked of the reader, which searches the whole
+    /// document. (The engine's own search sees only the pages already
+    /// drawn, and covers the words it finds.) The answer comes as
+    /// "pdf:3/97" (`PDF_ASK_JS`).
+    fn find_in_pdf(&self, text: &str, backwards: bool, fresh: bool) {
+        let _ = self.evaluate_own(&format!("({PDF_ASK_JS})({{ q: {}, back: {backwards}, again: {} }})", crate::guard::js_str(text), !fresh));
+    }
+
     /// The search is over: the marks leave the page.
     pub fn find_done(&self) {
+        if self.shows_pdf() {
+            return self.find_in_pdf("", false, true);
+        }
         if let Some(find) = self.view.find_controller() {
             find.search_finish();
         }

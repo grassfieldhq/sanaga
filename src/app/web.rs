@@ -144,6 +144,12 @@ pub(super) enum WebEvent {
         at: u32,
         of: Option<u32>,
     },
+    /// Find in a PDF: which match is shown, and how many were found so far.
+    FoundInPdf {
+        tab: u64,
+        at: u32,
+        of: u32,
+    },
 }
 
 /// Forwards Sanaga's keyboard shortcuts while the page has the keyboard.
@@ -276,6 +282,15 @@ pub(super) struct PageMaker {
     automation: bool,
 }
 
+/// The PDF reader's answer to a search, "3/97/1": which one is shown, how
+/// many there are, and whether it has read the whole document. Nothing while
+/// it is still looking for a first one.
+fn pdf_found(said: &str) -> Option<(u32, u32)> {
+    let mut n = said.split('/').map(|x| x.parse::<u32>().ok());
+    let (at, of, over) = (n.next()??, n.next()??, n.next()??);
+    (of > 0 || over == 1).then_some((at.min(of), of))
+}
+
 impl PageMaker {
     /// The engine of a container: its own cookies, logins and site data.
     pub(super) fn container_engine(&self, name: &str) -> Option<crate::page::Engine> {
@@ -335,6 +350,8 @@ impl PageMaker {
                         WebEvent::Tool { tab: id, what: what.to_string(), arg: arg.to_string() }
                     } else if let Some(rest) = body.strip_prefix("tr:") {
                         WebEvent::Translate { tab: id, msg: rest.to_string() }
+                    } else if let Some((at, of)) = body.strip_prefix("pdf:").and_then(pdf_found) {
+                        WebEvent::FoundInPdf { tab: id, at, of }
                     } else if body == "form:dirty" || body == "form:clean" {
                         WebEvent::FormDirty { tab: id, dirty: body == "form:dirty" }
                     } else if let Some(share) = body.strip_prefix("scr:").and_then(|s| s.parse::<f32>().ok()) {
@@ -608,6 +625,13 @@ impl Sanaga {
                     self.find_at = None;
                     self.find_counted = false;
                 }
+                self.find_fresh = false;
+            }
+            // (the reader counts as it reads: each answer replaces the last)
+            WebEvent::FoundInPdf { tab, at, of } => {
+                self.find_web = Some((tab, of));
+                self.find_at = (at > 0).then_some((tab, at));
+                self.find_counted = true;
                 self.find_fresh = false;
             }
             WebEvent::FoundAt { tab, at, of } => {
