@@ -526,8 +526,9 @@ impl Sanaga {
                         // its name, colour and this window's language and look
                         let st = &self.store.settings;
                         let first = format!(
-                            "language={}\ntheme={}\naccent={}\nprofile_name={}\nprofile_color={}\n",
+                            "language={}\nlanguage_chosen={}\ntheme={}\naccent={}\nprofile_name={}\nprofile_color={}\n",
                             st.language,
+                            if st.language == crate::i18n::AUTO { 0 } else { 1 },
                             st.theme,
                             st.accent,
                             self.new_profile_name.trim().replace('\n', " "),

@@ -1114,8 +1114,9 @@ impl Sanaga {
             any = true;
             group(ui, th, "", |ui, rows| {
                 rows.row(ui, tr("Langue"), "Language · Idioma · Sprache", false, |ui| {
-                    let opts: Vec<(&str, &str)> = crate::i18n::LANGUAGES.iter().map(|(c, n)| (*c, *n)).collect();
-                    let cur = opts.iter().find(|o| o.0 == st.language).map(|o| o.0).unwrap_or("en");
+                    let opts = crate::i18n::choices();
+                    let opts: Vec<(&str, &str)> = opts.iter().map(|(c, n)| (*c, n.as_str())).collect();
+                    let cur = opts.iter().find(|o| o.0 == st.language).map(|o| o.0).unwrap_or(crate::i18n::AUTO);
                     if let Some(code) = popup(ui, "language", cur, &opts) {
                         st.language = code.to_string();
                         changed = true;
@@ -1200,9 +1201,15 @@ impl Sanaga {
                     }
                 });
                 if mode == 2 {
-                    rows.row(ui, tr("Adresse du proxy"), if wrong { tr("Cette adresse n’est pas celle d’un proxy : rien ne part tant qu’elle n’est pas corrigée.") } else { "" }, false, |ui| {
-                        changed |= finished_field(ui, &mut st.proxy, "socks5://127.0.0.1:9050", 240.0);
-                    });
+                    rows.row(
+                        ui,
+                        tr("Adresse du proxy"),
+                        if wrong { tr("Cette adresse n’est pas celle d’un proxy : rien ne part tant qu’elle n’est pas corrigée.") } else { "" },
+                        false,
+                        |ui| {
+                            changed |= finished_field(ui, &mut st.proxy, "socks5://127.0.0.1:9050", 240.0);
+                        },
+                    );
                 }
                 // (a distribution's package: its updates bring new versions)
                 if crate::net::looks_for_updates() {
