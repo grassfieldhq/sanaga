@@ -49,12 +49,13 @@ mod tabs;
 mod toolbar;
 mod tools;
 mod translate;
+mod unread;
 mod web;
 
 pub use web::web_engine_available;
 
 use crate::html::{Document, Form};
-use crate::i18n::{tf, tr};
+use crate::i18n::{tf, tn, tr};
 use crate::net::{self, NetMsg};
 use crate::store::{Engine, Store};
 use crate::theme::{theme, Theme};
@@ -2361,6 +2362,11 @@ impl Sanaga {
         if self.translation_bar_visible() {
             egui::Panel::top("translationbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.translation_bar(ui, &th);
+            });
+        }
+        if self.unread_bar_visible() {
+            egui::Panel::top("unreadbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
+                self.unread_bar(ui, &th);
             });
         }
         if self.crash_bar_visible() {
