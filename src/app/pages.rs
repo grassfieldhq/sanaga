@@ -529,7 +529,7 @@ impl Sanaga {
                 }
             });
             ui.add_space(16.0);
-            ui.add(Label::new(RichText::new(tr("Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.")).color(th.text)).wrap());
+            ui.add(Label::new(RichText::new(tr("Sanaga affiche les sites avec WebKit, un moteur web mature. Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.")).color(th.text)).wrap());
             ui.add_space(10.0);
             if ui.link(tr("Revoir la page de bienvenue")).clicked() {
                 open_welcome = true;

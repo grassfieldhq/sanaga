@@ -1553,7 +1553,7 @@ impl Sanaga {
                 changed |= rows.switch(ui, tr("HTTPS d’abord"), tr("Les sites sont demandés en https ; en http seulement s’ils n’ont pas https"), &mut st.https_first);
                 changed |= rows.switch(ui, tr("Laisser les sites demander à envoyer des notifications"), tr("Désactivé : leurs demandes sont refusées sans vous déranger"), &mut st.notif_prompts);
             });
-            footnote(ui, th, tr("Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre (comme dans Safari). Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets."));
+            footnote(ui, th, tr("Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre. Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets."));
             if !permissions.is_empty() {
                 group(ui, th, tr("Autorisations des sites"), |ui, rows| {
                     for (site, kind, allowed) in &permissions {
