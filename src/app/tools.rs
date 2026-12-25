@@ -219,7 +219,7 @@ impl Sanaga {
         // page sends by itself (a video it can't play, an answer, the error
         // page's buttons) never pull a background tab to the front
         if let Some(i) = self.tab_index(tab) {
-            if !matches!(what, "zap-done" | "pip-info" | "media-unsupported" | "probe" | "safe" | "tls-allow" | "danger-allow" | "no-webrtc") {
+            if !matches!(what, "zap-done" | "pip-info" | "media-unsupported" | "probe" | "safe" | "set-clock" | "tls-allow" | "danger-allow" | "no-webrtc") {
                 self.active = i;
             }
         }
@@ -261,6 +261,13 @@ impl Sanaga {
                             let _ = w.load_url(&e.url, true);
                         }
                     }
+                }
+            }
+            "set-clock" => {
+                let showing = self.tab_shows(tab);
+                let ok = self.error_pages.get(&tab).is_some_and(|e| e.shown && showing.as_deref() == Some(e.url.as_str()) && super::errors::error_action_arg(arg, e.token).is_some());
+                if ok {
+                    crate::desktop::open_date_settings();
                 }
             }
             "safe" => {

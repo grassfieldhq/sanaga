@@ -30,6 +30,28 @@ fn icon(kind: LoadError) -> &'static str {
     }
 }
 
+/// The computer's date cannot be right: before Sanaga was built, or long
+/// after. (An empty battery on the motherboard puts it back to 1970, and
+/// then every site's certificate looks "not valid yet".)
+fn wrong_clock() -> bool {
+    static BUILT: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    let built = *BUILT.get_or_init(|| {
+        let seconds = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs());
+        std::env::current_exe().and_then(|p| p.metadata()).and_then(|m| m.modified()).ok().and_then(seconds)
+    });
+    built.is_some_and(|built| crate::guard::clock_is_wrong(crate::store::now(), built))
+}
+
+/// The day this computer believes it is, as people write it.
+fn today() -> String {
+    let form = match crate::i18n::language() {
+        "en" => "%Y-%m-%d",
+        "de" => "%d.%m.%Y",
+        _ => "%d/%m/%Y",
+    };
+    gtk::glib::DateTime::now_local().and_then(|d| d.format(form)).map(|s| s.to_string()).unwrap_or_default()
+}
+
 /// Sanaga's error page shown in a tab: the failure, the address that failed,
 /// and the secret its buttons must send back (given to Sanaga's isolated
 /// world once the error page is committed; a new page has none).
@@ -102,6 +124,14 @@ impl Sanaga {
                 tf("{} n’a pas répondu à temps. Il est peut-être surchargé, ou votre connexion est lente.", &[&format!("<b>{}</b>", esc(&host))]),
                 vec![tr("Réessayez dans un instant."), tr("Vérifiez votre connexion.")],
             ),
+            LoadError::Certificate if wrong_clock() => (
+                tr("La date de cet ordinateur est fausse"),
+                tf(
+                    "Cet ordinateur croit être le {}. Tant que sa date n’est pas juste, aucun site ne peut prouver qui il est : ce n’est pas {} qui est en cause.",
+                    &[&format!("<b>{}</b>", esc(&today())), &esc(&host)],
+                ),
+                vec![tr("Réglez la date et l’heure, ou reliez l’ordinateur à Internet pour qu’il les règle tout seul."), tr("Si la date redevient fausse à chaque démarrage, la petite pile de la carte mère est usée.")],
+            ),
             LoadError::Certificate => (
                 tr("La connexion à ce site n’est pas privée"),
                 tf(
@@ -136,7 +166,10 @@ impl Sanaga {
         let archive = format!("https://web.archive.org/web/{url}");
         let web = url.starts_with("http://") || url.starts_with("https://");
         let mut buttons = String::new();
-        if kind == LoadError::Certificate || kind == LoadError::Dangerous {
+        if kind == LoadError::Certificate && wrong_clock() {
+            buttons.push_str(&format!("<button class=\"primary\" data-sanaga-action=\"set-clock\">{}</button>", tr("Régler la date…")));
+            buttons.push_str(&format!("<a class=\"button\" href=\"{}\">{}</a>", esc(url), tr("Réessayer")));
+        } else if kind == LoadError::Certificate || kind == LoadError::Dangerous {
             // (Sanaga's own buttons: handled by its isolated script, checked in Rust)
             buttons.push_str(&format!("<button class=\"primary\" data-sanaga-action=\"safe\">{}</button>", tr("Revenir en lieu sûr")));
         } else {
