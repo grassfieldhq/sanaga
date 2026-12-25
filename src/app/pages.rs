@@ -16,7 +16,7 @@ pub(super) fn page_title(ui: &mut Ui, th: &Theme, title: &str) {
 /// What is said of an engine too old to be safe.
 pub(super) fn engine_old_text(months: i64) -> String {
     tf(
-        "Le moteur web de ce système (WebKitGTK {}) a {} mois : sa série ne reçoit plus de correctifs de sécurité. Mettez votre système à jour pour obtenir un moteur récent.",
+        "Le moteur web de ce système (WebKitGTK {}) a {} mois : sa série ne reçoit plus de correctifs de sécurité. Mettez votre système à jour pour obtenir un moteur récent.",
         &[&crate::page::engine_version(), &months],
     )
 }
@@ -122,7 +122,7 @@ impl Sanaga {
         centered_column(ui, |ui| {
             page_title(ui, th, tr("Historique"));
             ui.horizontal(|ui| {
-                ui.add(TextEdit::singleline(hf).hint_text(tr("Rechercher dans l'historique")).desired_width(320.0));
+                ui.add(TextEdit::singleline(hf).hint_text(tr("Rechercher dans l’historique")).desired_width(320.0));
                 if listing.total > 0 {
                     let n = listing.total;
                     let count = match (filter.is_empty(), n) {
@@ -134,7 +134,7 @@ impl Sanaga {
                     ui.label(RichText::new(count).size(12.5).color(th.sub));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if (listing.total > 0 || !filter.is_empty()) && super::chrome::confirm_button(ui, "clear-history", tr("Effacer l'historique")) {
+                    if (listing.total > 0 || !filter.is_empty()) && super::chrome::confirm_button(ui, "clear-history", tr("Effacer l’historique")) {
                         clear = true;
                     }
                 });
@@ -218,7 +218,7 @@ impl Sanaga {
     /// The system's file picker (GTK), when WebKit/GTK is running.
     pub(super) fn choose_file(&mut self, title: &str, patterns: &[&str], filter_name: &str) -> Option<std::path::PathBuf> {
         if !self.web_ok {
-            self.notice = Some((tr("Le sélecteur de fichiers n'est pas disponible ici.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Le sélecteur de fichiers n’est pas disponible ici.").into(), self.ctx.input(|i| i.time)));
             return None;
         }
         crate::shell::choose_file(title, patterns, filter_name, None)
@@ -272,7 +272,7 @@ impl Sanaga {
                         icons::paint(ui.painter(), r, Icon::Download, th.accent);
                         ui.vertical(|ui| {
                             ui.label(RichText::new(&d.name).size(14.0).color(th.text));
-                            let s = if d.ok { format!("{} · {} · {}", net::human_bytes(d.bytes), store::relative_time(d.time), d.path.display()) } else { tf("Échec : {}", &[&d.error]) };
+                            let s = if d.ok { format!("{} · {} · {}", net::human_bytes(d.bytes), store::relative_time(d.time), d.path.display()) } else { tf("Échec : {}", &[&d.error]) };
                             ui.label(RichText::new(s).size(12.0).color(th.sub));
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -319,7 +319,7 @@ impl Sanaga {
             ui.add_space(26.0);
             ui.label(RichText::new(tr("Activité")).size(26.0).family(bold()).color(th.text));
             ui.label(
-                RichText::new(tf("{} de mémoire · {} % d'un cœur · {} page(s) en cours sur {} onglet(s)", &[&net::human_bytes(total), &format!("{cpu:.0}"), &running, &self.tabs.len()])).color(th.sub),
+                RichText::new(tf("{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)", &[&net::human_bytes(total), &format!("{cpu:.0}"), &running, &self.tabs.len()])).color(th.sub),
             );
             ui.add_space(16.0);
             let card = |ui: &mut Ui, body: &mut dyn FnMut(&mut Ui)| {
@@ -385,12 +385,12 @@ impl Sanaga {
             let note = if any_known {
                 tr("Chaque page a son propre processus. Ceux sans nom sont gardés prêts par le moteur pour la prochaine page, ou finissent de se fermer.")
             } else {
-                tr("Chaque page a son propre processus ; le moteur ne dit pas à quel onglet chacun appartient.")
+                tr("Chaque page a son propre processus ; le moteur ne dit pas à quel onglet chacun appartient.")
             };
             ui.label(RichText::new(note).size(12.0).color(th.sub));
             if any_shared {
                 ui.label(
-                    RichText::new(tr("* Processus partagé par plusieurs onglets (des pages ouvertes l'une par l'autre) : sa mémoire et son processeur comptent pour chacun.")).size(12.0).color(th.sub),
+                    RichText::new(tr("* Processus partagé par plusieurs onglets (des pages ouvertes l’une par l’autre) : sa mémoire et son processeur comptent pour chacun.")).size(12.0).color(th.sub),
                 );
             }
             ui.add_space(18.0);
@@ -505,7 +505,7 @@ impl Sanaga {
                         ui.label(RichText::new(tr("Sanaga est à jour.")).color(th.sub));
                     }
                     Some(Some(Err(_))) => {
-                        ui.label(RichText::new(tr("Vérification impossible (pas de connexion ?).")).color(th.sub));
+                        ui.label(RichText::new(tr("Vérification impossible (pas de connexion ?).")).color(th.sub));
                     }
                     None => {}
                 }
@@ -529,13 +529,13 @@ impl Sanaga {
                 }
             });
             ui.add_space(16.0);
-            ui.add(Label::new(RichText::new(tr("Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Paramètres) affiche l'essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.")).color(th.text)).wrap());
+            ui.add(Label::new(RichText::new(tr("Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.")).color(th.text)).wrap());
             ui.add_space(10.0);
             if ui.link(tr("Revoir la page de bienvenue")).clicked() {
                 open_welcome = true;
             }
             ui.add_space(4.0);
-            if ui.link(tr("Activité : mémoire et processeur")).clicked() {
+            if ui.link(tr("Activité : mémoire et processeur")).clicked() {
                 open_activity = true;
             }
             ui.add_space(4.0);
@@ -579,7 +579,7 @@ impl Sanaga {
             } else if msg.is_empty() {
                 tr("Page non chargée")
             } else {
-                tr("Impossible d'accéder à ce site")
+                tr("Impossible d’accéder à ce site")
             };
             ui.label(RichText::new(title).size(24.0).family(bold()).color(th.text));
             ui.add_space(6.0);

@@ -34,10 +34,10 @@ impl Sanaga {
             if menu_item_keys(ui, Icon::Plus, tr("Nouvel onglet"), tr("Ctrl+T")) {
                 self.open_tab("sanaga://newtab", false);
             }
-            if menu_item_keys(ui, Icon::Grid, tr("Nouveau groupe d'onglets"), "") {
+            if menu_item_keys(ui, Icon::Grid, tr("Nouveau groupe d’onglets"), "") {
                 self.group_shown_tab();
             }
-            if !self.closed.is_empty() && menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l'onglet fermé"), tr("Ctrl+Maj+T")) {
+            if !self.closed.is_empty() && menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l’onglet fermé"), tr("Ctrl+Maj+T")) {
                 self.run_shortcut("reopen");
             }
         });
@@ -275,7 +275,7 @@ impl Sanaga {
                 }
                 focus_ring(ui, &sresp, sr, 9.0, th);
                 icons::paint(ui.painter(), sr.shrink(3.0), Icon::Camera, Color32::from_rgb(0xD9, 0x30, 0x25));
-                if sresp.tip(tr("Ce site utilise la caméra, le micro ou l'écran — cliquer pour arrêter")).clicked() {
+                if sresp.tip(tr("Ce site utilise la caméra, le micro ou l’écran — cliquer pour arrêter")).clicked() {
                     stop_capture = Some(i);
                 }
             } else if (tab.audio || tab.muted) && !tab.pinned {
@@ -299,7 +299,7 @@ impl Sanaga {
                 let cresp = ui.interact(click_area(cr.center()), ui.id().with(("close", tab.id)), Sense::click());
                 ui.painter().circle_filled(cr.center(), 9.0, if cresp.hovered() { th.track } else { Color32::TRANSPARENT });
                 icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                     close = Some(i);
                 }
             }

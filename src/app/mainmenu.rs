@@ -109,7 +109,7 @@ impl Sanaga {
                         sep(ui, th, iw);
                         item(ui, Icon::Search, tr("Rechercher dans la page"), tr("Ctrl+F"), "find");
                         item(ui, Icon::Reader, if reading { tr("Quitter le Lecteur") } else { tr("Lecteur") }, tr("Ctrl+Maj+R"), "reader");
-                        item(ui, Icon::Sparkle, tr("Poser une question à l'assistant"), tr("Ctrl+E"), "ask");
+                        item(ui, Icon::Sparkle, tr("Poser une question à l’assistant"), tr("Ctrl+E"), "ask");
                         item(ui, Icon::Sparkle, tr("Résumer la page"), tr("Ctrl+Maj+Y"), "summary");
                         item(ui, Icon::Translate, tr("Traduire la page"), "", "translate");
                         item(ui, Icon::Print, tr("Imprimer…"), tr("Ctrl+P"), "print");
@@ -120,11 +120,11 @@ impl Sanaga {
                             ui.painter().rect_filled(r, CornerRadius::same(7), th.track.gamma_multiply(0.9));
                         }
                         // (for screen readers: a line that opens more lines, open or not)
-                        super::toolbar::named(&resp, egui::accesskit::Role::MenuItem, tr("Plus d'outils"));
+                        super::toolbar::named(&resp, egui::accesskit::Role::MenuItem, tr("Plus d’outils"));
                         ui.ctx().accesskit_node_builder(resp.id, |node| node.set_expanded(more));
                         super::chrome::focus_ring(ui, &resp, r, 7.0, th);
                         icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(14.0, 14.0)), Icon::More, th.text);
-                        ui.painter().text(pos2(r.left() + 34.0, r.center().y), Align2::LEFT_CENTER, tr("Plus d'outils"), FontId::proportional(13.5), th.text);
+                        ui.painter().text(pos2(r.left() + 34.0, r.center().y), Align2::LEFT_CENTER, tr("Plus d’outils"), FontId::proportional(13.5), th.text);
                         icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 14.0, r.center().y), vec2(10.0, 10.0)), if more { Icon::Down } else { Icon::Forward }, th.sub);
                         if resp.clicked() {
                             ctx.data_mut(|d| d.insert_temp(more_id, !more));
@@ -151,7 +151,7 @@ impl Sanaga {
                             sub(ui, Icon::Download, tr("Enregistrer la page"), tr("Ctrl+S"), "savepage");
                             sub(ui, Icon::Grid, tr("Aperçu des onglets"), tr("Ctrl+Maj+O"), "overview");
                             sub(ui, Icon::Search, tr("Rechercher dans les onglets"), tr("Ctrl+Maj+A"), "tabsearch");
-                            sub(ui, Icon::Folder, tr("Nouveau groupe d'onglets"), "", "newgroup");
+                            sub(ui, Icon::Folder, tr("Nouveau groupe d’onglets"), "", "newgroup");
                             sub(ui, Icon::Grid, tr("Rouvrir la fenêtre fermée"), "", "reopenwindow");
                             sub(ui, Icon::Shield, tr("Se présenter à ce site comme…"), "", "identity");
                             sub(ui, Icon::Reader, tr("Afficher le code source"), tr("Ctrl+U"), "source");
@@ -164,7 +164,7 @@ impl Sanaga {
                             sub(ui, Icon::Close, tr("Effacer les données de navigation…"), tr("Ctrl+Maj+Suppr"), "cleardata");
                         }
                         sep(ui, th, iw);
-                        item(ui, Icon::Home, tr("Paramètres"), tr("Ctrl+,"), "settings");
+                        item(ui, Icon::Home, tr("Réglages"), tr("Ctrl+,"), "settings");
                         item(ui, Icon::Info, tr("À propos de Sanaga"), "", "about");
                         item(ui, Icon::Close, tr("Quitter"), tr("Ctrl+Q"), "quit");
                     });

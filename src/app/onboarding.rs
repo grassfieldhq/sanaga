@@ -52,7 +52,7 @@ impl Sanaga {
                     };
                     match step {
                         0 => {
-                            title(ui, Icon::Home, tr("Bienvenue dans Sanaga"), tr("Un navigateur rapide, léger et respectueux. Quelques choix et c'est parti."));
+                            title(ui, Icon::Home, tr("Bienvenue dans Sanaga"), tr("Un navigateur rapide, léger et respectueux. Quelques choix et c’est parti."));
                             ui.label(RichText::new("Langue · Language · Idioma · Sprache").size(13.0).color(th.sub));
                             ui.add_space(6.0);
                             let opts: Vec<(&str, &str)> = crate::i18n::LANGUAGES.iter().map(|(c, n)| (*c, *n)).collect();
@@ -63,7 +63,7 @@ impl Sanaga {
                             }
                         }
                         1 => {
-                            title(ui, Icon::Palette, tr("Votre style"), tr("Clair, sombre, ou comme le reste de l'ordinateur — et votre couleur."));
+                            title(ui, Icon::Palette, tr("Votre style"), tr("Clair, sombre, ou comme le reste de l’ordinateur — et votre couleur."));
                             if let Some(k) = segmented(ui, th, &[tr("Système"), tr("Clair"), tr("Sombre")], st.theme as usize) {
                                 st.theme = k as u8;
                                 if k > 0 {
@@ -90,7 +90,7 @@ impl Sanaga {
                             });
                         }
                         2 => {
-                            title(ui, Icon::Grid, tr("Où mettre les onglets ?"), tr("En haut comme Safari, ou sur le côté pour en garder beaucoup."));
+                            title(ui, Icon::Grid, tr("Où mettre les onglets ?"), tr("En haut comme Safari, ou sur le côté pour en garder beaucoup."));
                             ui.horizontal(|ui| {
                                 ui.add_space(((ui.available_width() - 4.0 * 100.0) / 2.0).max(0.0));
                                 for (v, label) in [(0u8, tr("En haut")), (1, tr("En bas")), (2, tr("À gauche")), (3, tr("À droite"))] {
@@ -101,7 +101,7 @@ impl Sanaga {
                                 }
                             });
                             ui.add_space(10.0);
-                            ui.label(RichText::new(tr("Barre d'adresse")).size(13.0).color(th.sub));
+                            ui.label(RichText::new(tr("Barre d’adresse")).size(13.0).color(th.sub));
                             ui.horizontal(|ui| {
                                 ui.add_space(((ui.available_width() - 3.0 * 100.0) / 2.0).max(0.0));
                                 for (v, label) in [(0u8, tr("En haut")), (1, tr("En bas")), (2, tr("Flottante"))] {
@@ -113,7 +113,7 @@ impl Sanaga {
                             });
                         }
                         3 => {
-                            title(ui, Icon::Shield, tr("Votre vie privée"), tr("Sanaga n'envoie rien à personne. Choisissez vos protections."));
+                            title(ui, Icon::Shield, tr("Votre vie privée"), tr("Sanaga n’envoie rien à personne. Choisissez vos protections."));
                             let mut rowsw = |ui: &mut Ui, label: &str, on: &mut bool| {
                                 ui.horizontal(|ui| {
                                     ui.set_width(card_w * 0.8);
@@ -156,12 +156,12 @@ impl Sanaga {
                             });
                         }
                         4 => {
-                            title(ui, Icon::Download, tr("Retrouvez vos affaires"), tr("Favoris, historique et mots de passe d'un autre navigateur."));
+                            title(ui, Icon::Download, tr("Retrouvez vos affaires"), tr("Favoris, historique et mots de passe d’un autre navigateur."));
                             if sources.is_empty() {
                                 ui.label(RichText::new(tr("Aucun autre navigateur trouvé sur cet ordinateur.")).color(th.sub));
                             } else {
                                 let names: Vec<String> = sources.iter().map(|(n, _)| n.to_string()).collect();
-                                ui.label(RichText::new(tf("Trouvés : {}", &[&names.join(", ")])).size(14.0).color(th.text));
+                                ui.label(RichText::new(tf("Trouvés : {}", &[&names.join(", ")])).size(14.0).color(th.text));
                                 ui.add_space(12.0);
                                 if ui
                                     .add(
@@ -204,8 +204,8 @@ impl Sanaga {
                             for t in &found_ai {
                                 choice(ui, t.key(), &tf("{} (installé sur cet ordinateur)", &[&t.name()]));
                             }
-                            choice(ui, "", tr("Sanaga seul — sans IA, rien ne quitte l'ordinateur"));
-                            ui.label(RichText::new(tr("Claude avec une clé ou Ollama : dans Paramètres › Intelligence.")).size(12.0).color(th.sub));
+                            choice(ui, "", tr("Sanaga seul — sans IA, rien ne quitte l’ordinateur"));
+                            ui.label(RichText::new(tr("Claude avec une clé ou Ollama : dans Réglages › Intelligence.")).size(12.0).color(th.sub));
                         }
                         _ => {
                             title(ui, Icon::StarFilled, tr("Tout est prêt"), tr("Faites de Sanaga votre navigateur, ou gardez celui de maintenant."));
@@ -216,7 +216,7 @@ impl Sanaga {
                                 make_default = true;
                             }
                             ui.add_space(8.0);
-                            ui.label(RichText::new(tr("Astuce : Ctrl+T nouvel onglet, Ctrl+L barre d'adresse, Ctrl+Maj+Y résumer la page.")).size(12.5).color(th.sub));
+                            ui.label(RichText::new(tr("Astuce : Ctrl+T nouvel onglet, Ctrl+L barre d’adresse, Ctrl+Maj+Y résumer la page.")).size(12.5).color(th.sub));
                         }
                     }
                 });

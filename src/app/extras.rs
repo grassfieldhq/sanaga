@@ -230,7 +230,7 @@ impl Sanaga {
                         (Icon::Glasses, if in_list { tr("Dans la liste de lecture") } else { tr("Liste de lecture") }, "reading", true, in_list),
                         (if fav { Icon::StarFilled } else { Icon::Star }, if fav { tr("Dans les favoris") } else { tr("Ajouter aux favoris") }, "fav", true, fav),
                         (Icon::Print, tr("Imprimer…"), "print", web, false),
-                        (Icon::Plus, tr("Application web"), "webapp", true, false),
+                        (Icon::Plus, tr("App web"), "webapp", true, false),
                         (Icon::Grid, if qr.is_some() { tr("Masquer le code QR") } else { tr("Code QR") }, "qr", shareable, qr.is_some()),
                         (Icon::Copy, tr("Copier titre et lien"), "copy-both", true, false),
                     ];
@@ -319,7 +319,7 @@ impl Sanaga {
             "webapp" => {
                 self.share_open = false;
                 if let Some(name) = self.make_web_app() {
-                    self.notice = Some((tf("« {} » a été ajoutée au menu des applications.", &[&name]), now));
+                    self.notice = Some((tf("« {} » a été ajoutée au menu des apps.", &[&name]), now));
                 }
             }
             _ => {}

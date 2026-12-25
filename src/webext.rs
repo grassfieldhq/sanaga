@@ -306,7 +306,7 @@ fn convert(files: &[(String, Vec<u8>)]) -> Result<(String, String), String> {
     let description = localize(&text_of("description"), files, &manifest);
     let scripts: Vec<serde_json::Value> = manifest.get("content_scripts").and_then(|c| c.as_array()).cloned().unwrap_or_default();
     if scripts.is_empty() {
-        return Err(crate::i18n::tr("Cette extension n'agit pas dans les pages (elle a besoin d'une fenêtre ou d'un service que Sanaga n'a pas).").into());
+        return Err(crate::i18n::tr("Cette extension n’agit pas dans les pages (elle a besoin d’une fenêtre ou d’un service que Sanaga n’a pas).").into());
     }
     let mut body = String::new();
     body.push_str(&format!("// ==UserScript==\n// @name        {}\n// @description {}\n// ==/UserScript==\n", name.replace('\n', " "), description.replace('\n', " ")));

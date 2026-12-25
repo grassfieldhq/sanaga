@@ -48,7 +48,7 @@ pub(super) fn kind_label(kind: &str) -> &'static str {
         "micro" => tr("votre micro"),
         "camera+micro" => tr("votre caméra et votre micro"),
         "location" => tr("votre position"),
-        "screen" => tr("votre écran (partage d'écran)"),
+        "screen" => tr("votre écran (partage d’écran)"),
         "notifications" => tr("vous envoyer des notifications"),
         "storage" => tr("ses cookies sur ce site (connexion)"),
         _ => tr("un accès"),
@@ -343,7 +343,7 @@ impl Sanaga {
                 // lets sites ask (Settings › Privacy)
                 None if ask.kind == "notifications" && !self.store.settings.notif_prompts => {
                     ask.req.deny();
-                    self.notice = Some((tf("Notifications de {} bloquées (Paramètres › Confidentialité).", &[&host_of(&ask.site)]), self.ctx.input(|i| i.time)));
+                    self.notice = Some((tf("Notifications de {} bloquées (Réglages › Confidentialité).", &[&host_of(&ask.site)]), self.ctx.input(|i| i.time)));
                 }
                 None => {
                     self.perm_current = Some(ask);
@@ -410,7 +410,7 @@ impl Sanaga {
     pub(super) fn download_ask_bar(&mut self, ui: &mut Ui, th: &Theme) {
         let Some(site) = self.download_asks.first().cloned() else { return };
         let mut answer: Option<bool> = None;
-        let text = tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&site]);
+        let text = tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&site]);
         ui.horizontal_centered(|ui| {
             ui.add_space(14.0);
             let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
@@ -613,13 +613,13 @@ impl Sanaga {
         let site_prefs = crate::site_prefs::all();
         let mut reset_site: Option<String> = None;
         super::pages::centered_column(ui, |ui| {
-            super::pages::page_title(ui, th, tr("Paramètres des sites"));
+            super::pages::page_title(ui, th, tr("Réglages des sites"));
             // JavaScript, fonts, blocker, look… site by site
             ui.label(RichText::new(tr("Réglages par site")).size(15.0).family(bold()).color(th.text));
             ui.add_space(6.0);
             if site_prefs.is_empty() {
                 ui.label(
-                    RichText::new(tr("JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…")).size(12.5).color(th.sub),
+                    RichText::new(tr("JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…")).size(12.5).color(th.sub),
                 );
             }
             for (host, p) in &site_prefs {
@@ -759,7 +759,7 @@ impl Sanaga {
             if direct != engine.search_url(&typed) {
                 lines.push((Pick::Go(direct.clone()), direct.clone(), direct, tr("Ouvrir cette adresse").to_string()));
             }
-            lines.push((Pick::Go(engine.search_url(&typed)), String::new(), tf("Rechercher « {} »", &[&typed]), short_engine(engine).to_string()));
+            lines.push((Pick::Go(engine.search_url(&typed)), String::new(), tf("Rechercher « {} »", &[&typed]), short_engine(engine).to_string()));
         }
         // arrows pick a line; the field keeps the keyboard
         let (down, up, enter) = ctx.input_mut(|i| (i.consume_key(egui::Modifiers::NONE, Key::ArrowDown), i.consume_key(egui::Modifiers::NONE, Key::ArrowUp), i.key_pressed(Key::Enter)));

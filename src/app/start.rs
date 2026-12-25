@@ -68,9 +68,9 @@ impl Sanaga {
         let engine_txt = if webkit_on { tr("WebKit, sites complets") } else { tr("Sanaga Léger, pages simplifiées") };
         let report = [
             tf("{} de mémoire", &[&net::human_bytes(self.mem.1)]),
-            tf("Pages actives : {} sur {} onglets", &[&self.tabs.iter().filter(|t| t.web.is_some()).count().max(1), &self.tabs.len()]),
-            tf("Moteur d'affichage : {}.", &[&engine_txt]),
-            tf("Pages chargées depuis le démarrage : {}", &[&self.pages_loaded]),
+            tf("Pages actives : {} sur {} onglets", &[&self.tabs.iter().filter(|t| t.web.is_some()).count().max(1), &self.tabs.len()]),
+            tf("Moteur d’affichage : {}.", &[&engine_txt]),
+            tf("Pages chargées depuis le démarrage : {}", &[&self.pages_loaded]),
         ];
 
         ui.horizontal(|ui| {
@@ -116,7 +116,7 @@ impl Sanaga {
                     }
                 }
                 if favs.is_empty() {
-                    ui.label(RichText::new(tr("Ajoutez des favoris avec l'étoile de la barre d'adresse.")).color(th.sub));
+                    ui.label(RichText::new(tr("Ajoutez des favoris avec l’étoile de la barre d’adresse.")).color(th.sub));
                 }
                 ui.add_space(22.0);
 
@@ -217,12 +217,12 @@ impl Sanaga {
                     ui.painter().circle_filled(pic.center(), 22.0, blue.gamma_multiply(0.14));
                     icons::paint(ui.painter(), pic.shrink(7.0), Icon::Shield, blue);
                     let lines: Vec<String> = if !itp {
-                        vec![tr("Rapport de confidentialité").into(), tr("La protection contre le suivi intersites est désactivée.").into(), tr("Activez-la dans les Paramètres.").into()]
+                        vec![tr("Rapport de confidentialité").into(), tr("La protection contre le suivi intersites est désactivée.").into(), tr("Activez-la dans les Réglages.").into()]
                     } else if privacy.is_empty() {
-                        vec![tr("Rapport de confidentialité").into(), tr("Sanaga empêche les traceurs de vous suivre").into(), tr("d'un site à l'autre. Aucun repéré pour l'instant.").into()]
+                        vec![tr("Rapport de confidentialité").into(), tr("Sanaga empêche les traceurs de vous suivre").into(), tr("d’un site à l’autre. Aucun repéré pour l’instant.").into()]
                     } else {
                         let (d, n) = &privacy[0];
-                        vec![tr("Rapport de confidentialité").into(), tf("Traceurs empêchés de vous profiler : {}", &[&privacy.len()]), tf("Le plus présent : {} (sites : {})", &[&d, &n])]
+                        vec![tr("Rapport de confidentialité").into(), tf("Traceurs empêchés de vous profiler : {}", &[&privacy.len()]), tf("Le plus présent : {} (sites : {})", &[&d, &n])]
                     };
                     let pclip = ui.painter().with_clip_rect(pr.shrink(4.0));
                     for (k, line) in lines.iter().enumerate() {
@@ -248,7 +248,7 @@ impl Sanaga {
                 // choose what the start page shows
                 ui.add_space(26.0);
                 ui.horizontal(|ui| {
-                    if ui.link(RichText::new(if customize { tr("Terminer") } else { tr("Personnaliser la page d'accueil") }).size(13.0).color(th.accent)).clicked() {
+                    if ui.link(RichText::new(if customize { tr("Terminer") } else { tr("Personnaliser la page d’accueil") }).size(13.0).color(th.accent)).clicked() {
                         toggle_customize = true;
                     }
                 });
@@ -289,7 +289,7 @@ impl Sanaga {
             ui.add_space(18.0);
             ui.label(RichText::new(tr("Navigation privée")).size(26.0).family(bold()).color(th.text));
             ui.add_space(10.0);
-            let text = tr("Sanaga ne garde ni l'historique, ni les cookies, ni les données de cet onglet : tout est effacé dès que vous le fermez. Les favoris et les téléchargements sont conservés.");
+            let text = tr("Sanaga ne garde ni l’historique, ni les cookies, ni les données de cet onglet : tout est effacé dès que vous le fermez. Les favoris et les téléchargements sont conservés.");
             let g = ui.painter().layout(text.to_string(), FontId::proportional(14.0), th.sub, 520.0);
             let (r, _) = ui.allocate_exact_size(vec2(520.0, g.size().y), Sense::hover());
             ui.painter().galley(pos2(r.center().x - g.size().x / 2.0, r.top()), g, th.sub);

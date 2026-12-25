@@ -244,7 +244,7 @@ impl Sanaga {
                     Frame::new().fill(th.card).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(12, 6)).show(&mut child, |ui| {
                         ui.set_width(content_w - 24.0);
                         ui.horizontal(|ui| {
-                            ui.label(RichText::new(tr("Vue allégée : seul le contenu principal de la page est affiché.")).size(13.0).color(th.sub));
+                            ui.label(RichText::new(tr("Vue allégée : seul le contenu principal de la page est affiché.")).size(13.0).color(th.sub));
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                 if ui.link(RichText::new(tr("Afficher toute la page")).size(13.0)).clicked() {
                                     actions.push(Action::ShowFullPage);
@@ -276,7 +276,7 @@ impl Sanaga {
                 }
                 if doc.blocks.is_empty() {
                     let r = Rect::from_min_size(pos2(origin.x + x0, origin.y + y), vec2(content_w, 60.0));
-                    ui.painter().text(r.left_top(), Align2::LEFT_TOP, tr("Cette page n'a pas de contenu lisible sans JavaScript."), FontId::proportional(base), th.sub);
+                    ui.painter().text(r.left_top(), Align2::LEFT_TOP, tr("Cette page n’a pas de contenu lisible sans JavaScript."), FontId::proportional(base), th.sub);
                     y += 60.0;
                 }
                 ui.set_min_size(vec2(full_w, y + 60.0));
@@ -773,7 +773,7 @@ fn link_behaviour(ui: &Ui, resp: &Response, url: &str, rc: &mut RenderCtx) {
         if menu_item(ui, Icon::Private, tr("Ouvrir dans un onglet privé")) {
             act = Some(Action::OpenTab { url: url.to_string(), private: true, focus: true });
         }
-        if menu_item(ui, Icon::Copy, tr("Copier l'adresse du lien")) {
+        if menu_item(ui, Icon::Copy, tr("Copier l’adresse du lien")) {
             ui.ctx().copy_text(url.to_string());
         }
     });
@@ -884,7 +884,7 @@ fn render_image(ui: &mut Ui, src: &str, alt: &str, link: Option<u32>, width: Opt
     let base = rc.base;
     let link_url = link.and_then(|l| rc.doc.links.get(l as usize)).cloned();
     if !(rc.images_on || rc.forced.contains(src)) {
-        let label = if alt.is_empty() { tr("Image").to_string() } else { tf("Image : {}", &[&alt]) };
+        let label = if alt.is_empty() { tr("Image").to_string() } else { tf("Image : {}", &[&alt]) };
         let b = egui::Button::new(RichText::new(label).size(base * 0.85).color(th.sub)).fill(th.card).corner_radius(CornerRadius::same(6));
         if ui.add(b).tip(tr("Cliquer pour charger cette image")).clicked() {
             rc.forced.insert(src.to_string());

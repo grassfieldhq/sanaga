@@ -565,7 +565,7 @@ impl Sanaga {
                     let why = if memory {
                         tr("Elle utilisait trop de mémoire. Les autres onglets ne sont pas touchés.")
                     } else {
-                        tr("Le moteur de la page s'est arrêté. Les autres onglets ne sont pas touchés.")
+                        tr("Le moteur de la page s’est arrêté. Les autres onglets ne sont pas touchés.")
                     };
                     t.view = View::Error(format!("{CRASH_MARK}{why}"));
                 }
@@ -680,7 +680,7 @@ impl Sanaga {
                 let path = path.unwrap_or_else(|| net::download_dir().join(net::safe_download_name(url.split(['?', '#']).next().and_then(|u| u.rsplit('/').next()).unwrap_or(""))));
                 let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
                 let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| tr("téléchargement").into());
-                let error = if ok { String::new() } else { tr("le téléchargement n'a pas abouti").into() };
+                let error = if ok { String::new() } else { tr("le téléchargement n’a pas abouti").into() };
                 self.store.downloads.push(store::Download { name, path, bytes, ok, time: store::now(), error });
                 self.downloads_bar = true;
             }
@@ -1050,7 +1050,7 @@ impl Sanaga {
                 self.ext_review = None;
             }
             self.extension_tried_and_kept(&id);
-            self.say(&tf("« {} » est activée : elle s'applique aux pages ouvertes.", &[&name]));
+            self.say(&tf("« {} » est activée : elle s’applique aux pages ouvertes.", &[&name]));
             return;
         }
         let maker = self.page_maker();
@@ -1074,13 +1074,13 @@ impl Sanaga {
             let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
             crate::icons::paint(ui.painter(), r, crate::icons::Icon::Puzzle, th.accent);
             ui.add_space(6.0);
-            ui.add(egui::Label::new(egui::RichText::new(tf("Essai de « {} » sur cette page seulement : elle n'est pas encore activée.", &[&name])).size(13.0).color(th.text)).truncate());
+            ui.add(egui::Label::new(egui::RichText::new(tf("Essai de « {} » sur cette page seulement : elle n’est pas encore activée.", &[&name])).size(13.0).color(th.text)).truncate());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
-                if ui.button(tr("Arrêter l'essai")).clicked() {
+                if ui.button(tr("Arrêter l’essai")).clicked() {
                     act = Some(false);
                 }
-                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l'extension")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l’extension")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                     act = Some(true);
                 }
             });

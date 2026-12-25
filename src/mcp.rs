@@ -344,14 +344,14 @@ impl Session {
             Link::Program { child, stdin, lines, _dir: dir }
         } else {
             if !address_ok(&server.target) {
-                return Err(crate::i18n::tr("Adresse refusée : https, ou un serveur sur cet ordinateur.").into());
+                return Err(crate::i18n::tr("Adresse refusée : https, ou un serveur sur cet ordinateur.").into());
             }
             Link::Address { url: server.target.trim().to_string(), token: token.filter(|t| !t.is_empty()), session: None, ready: false }
         };
         let mut s = Session { link, next: 1 };
         let hello = s.ask("initialize", json!({"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "Sanaga", "version": env!("CARGO_PKG_VERSION")}}))?;
         if !hello["capabilities"].is_object() && !hello["serverInfo"].is_object() {
-            return Err(crate::i18n::tr("Ce n'est pas un serveur MCP (réponse inattendue).").into());
+            return Err(crate::i18n::tr("Ce n’est pas un serveur MCP (réponse inattendue).").into());
         }
         if let Link::Address { ready, .. } = &mut s.link {
             *ready = true;
@@ -386,7 +386,7 @@ impl Session {
             req = req.set("Mcp-Session-Id", s);
         }
         let resp = req.send_string(&msg.to_string()).map_err(|e| match e {
-            ureq::Error::Status(401 | 403, _) => crate::i18n::tr("Accès refusé : vérifiez le jeton d'accès.").to_string(),
+            ureq::Error::Status(401 | 403, _) => crate::i18n::tr("Accès refusé : vérifiez le jeton d’accès.").to_string(),
             ureq::Error::Status(code, r) => format!("{code} {}", r.into_string().unwrap_or_default().chars().take(200).collect::<String>()),
             ureq::Error::Transport(t) => t.to_string(),
         })?;
@@ -402,7 +402,7 @@ impl Session {
         self.next += 1;
         let msg = request(id, method, params);
         let silent = || crate::i18n::tr("Le serveur ne répond pas.").to_string();
-        let too_long = || crate::i18n::tr("Le serveur a envoyé un message trop long : l'appel est arrêté.").to_string();
+        let too_long = || crate::i18n::tr("Le serveur a envoyé un message trop long : l’appel est arrêté.").to_string();
         match &mut self.link {
             Link::Program { stdin, lines, .. } => {
                 writeln!(stdin, "{msg}").and_then(|()| stdin.flush()).map_err(|e| e.to_string())?;
@@ -432,7 +432,7 @@ impl Session {
                     Err(silent())
                 } else {
                     let body = resp.into_string().map_err(|e| e.to_string())?;
-                    answer_to(&body, id).unwrap_or_else(|| Err(crate::i18n::tr("Ce n'est pas un serveur MCP (réponse inattendue).").into()))
+                    answer_to(&body, id).unwrap_or_else(|| Err(crate::i18n::tr("Ce n’est pas un serveur MCP (réponse inattendue).").into()))
                 }
             }
         }

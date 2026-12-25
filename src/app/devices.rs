@@ -637,7 +637,7 @@ impl Sanaga {
         let mut reload_frames = false;
         ui.horizontal(|ui| {
             ui.add_space(12.0);
-            if ui.button(tr("Mes cadres…")).tip(tr("Ajoutez vos propres images de cadre : PNG avec l'écran transparent, nommé comme l'appareil (ex. « iPhone 16.png »).")).clicked() {
+            if ui.button(tr("Mes cadres…")).tip(tr("Ajoutez vos propres images de cadre : PNG avec l’écran transparent, nommé comme l’appareil (ex. « iPhone 16.png »).")).clicked() {
                 myframes::open_folder();
                 reload_frames = true;
             }
@@ -710,11 +710,11 @@ impl Sanaga {
                     let file = crate::net::unique_path(&crate::net::download_dir(), &format!("Sanaga {} {}.png", name.replace(['/', '\\'], "-"), stamp));
                     let look = frames::Page { browser, domain: &domain, title: &title, secure };
                     match save_capture(&page, style, custom.as_deref(), finish, screen, landscape, &time, &look, &file) {
-                        Ok(()) => tf("Capture enregistrée : {}", &[&file.display()]),
-                        Err(e) => tf("Capture impossible : {}", &[&e]),
+                        Ok(()) => tf("Capture enregistrée : {}", &[&file.display()]),
+                        Err(e) => tf("Capture impossible : {}", &[&e]),
                     }
                 }
-                Err(e) => tf("Capture impossible : {}", &[&e]),
+                Err(e) => tf("Capture impossible : {}", &[&e]),
             };
             let _ = tx.send(super::web::WebEvent::Notice(msg));
             ctx.request_repaint();

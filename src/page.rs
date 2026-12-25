@@ -135,11 +135,11 @@ fn stock_label(action: webkit6::ContextMenuAction) -> Option<&'static str> {
         // (a "new window" of the engine is a tab in Sanaga)
         A::OpenLinkInNewWindow => tr("Ouvrir le lien dans un nouvel onglet"),
         A::DownloadLinkToDisk => tr("Télécharger le fichier lié"),
-        A::CopyLinkToClipboard => tr("Copier l'adresse du lien"),
-        A::OpenImageInNewWindow => tr("Ouvrir l'image dans un nouvel onglet"),
-        A::DownloadImageToDisk => tr("Enregistrer l'image sous…"),
-        A::CopyImageToClipboard => tr("Copier l'image"),
-        A::CopyImageUrlToClipboard => tr("Copier l'adresse de l'image"),
+        A::CopyLinkToClipboard => tr("Copier l’adresse du lien"),
+        A::OpenImageInNewWindow => tr("Ouvrir l’image dans un nouvel onglet"),
+        A::DownloadImageToDisk => tr("Enregistrer l’image sous…"),
+        A::CopyImageToClipboard => tr("Copier l’image"),
+        A::CopyImageUrlToClipboard => tr("Copier l’adresse de l’image"),
         A::OpenFrameInNewWindow => tr("Ouvrir le cadre dans un nouvel onglet"),
         A::GoBack => tr("Précédent"),
         A::GoForward => tr("Suivant"),
@@ -163,11 +163,11 @@ fn stock_label(action: webkit6::ContextMenuAction) -> Option<&'static str> {
         A::Italic => tr("Italique"),
         A::Underline => tr("Souligné"),
         A::Outline => tr("Contour"),
-        A::InspectElement => tr("Inspecter l'élément"),
+        A::InspectElement => tr("Inspecter l’élément"),
         A::OpenVideoInNewWindow => tr("Ouvrir la vidéo dans un nouvel onglet"),
-        A::OpenAudioInNewWindow => tr("Ouvrir l'audio dans un nouvel onglet"),
-        A::CopyVideoLinkToClipboard => tr("Copier l'adresse de la vidéo"),
-        A::CopyAudioLinkToClipboard => tr("Copier l'adresse de l'audio"),
+        A::OpenAudioInNewWindow => tr("Ouvrir l’audio dans un nouvel onglet"),
+        A::CopyVideoLinkToClipboard => tr("Copier l’adresse de la vidéo"),
+        A::CopyAudioLinkToClipboard => tr("Copier l’adresse de l’audio"),
         A::ToggleMediaControls => tr("Afficher ou masquer les commandes"),
         A::ToggleMediaLoop => tr("Lire en boucle"),
         A::EnterVideoFullscreen => tr("Plein écran"),
@@ -175,7 +175,7 @@ fn stock_label(action: webkit6::ContextMenuAction) -> Option<&'static str> {
         A::MediaPause => tr("Pause"),
         A::MediaMute => tr("Couper ou rétablir le son"),
         A::DownloadVideoToDisk => tr("Enregistrer la vidéo sous…"),
-        A::DownloadAudioToDisk => tr("Enregistrer l'audio sous…"),
+        A::DownloadAudioToDisk => tr("Enregistrer l’audio sous…"),
         // (a spelling suggestion is the word itself; the rest is not the engine's)
         _ => return None,
     })
@@ -2222,7 +2222,7 @@ impl PageView {
                         }
                     });
                 });
-                menu.append(&webkit6::ContextMenuItem::from_gaction(&action, crate::i18n::tr("Demander à l'assistant…"), None));
+                menu.append(&webkit6::ContextMenuItem::from_gaction(&action, crate::i18n::tr("Demander à l’assistant…"), None));
                 // a link that opens the page at these very words (a "text
                 // fragment": the first and last words when there are many)
                 if v.uri().is_some_and(|u| u.starts_with("http")) {

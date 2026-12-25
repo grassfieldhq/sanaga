@@ -68,7 +68,7 @@ impl Sanaga {
                 let _ = std::fs::remove_dir_all(dir);
             }
         }
-        self.notice = Some((tf("Conteneur « {} » supprimé avec ses données.", &[&name]), self.ctx.input(|i| i.time)));
+        self.notice = Some((tf("Conteneur « {} » supprimé avec ses données.", &[&name]), self.ctx.input(|i| i.time)));
     }
 
     /// Items "open in this container" for a menu; true when one was chosen.
@@ -109,7 +109,7 @@ impl Sanaga {
                     ui.set_width(348.0);
                     ui.label(RichText::new(tr("Ouvrir dans un conteneur")).size(15.0).family(bold()).color(th.text));
                     ui.add_space(2.0);
-                    ui.label(RichText::new(tr("Chaque conteneur garde ses propres cookies et connexions : deux comptes d'un même site côte à côte.")).size(12.0).color(th.sub));
+                    ui.label(RichText::new(tr("Chaque conteneur garde ses propres cookies et connexions : deux comptes d’un même site côte à côte.")).size(12.0).color(th.sub));
                     if !url.is_empty() {
                         ui.add_space(4.0);
                         ui.label(RichText::new(host_of(&url)).size(12.0).color(th.accent));
@@ -128,7 +128,7 @@ impl Sanaga {
                         }
                     }
                     if list.is_empty() {
-                        ui.label(RichText::new(tr("Créez votre premier conteneur :")).size(12.5).color(th.sub));
+                        ui.label(RichText::new(tr("Créez votre premier conteneur :")).size(12.5).color(th.sub));
                         ui.horizontal_wrapped(|ui| {
                             for (name, color) in SUGGESTED {
                                 let col = GROUP_COLORS[color as usize].1;

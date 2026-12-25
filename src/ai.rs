@@ -63,7 +63,7 @@ impl Provider {
 pub fn page_content_allowed(provider: &Provider) -> Result<(), String> {
     match provider {
         Provider::Cli { tool, .. } if !tool.tool_less() => {
-            Err(crate::i18n::tf("{} peut lire vos fichiers : Sanaga ne lui envoie pas le texte des pages. Choisissez Claude Code, Claude ou Ollama dans Paramètres › Intelligence.", &[&tool.name()]))
+            Err(crate::i18n::tf("{} peut lire vos fichiers : Sanaga ne lui envoie pas le texte des pages. Choisissez Claude Code, Claude ou Ollama dans Réglages › Intelligence.", &[&tool.name()]))
         }
         _ => Ok(()),
     }
@@ -90,7 +90,7 @@ pub fn ollama_models() -> Vec<String> {
 /// Ask the model; returns its answer as text.
 pub fn ask(provider: &Provider, system: &str, prompt: &str, max_tokens: u32) -> Result<String, String> {
     match provider {
-        Provider::Local => Err(crate::i18n::tr("Choisissez un modèle d'IA dans Paramètres › Intelligence.").into()),
+        Provider::Local => Err(crate::i18n::tr("Choisissez un modèle d’IA dans Réglages › Intelligence.").into()),
         Provider::Cli { tool, model } => crate::ai_cli::ask(*tool, model, system, prompt),
         Provider::Ollama { model } => {
             let body = format!("{{\"model\":{},\"system\":{},\"prompt\":{},\"stream\":false}}", json_str(model), json_str(system), json_str(prompt));
@@ -101,7 +101,7 @@ pub fn ask(provider: &Provider, system: &str, prompt: &str, max_tokens: u32) -> 
         Provider::Claude { model, profile } => {
             let key = crate::keyring::lookup(profile, KEY_SITE, "claude")
                 .filter(|k| !k.is_empty())
-                .ok_or_else(|| crate::i18n::tr("Clé d'API refusée : vérifiez-la dans Paramètres › Intelligence.").to_string())?;
+                .ok_or_else(|| crate::i18n::tr("Clé d’API refusée : vérifiez-la dans Réglages › Intelligence.").to_string())?;
             let body = format!("{{\"model\":{},\"max_tokens\":{max_tokens},\"system\":{},\"messages\":[{{\"role\":\"user\",\"content\":{}}}]}}", json_str(model), json_str(system), json_str(prompt));
             let r = agent(180)
                 .post("https://api.anthropic.com/v1/messages")
@@ -129,7 +129,7 @@ pub fn ask_live(provider: &Provider, system: &str, prompt: &str, max_tokens: u32
     let stopped = || stop.load(std::sync::atomic::Ordering::Relaxed);
     let mut whole = String::new();
     let lines = match provider {
-        Provider::Local => return Err(crate::i18n::tr("Choisissez un modèle d'IA dans Paramètres › Intelligence.").into()),
+        Provider::Local => return Err(crate::i18n::tr("Choisissez un modèle d’IA dans Réglages › Intelligence.").into()),
         Provider::Cli { tool, model } => {
             let answer = crate::ai_cli::ask_stoppable(*tool, model, system, prompt, Some(stop))?;
             piece(&answer);
@@ -143,7 +143,7 @@ pub fn ask_live(provider: &Provider, system: &str, prompt: &str, max_tokens: u32
         Provider::Claude { model, profile } => {
             let key = crate::keyring::lookup(profile, KEY_SITE, "claude")
                 .filter(|k| !k.is_empty())
-                .ok_or_else(|| crate::i18n::tr("Clé d'API refusée : vérifiez-la dans Paramètres › Intelligence.").to_string())?;
+                .ok_or_else(|| crate::i18n::tr("Clé d’API refusée : vérifiez-la dans Réglages › Intelligence.").to_string())?;
             let body = format!(
                 "{{\"model\":{},\"max_tokens\":{max_tokens},\"stream\":true,\"system\":{},\"messages\":[{{\"role\":\"user\",\"content\":{}}}]}}",
                 json_str(model),
@@ -254,7 +254,7 @@ pub(crate) fn err_text(e: ureq::Error) -> String {
             let body = r.into_string().unwrap_or_default();
             let msg = error_message(&body);
             if code == 401 {
-                crate::i18n::tr("Clé d'API refusée : vérifiez-la dans Paramètres › Intelligence.").into()
+                crate::i18n::tr("Clé d’API refusée : vérifiez-la dans Réglages › Intelligence.").into()
             } else {
                 format!("{code} {msg}")
             }
@@ -373,7 +373,7 @@ pub fn write_extension(provider: &Provider, name: &str, description: &str, sites
     let code = ask_live(provider, system, &prompt, 4096, stop, piece)?;
     let code = strip_fences(&code);
     if code.trim().is_empty() {
-        return Err(crate::i18n::tr("Le modèle n'a pas écrit de code.").into());
+        return Err(crate::i18n::tr("Le modèle n’a pas écrit de code.").into());
     }
     let mut header = format!("// @name        {}\n// @description {}\n", one_line(name), one_line(description));
     for m in sites.split([',', ' ', '\n']).map(str::trim).filter(|s| !s.is_empty()) {

@@ -28,14 +28,14 @@ impl Sanaga {
         }
         super::chrome::focus_ring(ui, &hresp, hr, 5.0, th);
         icons::paint(ui.painter(), hr.shrink(6.0), Icon::Close, th.sub);
-        if hresp.tip(tr("Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B")).clicked() {
+        if hresp.tip(tr("Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B")).clicked() {
             hide = true;
         }
         ui.horizontal_centered(|ui| {
             ui.add_space(10.0);
             ui.spacing_mut().item_spacing.x = 4.0;
             if self.store.bookmarks.is_empty() {
-                ui.label(RichText::new(tr("Ajoutez des favoris avec l'étoile de la barre d'adresse.")).size(12.0).color(th.sub));
+                ui.label(RichText::new(tr("Ajoutez des favoris avec l’étoile de la barre d’adresse.")).size(12.0).color(th.sub));
             }
             for (k, b) in self.store.bookmarks.iter().enumerate() {
                 let title: String = if b.title.chars().count() > 22 { format!("{}…", b.title.chars().take(21).collect::<String>()) } else { b.title.clone() };
@@ -69,7 +69,7 @@ impl Sanaga {
                     if menu_item(ui, Icon::Pencil, tr("Modifier…")) {
                         edit = Some(k);
                     }
-                    if menu_item(ui, Icon::Copy, tr("Copier l'adresse")) {
+                    if menu_item(ui, Icon::Copy, tr("Copier l’adresse")) {
                         copy = Some(b.url.clone());
                     }
                     if menu_item(ui, Icon::Close, tr("Supprimer")) {
@@ -202,7 +202,7 @@ impl Sanaga {
                         icons::paint(ui.painter(), r, Icon::Download, if d.ok { th.accent } else { Color32::from_rgb(0xD0, 0x40, 0x30) });
                         ui.vertical(|ui| {
                             ui.label(RichText::new(&d.name).size(12.5).color(th.text));
-                            let s = if d.ok { net::human_bytes(d.bytes) } else { tf("Échec : {}", &[&d.error]) };
+                            let s = if d.ok { net::human_bytes(d.bytes) } else { tf("Échec : {}", &[&d.error]) };
                             ui.label(RichText::new(s).size(11.0).color(th.sub));
                         });
                     });

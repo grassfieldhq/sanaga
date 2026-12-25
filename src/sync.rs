@@ -130,7 +130,7 @@ const SALT_FILE: &str = "sel.bin";
 fn read_folder_file(path: &Path) -> Result<Option<Vec<u8>>, String> {
     use std::io::Read;
     use std::os::unix::fs::OpenOptionsExt;
-    let refused = || crate::i18n::tf("{} n'est pas un fichier ordinaire (un lien, par exemple) : il n'est pas lu.", &[&path.display()]);
+    let refused = || crate::i18n::tf("{} n’est pas un fichier ordinaire (un lien, par exemple) : il n’est pas lu.", &[&path.display()]);
     // (never through a link; a pipe does not make the round wait)
     let file = match std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path) {
         Ok(f) => f,
@@ -157,7 +157,7 @@ fn read_folder_file(path: &Path) -> Result<Option<Vec<u8>>, String> {
 fn make_own_folders(root: &Path, inside: &[&str]) -> Result<Vec<std::os::fd::OwnedFd>, String> {
     use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
     use std::os::unix::ffi::OsStrExt;
-    let cannot = || crate::i18n::tr("Impossible d'écrire dans le dossier de synchronisation.").to_string();
+    let cannot = || crate::i18n::tr("Impossible d’écrire dans le dossier de synchronisation.").to_string();
     let open = |at: libc::c_int, name: &std::ffi::CStr, follow: bool| -> Option<OwnedFd> {
         let flags = libc::O_RDONLY | libc::O_DIRECTORY | libc::O_CLOEXEC | if follow { 0 } else { libc::O_NOFOLLOW };
         // SAFETY: a file name ending in NUL, and a descriptor this function holds (or AT_FDCWD).
@@ -176,7 +176,7 @@ fn make_own_folders(root: &Path, inside: &[&str]) -> Result<Vec<std::os::fd::Own
             return Err(cannot());
         }
         let Some(next) = open(at.as_raw_fd(), &name, false) else {
-            return Err(crate::i18n::tf("{} n'est pas un dossier ordinaire (un lien, par exemple) : la synchronisation s'arrête.", &[&path.display()]));
+            return Err(crate::i18n::tf("{} n’est pas un dossier ordinaire (un lien, par exemple) : la synchronisation s’arrête.", &[&path.display()]));
         };
         held.push(next.try_clone().map_err(|_| cannot())?);
         at = next;
@@ -282,7 +282,7 @@ fn name_of(p: &Path) -> String {
 /// its content, sealed, to every computer.
 fn read_shared(plain: &Path, key: Option<&[u8; 32]>, sealed_before: bool) -> Result<Option<String>, String> {
     if let Some(data) = read_folder_file(&sealed_path(plain))? {
-        let Some(key) = key else { return Err(crate::i18n::tr("Ce dossier est chiffré : saisissez sa phrase secrète.").into()) };
+        let Some(key) = key else { return Err(crate::i18n::tr("Ce dossier est chiffré : saisissez sa phrase secrète.").into()) };
         return match unseal(key, &name_of(plain), &data) {
             Some(text) => Ok(Some(String::from_utf8_lossy(&text).to_string())),
             None => Err(crate::i18n::tr("Phrase secrète incorrecte pour ce dossier.").into()),
@@ -290,7 +290,7 @@ fn read_shared(plain: &Path, key: Option<&[u8; 32]>, sealed_before: bool) -> Res
     }
     let Some(data) = read_folder_file(plain)? else { return Ok(None) };
     if key.is_some() && sealed_before {
-        return Err(crate::i18n::tf("Ce dossier est chiffré, mais un fichier non chiffré y a été déposé ({}) : il n'est pas lu. Supprimez-le du dossier.", &[&name_of(plain)]));
+        return Err(crate::i18n::tf("Ce dossier est chiffré, mais un fichier non chiffré y a été déposé ({}) : il n’est pas lu. Supprimez-le du dossier.", &[&name_of(plain)]));
     }
     // (a file that is not text: half arrived, or damaged — not an empty list)
     String::from_utf8(data).map(Some).map_err(|e| format!("{} : {e}", plain.display()))

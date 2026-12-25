@@ -59,9 +59,9 @@ impl Sanaga {
             icons::paint(ui.painter(), r, Icon::Info, th.accent);
             ui.add_space(6.0);
             let text = if lost > 0 {
-                tf("Sanaga s'est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.", &[&lost])
+                tf("Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.", &[&lost])
             } else {
-                tr("Sanaga s'est arrêté de façon inattendue. Vos onglets sont revenus.").to_string()
+                tr("Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.").to_string()
             };
             ui.label(RichText::new(text).size(13.0).color(th.text));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -128,17 +128,17 @@ impl Sanaga {
                     }
                 });
             });
-            ui.add(Label::new(RichText::new(tr("Quand Sanaga ou une page s'arrête sans prévenir, un court rapport est gardé ici, sur cet ordinateur. Rien n'est envoyé tout seul : vous le lisez, puis vous choisissez de l'envoyer ou non. Il ne contient ni l'adresse des pages, ni votre nom.")).color(th.sub)).wrap());
+            ui.add(Label::new(RichText::new(tr("Quand Sanaga ou une page s’arrête sans prévenir, un court rapport est gardé ici, sur cet ordinateur. Rien n’est envoyé tout seul : vous le lisez, puis vous choisissez de l’envoyer ou non. Il ne contient ni l’adresse des pages, ni votre nom.")).color(th.sub)).wrap());
             ui.add_space(16.0);
             if known && reports.is_empty() {
                 Frame::new().fill(th.card).corner_radius(CornerRadius::same(12)).inner_margin(Margin::same(16)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new(tr("Aucun rapport : rien ne s'est arrêté.")).color(th.sub));
+                    ui.label(RichText::new(tr("Aucun rapport : rien ne s’est arrêté.")).color(th.sub));
                 });
             }
             for r in reports.iter() {
                 let what = match r.kind {
-                    Kind::Interface => tr("Sanaga s'est arrêté"),
+                    Kind::Interface => tr("Sanaga s’est arrêté"),
                     Kind::Page => tr("Une page a cessé de fonctionner"),
                     Kind::PageMemory => tr("Une page utilisait trop de mémoire"),
                     Kind::Abrupt => tr("Sanaga a été arrêté sans se fermer"),
@@ -171,7 +171,7 @@ impl Sanaga {
             ui.add_space(4.0);
             ui.add(
                 Label::new(
-                    RichText::new(tr("« Envoyer sur GitHub » ouvre un nouveau signalement déjà rempli avec ce texte : vous pouvez encore le modifier, et c'est vous qui l'envoyez."))
+                    RichText::new(tr("« Envoyer sur GitHub » ouvre un nouveau signalement déjà rempli avec ce texte : vous pouvez encore le modifier, et c’est vous qui l’envoyez."))
                         .size(12.0)
                         .color(th.sub),
                 )

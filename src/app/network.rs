@@ -90,7 +90,7 @@ impl Sanaga {
             if let Some(lost) = self.store.history.not_kept() {
                 self.history_checked = Some(lost);
                 if lost {
-                    self.say(tr("L'historique n'a pas pu être ouvert : les pages visitées cette fois ne seront pas gardées."));
+                    self.say(tr("L’historique n’a pas pu être ouvert : les pages visitées cette fois ne seront pas gardées."));
                 }
             }
         }

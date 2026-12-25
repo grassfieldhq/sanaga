@@ -170,7 +170,7 @@ fn internal_title(i: Internal) -> &'static str {
         Internal::History => tr("Historique"),
         Internal::Bookmarks => tr("Favoris"),
         Internal::Downloads => tr("Téléchargements"),
-        Internal::Settings => tr("Paramètres"),
+        Internal::Settings => tr("Réglages"),
         Internal::About => tr("À propos de Sanaga"),
         Internal::Activity => tr("Activité"),
         Internal::Crashes => tr("Rapports de plantage"),
@@ -178,11 +178,11 @@ fn internal_title(i: Internal) -> &'static str {
         Internal::Extensions => tr("Extensions"),
         Internal::Profiles => tr("Profils"),
         Internal::ClearData => tr("Effacer les données"),
-        Internal::Sites => tr("Paramètres des sites"),
+        Internal::Sites => tr("Réglages des sites"),
         Internal::Import => tr("Importer depuis un autre navigateur"),
         Internal::CreateExtension => tr("Créer une extension"),
         Internal::Skills => tr("Demandes enregistrées"),
-        Internal::Tools => tr("Outils extérieurs de l'assistant"),
+        Internal::Tools => tr("Outils extérieurs de l’assistant"),
         Internal::Notes => tr("Notes"),
         Internal::Onboarding => tr("Bienvenue dans Sanaga"),
         Internal::Protected => tr("Contenu protégé"),
@@ -1185,7 +1185,7 @@ impl Sanaga {
                 t.nav += 1;
                 t.loading = false;
                 t.view = View::Error(String::new());
-                t.entries[0].title = tr("Wikipédia, l'encyclopédie libre").into();
+                t.entries[0].title = tr("Wikipédia, l’encyclopédie libre").into();
             }
             let private = app.shot_private;
             app.open_tab("sanaga://newtab", private);
@@ -1483,7 +1483,7 @@ impl Sanaga {
                     let _ = std::fs::create_dir_all(dir);
                 }
                 match image::save_buffer(&path, &buf, w as u32, h as u32, image::ColorType::Rgba8) {
-                    Ok(()) => eprintln!("Capture enregistrée : {}", path.display()),
+                    Ok(()) => eprintln!("Capture enregistrée : {}", path.display()),
                     Err(e) => eprintln!("Capture impossible : {e}"),
                 }
                 done.store(true, Ordering::SeqCst);
@@ -1569,7 +1569,7 @@ impl Sanaga {
         }
         let a = self.active;
         if !matches!(self.tabs[a].view, View::Web) || !self.tabs[a].url().starts_with("http") {
-            self.notice = Some((tr("L'aperçu mobile côte à côte montre une page web : ouvrez-en une d'abord.").into(), now));
+            self.notice = Some((tr("L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.").into(), now));
             return;
         }
         let (id, url, private, group, container) = (self.tabs[a].id, self.tabs[a].url().to_string(), self.tabs[a].private, self.tabs[a].group, self.tabs[a].container.clone());
@@ -1618,7 +1618,7 @@ impl Sanaga {
         }
         let now = self.ctx.input(|i| i.time);
         let Some(me) = self.tabs.get(self.active).filter(|t| matches!(t.view, View::Web)) else {
-            self.notice = Some((tr("La vue partagée montre deux pages web : ouvrez-en une d'abord.").into(), now));
+            self.notice = Some((tr("La vue partagée montre deux pages web : ouvrez-en une d’abord.").into(), now));
             return;
         };
         let other = self
@@ -1890,7 +1890,7 @@ impl Sanaga {
         if times >= 2 {
             self.open_tab("sanaga://newtab", false);
         }
-        self.say(tr("Une erreur s'est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes)."));
+        self.say(tr("Une erreur s’est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes)."));
     }
 
     /// Open Settings (at a category's address, or where it was left) in a
@@ -2222,7 +2222,7 @@ impl Sanaga {
         // to say nothing until it was over, however long it took
         let under_way = crate::page::downloads_under_way();
         if under_way > self.downloads_seen && crate::page::ACTIVE_WINDOW.load(Ordering::Relaxed) == self.slot {
-            self.notice = Some((tr("Téléchargement en cours — Ctrl+J pour le suivre ou l'arrêter.").into(), now));
+            self.notice = Some((tr("Téléchargement en cours — Ctrl+J pour le suivre ou l’arrêter.").into(), now));
         }
         self.downloads_seen = under_way;
         // tabs whose closing was put off until the step that asked for it

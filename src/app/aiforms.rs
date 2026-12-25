@@ -263,7 +263,7 @@ impl Sanaga {
         if values.is_empty() {
             return Err("No known field in this request: use the numbers read_form gives.".into());
         }
-        let mut lines = vec![tr("Remplir ces champs de la page (rien n'est envoyé) :").to_string()];
+        let mut lines = vec![tr("Remplir ces champs de la page (rien n’est envoyé) :").to_string()];
         for (n, value) in &values {
             let f = &seen.fields[*n];
             let name = if f.label.is_empty() { tf("champ n° {}", &[&(n + 1)]) } else { f.label.clone() };

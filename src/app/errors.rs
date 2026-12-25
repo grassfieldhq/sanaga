@@ -84,28 +84,28 @@ impl Sanaga {
         let (title, text, tips): (&str, String, Vec<&str>) = match kind {
             LoadError::NotFound => (
                 tr("Ce site est introuvable"),
-                tf("L'adresse de {} ne mène nulle part : le nom du site n'existe pas, ou il ne répond plus.", &[&format!("<b>{}</b>", esc(&host))]),
-                vec![tr("Vérifiez l'orthographe de l'adresse."), tr("Cherchez le site par son nom."), tr("Si vous utilisez un VPN ou un pare-feu, vérifiez qu'il laisse passer ce site.")],
+                tf("L’adresse de {} ne mène nulle part : le nom du site n’existe pas, ou il ne répond plus.", &[&format!("<b>{}</b>", esc(&host))]),
+                vec![tr("Vérifiez l’orthographe de l’adresse."), tr("Cherchez le site par son nom."), tr("Si vous utilisez un VPN ou un pare-feu, vérifiez qu’il laisse passer ce site.")],
             ),
             LoadError::Offline => (
-                tr("Vous n'êtes pas connecté à Internet"),
-                tr("Sanaga n'arrive pas à joindre le réseau. La page se rechargera toute seule dès que la connexion revient.").to_string(),
-                vec![tr("Vérifiez le Wi-Fi ou le câble réseau."), tr("Désactivez le mode avion s'il est activé."), tr("Redémarrez votre box ou votre routeur.")],
+                tr("Vous n’êtes pas connecté à Internet"),
+                tr("Sanaga n’arrive pas à joindre le réseau. La page se rechargera toute seule dès que la connexion revient.").to_string(),
+                vec![tr("Vérifiez le Wi-Fi ou le câble réseau."), tr("Désactivez le mode avion s’il est activé."), tr("Redémarrez votre box ou votre routeur.")],
             ),
             LoadError::Refused => (
                 tr("Le site refuse la connexion"),
-                tf("{} est joignable, mais n'accepte pas la connexion en ce moment.", &[&format!("<b>{}</b>", esc(&host))]),
-                vec![tr("Le site est peut-être en maintenance : réessayez dans un moment."), tr("Vérifiez l'adresse, et le port s'il y en a un.")],
+                tf("{} est joignable, mais n’accepte pas la connexion en ce moment.", &[&format!("<b>{}</b>", esc(&host))]),
+                vec![tr("Le site est peut-être en maintenance : réessayez dans un moment."), tr("Vérifiez l’adresse, et le port s’il y en a un.")],
             ),
             LoadError::Timeout => (
                 tr("Le site met trop de temps à répondre"),
-                tf("{} n'a pas répondu à temps. Il est peut-être surchargé, ou votre connexion est lente.", &[&format!("<b>{}</b>", esc(&host))]),
+                tf("{} n’a pas répondu à temps. Il est peut-être surchargé, ou votre connexion est lente.", &[&format!("<b>{}</b>", esc(&host))]),
                 vec![tr("Réessayez dans un instant."), tr("Vérifiez votre connexion.")],
             ),
             LoadError::Certificate => (
-                tr("La connexion à ce site n'est pas privée"),
+                tr("La connexion à ce site n’est pas privée"),
                 tf(
-                    "Le certificat de {} n'est pas valide. Quelqu'un pourrait lire ou modifier ce que vous échangez avec ce site (mots de passe, messages, cartes bancaires).",
+                    "Le certificat de {} n’est pas valide. Quelqu’un pourrait lire ou modifier ce que vous échangez avec ce site (mots de passe, messages, cartes bancaires).",
                     &[&format!("<b>{}</b>", esc(&host))],
                 ),
                 vec![tr("Revenez en lieu sûr, sauf si vous savez exactement pourquoi ce site a un certificat non valide (un appareil de votre réseau, par exemple).")],
@@ -113,21 +113,21 @@ impl Sanaga {
             LoadError::Dangerous => (
                 tr("Ce site est signalé comme dangereux"),
                 tf(
-                    "{} figure sur une liste de sites d'hameçonnage ou de logiciels malveillants : il peut imiter un site que vous connaissez pour prendre vos mots de passe, ou installer un programme nuisible.",
+                    "{} figure sur une liste de sites d’hameçonnage ou de logiciels malveillants : il peut imiter un site que vous connaissez pour prendre vos mots de passe, ou installer un programme nuisible.",
                     &[&format!("<b>{}</b>", esc(&host))],
                 ),
                 vec![tr("Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erreur.")],
             ),
             LoadError::BlockedPort => (
                 tr("Cette adresse utilise un port bloqué"),
-                tr("Pour votre sécurité, les navigateurs n'ouvrent pas ce port : il sert à d'autres services (courrier, transfert de fichiers…).").to_string(),
-                vec![tr("Vérifiez le numéro de port dans l'adresse.")],
+                tr("Pour votre sécurité, les navigateurs n’ouvrent pas ce port : il sert à d’autres services (courrier, transfert de fichiers…).").to_string(),
+                vec![tr("Vérifiez le numéro de port dans l’adresse.")],
             ),
             LoadError::NoFile => {
-                (tr("Ce fichier est introuvable"), tf("Le fichier {} n'existe pas (ou plus) sur cet ordinateur.", &[&format!("<b>{}</b>", esc(url.trim_start_matches("file://")))]), vec![])
+                (tr("Ce fichier est introuvable"), tf("Le fichier {} n’existe pas (ou plus) sur cet ordinateur.", &[&format!("<b>{}</b>", esc(url.trim_start_matches("file://")))]), vec![])
             }
             LoadError::Other => (
-                tr("Cette page n'a pas pu être chargée"),
+                tr("Cette page n’a pas pu être chargée"),
                 tf("Le chargement de {} a échoué.", &[&format!("<b>{}</b>", esc(&host))]),
                 vec![tr("Réessayez dans un instant."), tr("Vérifiez votre connexion.")],
             ),
@@ -142,7 +142,7 @@ impl Sanaga {
         } else {
             buttons.push_str(&format!("<button class=\"primary\" onclick=\"location.reload()\">{}</button>", tr("Réessayer")));
             if web && kind != LoadError::Offline {
-                buttons.push_str(&format!("<a class=\"button\" href=\"{}\">{}</a>", esc(&search), tf("Rechercher « {} »", &[&esc(&host)])));
+                buttons.push_str(&format!("<a class=\"button\" href=\"{}\">{}</a>", esc(&search), tf("Rechercher « {} »", &[&esc(&host)])));
                 buttons.push_str(&format!("<a class=\"button\" href=\"{}\">{}</a>", esc(&archive), tr("Version archivée")));
             }
         }
@@ -151,7 +151,7 @@ impl Sanaga {
             format!(
                 "<details><summary>{}</summary><p>{}</p><button class=\"danger\" data-sanaga-action=\"tls-allow\" data-sanaga-arg=\"{}\">{}</button><p class=\"code\">{}</p></details>",
                 tr("Avancé"),
-                tr("Continuer expose ce que vous envoyez à ce site. Sanaga ne s'en souviendra que jusqu'à sa fermeture."),
+                tr("Continuer expose ce que vous envoyez à ce site. Sanaga ne s’en souviendra que jusqu’à sa fermeture."),
                 esc(&host),
                 tf("Continuer vers {} (dangereux)", &[&esc(&host)]),
                 esc(detail)
@@ -160,7 +160,7 @@ impl Sanaga {
             format!(
                 "<details><summary>{}</summary><p>{}</p><button class=\"danger\" data-sanaga-action=\"danger-allow\" data-sanaga-arg=\"{}\">{}</button><p class=\"code\">{}</p></details>",
                 tr("Avancé"),
-                tr("Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l'adresse n'est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu'à sa fermeture."),
+                tr("Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture."),
                 esc(&host),
                 tf("Continuer vers {} (dangereux)", &[&esc(&host)]),
                 esc(url)

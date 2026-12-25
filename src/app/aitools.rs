@@ -144,7 +144,7 @@ pub(super) fn line(call: &Call, tab_titles: &HashMap<u64, String>) -> String {
     match call.name.as_str() {
         "search_history" => {
             let (words, from, to) = (words_of(call), call.input["from"].as_str().unwrap_or(""), call.input["to"].as_str().unwrap_or(""));
-            let mut s = if words.is_empty() { tr("Recherche dans l'historique").to_string() } else { tf("Recherche dans l'historique : « {} »", &[&words]) };
+            let mut s = if words.is_empty() { tr("Recherche dans l’historique").to_string() } else { tf("Recherche dans l’historique : « {} »", &[&words]) };
             if !from.is_empty() || !to.is_empty() {
                 s.push_str(&format!(" ({} → {})", if from.is_empty() { "…" } else { from }, if to.is_empty() { "…" } else { to }));
             }
@@ -153,16 +153,16 @@ pub(super) fn line(call: &Call, tab_titles: &HashMap<u64, String>) -> String {
         "list_tabs" => tr("Liste des onglets ouverts").to_string(),
         "read_form" => tr("Lecture des champs du formulaire").to_string(),
         "fill_form" => tr("Remplissage du formulaire").to_string(),
-        "read_tab" => tf("Lecture de l'onglet « {} »", &[&titles(&[call.input["tab"].as_u64().unwrap_or(0)])]),
-        "search_favourites" => tf("Recherche dans les favoris : « {} »", &[&words_of(call)]),
-        "search_conversations" => tf("Recherche dans les conversations : « {} »", &[&words_of(call)]),
+        "read_tab" => tf("Lecture de l’onglet « {} »", &[&titles(&[call.input["tab"].as_u64().unwrap_or(0)])]),
+        "search_favourites" => tf("Recherche dans les favoris : « {} »", &[&words_of(call)]),
+        "search_conversations" => tf("Recherche dans les conversations : « {} »", &[&words_of(call)]),
         "open_tab" => tf("Ouvrir {}", &[&call.input["address"].as_str().unwrap_or("")]),
-        "close_tabs" => tf("Fermer : {}", &[&titles(&tab_ids(call))]),
-        "group_tabs" => tf("Grouper sous « {} » : {}", &[&call.input["name"].as_str().unwrap_or(""), &titles(&tab_ids(call))]),
+        "close_tabs" => tf("Fermer : {}", &[&titles(&tab_ids(call))]),
+        "group_tabs" => tf("Grouper sous « {} » : {}", &[&call.input["name"].as_str().unwrap_or(""), &titles(&tab_ids(call))]),
         "run_command" => {
             let name = call.input["command"].as_str().unwrap_or("");
             let label = super::buttons::commands().into_iter().find(|c| c.0 == name).map(|c| c.1.to_string()).unwrap_or_else(|| name.to_string());
-            tf("Commande : {}", &[&label])
+            tf("Commande : {}", &[&label])
         }
         other => other.to_string(),
     }
@@ -186,9 +186,9 @@ pub(super) fn outside_line(server: &str, tool: &str, input: &Value) -> String {
         whole
     } else {
         let start: String = whole.chars().take(OUTSIDE_SAID).collect();
-        format!("{start}… {}", tf("(coupé ici : {} caractères de plus)", &[&(n - OUTSIDE_SAID)]))
+        format!("{start}… {}", tf("(coupé ici : {} caractères de plus)", &[&(n - OUTSIDE_SAID)]))
     };
-    tf("{} › {} — envoyé : {}", &[&server, &tool, &sent])
+    tf("{} › {} — envoyé : {}", &[&server, &tool, &sent])
 }
 
 /// What an outside call sends, whole, as the person reads it before they
@@ -270,10 +270,10 @@ impl Sanaga {
             let Some(input) = outside_input(&ask.call.input) else {
                 return answer(ask, "What this call would send is too long to be shown to the person: it was not made. Send less.", true);
             };
-            let mut what = tf("{} › {} — envoyé :", &[&server, &name]);
+            let mut what = tf("{} › {} — envoyé :", &[&server, &name]);
             if mixed_scripts(&input) {
                 what.push('\n');
-                what.push_str(tr("Attention : des lettres de plusieurs alphabets se mêlent dans un même mot (des lettres qui se ressemblent peuvent tromper)."));
+                what.push_str(tr("Attention : des lettres de plusieurs alphabets se mêlent dans un même mot (des lettres qui se ressemblent peuvent tromper)."));
             }
             a.confirm = Some(Confirm::new(ask, what, false).with_detail(input));
             return;

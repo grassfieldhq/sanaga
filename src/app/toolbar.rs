@@ -198,9 +198,9 @@ pub(super) fn toolbar_button_label(key: &str) -> &str {
         "forward" => tr("Suivant"),
         "reload_left" => tr("Actualiser, à côté de Suivant (comme Chrome)"),
         "home" => tr("Accueil"),
-        "star" => tr("Étoile des favoris, dans la barre d'adresse"),
-        "reader" => tr("Lecteur, dans la barre d'adresse"),
-        "reload" => tr("Actualiser, dans la barre d'adresse"),
+        "star" => tr("Étoile des favoris, dans la barre d’adresse"),
+        "reader" => tr("Lecteur, dans la barre d’adresse"),
+        "reload" => tr("Actualiser, dans la barre d’adresse"),
         "newtab" => tr("Nouvel onglet"),
         "bookmarks" => tr("Favoris"),
         "reading" => tr("Liste de lecture"),
@@ -254,7 +254,7 @@ pub(super) fn toolbar_checkboxes(ui: &mut Ui, toolbar: &mut String) -> bool {
         }
     }
     ui.separator();
-    if ui.button(tr("Rétablir les boutons d'origine")).clicked() {
+    if ui.button(tr("Rétablir les boutons d’origine")).clicked() {
         *toolbar = crate::store::default_toolbar();
         changed = true;
     }
@@ -296,7 +296,7 @@ impl Sanaga {
         };
         // right-click on the toolbar: choose its buttons (Chrome / Firefox)
         bg.menu_on_press(|ui| {
-            ui.label(RichText::new(tr("Boutons de la barre d'outils")).strong());
+            ui.label(RichText::new(tr("Boutons de la barre d’outils")).strong());
             self.toolbar_menu(ui);
         });
         if self.tb("sidebar") {
@@ -331,7 +331,7 @@ impl Sanaga {
         }
         if self.tb("home") {
             let hm = slot(&mut x, 36.0);
-            if tool(ui, hm, Icon::Home, true, false, th, tr("Page d'accueil")).clicked() {
+            if tool(ui, hm, Icon::Home, true, false, th, tr("Page d’accueil")).clicked() {
                 self.go_home(a);
             }
         }
@@ -411,7 +411,7 @@ impl Sanaga {
             let r = slot_r(&mut rx, 36.0);
             let on = self.assistant.is_some();
             let can = matches!(self.tabs[a].view, View::Web);
-            let resp = tool(ui, r, Icon::Sparkle, can, on || self.ai_menu_open, th, tr("Assistant : questions, résumé, traduction"));
+            let resp = tool(ui, r, Icon::Sparkle, can, on || self.ai_menu_open, th, tr("Assistant : questions, résumé, traduction"));
             self.ai_menu_rect = resp.rect;
             if resp.clicked() {
                 if on && self.assistant.as_ref().is_some_and(|s| s.is_for(self.tabs[a].id)) {
@@ -464,7 +464,7 @@ impl Sanaga {
             if now - self.mem.0 > 2.0 {
                 self.mem = (now, net::memory_used_cached());
             }
-            let mg = ui.painter().layout_no_wrap(tf("{} Mo", &[&format!("{:.0}", self.mem.1 as f64 / 1048576.0)]), FontId::proportional(11.5), th.sub);
+            let mg = ui.painter().layout_no_wrap(tf("{} Mo", &[&format!("{:.0}", self.mem.1 as f64 / 1048576.0)]), FontId::proportional(11.5), th.sub);
             let mr = slot_r(&mut rx, mg.size().x + 30.0);
             let mresp = ui.interact(mr, egui::Id::new("memchip"), Sense::hover());
             if mresp.hovered() {
@@ -564,7 +564,7 @@ impl Sanaga {
                 ui.painter().rect_filled(rd, CornerRadius::same(6), th.border);
             }
             icons::paint(ui.painter(), rd.shrink(6.0), Icon::Reader, if reading { Color32::WHITE } else { th.sub });
-            let tip = if reading { tr("Quitter le Lecteur (Ctrl+Maj+R)") } else { tr("Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)") };
+            let tip = if reading { tr("Quitter le Lecteur (Ctrl+Maj+R)") } else { tr("Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)") };
             if resp.tip(tip).clicked() {
                 self.toggle_reader(a);
             }
@@ -602,7 +602,7 @@ impl Sanaga {
                 _ => Some(true),
             };
             let (job, col, lock) = if is_ntp || url.is_empty() {
-                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d'un site").to_string(), font, th.sub), th.sub, None)
+                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d’un site").to_string(), font, th.sub), th.sub, None)
             } else if url.starts_with("sanaga://") {
                 (egui::text::LayoutJob::simple_singleline(self.tabs[a].title(), font, th.text), th.text, None)
             } else {
@@ -681,7 +681,7 @@ impl Sanaga {
         };
         let resp = ui.new_child(egui::UiBuilder::new().max_rect(te_rect).layout(egui::Layout::left_to_right(Align::Center))).add(te);
         // (its name for screen readers: a text field with nothing saying what it is for)
-        let resp = resp.accessible_name(tr("Rechercher ou saisir le nom d'un site"));
+        let resp = resp.accessible_name(tr("Rechercher ou saisir le nom d’un site"));
         if self.focus_address {
             resp.request_focus();
             self.focus_address = false;

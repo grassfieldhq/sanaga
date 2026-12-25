@@ -111,7 +111,7 @@ pub fn ask(tool: CliTool, model: &str, system: &str, prompt: &str) -> Result<Str
 /// The same; when `stop` becomes true the assistant is ended and
 /// `ai::STOPPED` is the answer.
 pub fn ask_stoppable(tool: CliTool, model: &str, system: &str, prompt: &str, stop: Option<&std::sync::atomic::AtomicBool>) -> Result<String, String> {
-    let program = find(tool.program()).ok_or_else(|| crate::i18n::tf("{} n'est plus installé.", &[&tool.name()]))?;
+    let program = find(tool.program()).ok_or_else(|| crate::i18n::tf("{} n’est plus installé.", &[&tool.name()]))?;
     let work = work_dir().map_err(|e| e.to_string())?;
     let dir = work.path().to_path_buf();
     let path = std::env::join_paths(search_path()).ok();
@@ -224,7 +224,7 @@ pub fn ask_stoppable(tool: CliTool, model: &str, system: &str, prompt: &str, sto
     if !status.success() || answer.trim().is_empty() {
         let last = stderr.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
         let hint =
-            if last.to_lowercase().contains("login") || last.to_lowercase().contains("auth") { crate::i18n::tf("Connectez-vous d'abord à {} dans un terminal.", &[&tool.name()]) } else { last };
+            if last.to_lowercase().contains("login") || last.to_lowercase().contains("auth") { crate::i18n::tf("Connectez-vous d’abord à {} dans un terminal.", &[&tool.name()]) } else { last };
         return Err(format!("{} : {}", tool.name(), hint));
     }
     Ok(answer.trim().to_string())

@@ -47,7 +47,7 @@ pub fn provided() -> Vec<Skill> {
     let one =
         |name: &str, description: &str, prompt: &str, summary: bool| Skill { name: slug(name), description: description.to_string(), page: true, prompt: prompt.to_string(), own: false, summary };
     vec![
-        one(tr("résumer"), tr("L'essentiel de la page en quelques points"), SUMMARY_ASK, true),
+        one(tr("résumer"), tr("L’essentiel de la page en quelques points"), SUMMARY_ASK, true),
         one(
             tr("expliquer"),
             tr("La page, ou la sélection, dite simplement"),
@@ -57,14 +57,14 @@ pub fn provided() -> Vec<Skill> {
         ),
         one(
             tr("comparer"),
-            tr("Les pages jointes : ce qui les rapproche, ce qui les sépare"),
+            tr("Les pages jointes : ce qui les rapproche, ce qui les sépare"),
             "Compare the pages attached: first what they agree on, then where they differ, point by point (start each point with \"• \" and name the page it comes from), \
              then one sentence on which suits what. If only one page is attached, say so and ask which other tab to attach with @.",
             false,
         ),
         one(
             tr("à-faire"),
-            tr("Ce que la page demande de faire : étapes, dates, montants"),
+            tr("Ce que la page demande de faire : étapes, dates, montants"),
             "List what this page asks its reader to do: each step or action as a \"• \" line, with its deadline, amount or condition when the page gives one, in the order to do them. \
              Leave out what is only information. If the page asks for nothing, say so in one sentence.",
             false,

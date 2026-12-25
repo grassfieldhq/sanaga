@@ -42,14 +42,14 @@ impl Sanaga {
             icons::paint(ui.painter(), r, Icon::Info, th.accent);
             ui.add_space(6.0);
             let text = match state {
-                RUNNING => tr("Installation dans le terminal : confirmez-la et tapez votre mot de passe là-bas.").to_string(),
+                RUNNING => tr("Installation dans le terminal : confirmez-la et tapez votre mot de passe là-bas.").to_string(),
                 DONE => tr("Codecs installés. Rechargez la page pour lire la vidéo.").to_string(),
-                FAILED => tr("L'installation n'a pas abouti. Vous pouvez copier la commande et la lancer dans un terminal.").to_string(),
+                FAILED => tr("L’installation n’a pas abouti. Vous pouvez copier la commande et la lancer dans un terminal.").to_string(),
                 // the distribution ships them: Sanaga installs nothing itself
-                _ if crate::codecs::distribution().is_some() => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Ils viennent avec votre système : mettez-le à jour.", &[&missing]),
+                _ if crate::codecs::distribution().is_some() => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Ils viennent avec votre système : mettez-le à jour.", &[&missing]),
                 _ => match &install {
-                    Some(i) => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Commande : {}", &[&missing, &i.command]),
-                    None => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Ils s'installent une fois pour toutes.", &[&missing]),
+                    Some(i) => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Commande : {}", &[&missing, &i.command]),
+                    None => tf("Il manque des codecs pour lire les vidéos de ce site ({}). Ils s’installent une fois pour toutes.", &[&missing]),
                 },
             };
             ui.label(RichText::new(text).size(13.0).color(th.text));
@@ -102,7 +102,7 @@ impl Sanaga {
     pub(super) fn copy_codec_command(&mut self) {
         if let Some(i) = crate::codecs::install() {
             self.ctx.copy_text(i.command.clone());
-            self.notice = Some((tf("Commande copiée : {}", &[&i.command]), self.ctx.input(|i| i.time)));
+            self.notice = Some((tf("Commande copiée : {}", &[&i.command]), self.ctx.input(|i| i.time)));
         }
     }
 
@@ -180,12 +180,12 @@ impl Sanaga {
             None => tr("Vérification…").to_string(),
             Some(s) if s.complete() => {
                 if s.hardware {
-                    tr("Tout est là : H.264, AV1, VP9, AAC, Opus, avec le décodage par la carte graphique.").to_string()
+                    tr("Tout est là : H.264, AV1, VP9, AAC, Opus, avec le décodage par la carte graphique.").to_string()
                 } else {
-                    tr("Tout est là : H.264, AV1, VP9, AAC, Opus.").to_string()
+                    tr("Tout est là : H.264, AV1, VP9, AAC, Opus.").to_string()
                 }
             }
-            Some(s) => tf("Il manque : {} — YouTube et d'autres sites ne lisent pas leurs vidéos sans eux.", &[&s.missing().join(", ")]),
+            Some(s) => tf("Il manque : {} — YouTube et d’autres sites ne lisent pas leurs vidéos sans eux.", &[&s.missing().join(", ")]),
         };
         ui.add(egui::Label::new(RichText::new(sub).size(11.5).color(th.sub)).wrap());
         if status.as_ref().is_some_and(|s| !s.complete()) {
@@ -219,7 +219,7 @@ impl Sanaga {
                 ui.label(RichText::new(tr("Ouvrir les sites protégés dans un navigateur compatible")).size(13.5).color(th.text));
                 let ways = crate::identity::handoffs("Netflix");
                 let sub = match ways.first() {
-                    Some(w) => tf("Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit : ils s'ouvrent tout seuls ({}).", &[&w.label]),
+                    Some(w) => tf("Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit : ils s’ouvrent tout seuls ({}).", &[&w.label]),
                     None => tr("Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit. Installez Chromium, Chrome ou Firefox pour les regarder.").to_string(),
                 };
                 ui.label(RichText::new(sub).size(11.5).color(th.sub));

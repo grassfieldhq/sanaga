@@ -1513,7 +1513,7 @@ fn default_bookmarks(lang: &str) -> Vec<Bookmark> {
 pub fn relative_time(t: u64) -> String {
     let d = now().saturating_sub(t);
     if d < 60 {
-        tr("à l'instant").into()
+        tr("à l’instant").into()
     } else if d < 3600 {
         tf("il y a {} min", &[&(d / 60)])
     } else if d < 86400 {
@@ -1534,7 +1534,7 @@ pub const DAY_GROUPS: [u64; 4] = [86400, 2 * 86400, 7 * 86400, 30 * 86400];
 /// The name of the group `k` of `DAY_GROUPS`.
 pub fn day_group_name(k: usize) -> &'static str {
     match k {
-        0 => tr("Aujourd'hui"),
+        0 => tr("Aujourd’hui"),
         1 => tr("Hier"),
         2 => tr("Cette semaine"),
         3 => tr("Ce mois-ci"),

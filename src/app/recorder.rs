@@ -47,7 +47,7 @@ fn start_encoder(path: std::path::PathBuf, w: i32, h: i32, rx: mpsc::Receiver<Ve
             let mut child = match child {
                 Ok(c) => c,
                 Err(_) => {
-                    let _ = done.send(Err(tr("ffmpeg est nécessaire pour enregistrer des vidéos (paquet « ffmpeg »).").to_string()));
+                    let _ = done.send(Err(tr("ffmpeg est nécessaire pour enregistrer des vidéos (paquet « ffmpeg »).").to_string()));
                     return;
                 }
             };
@@ -129,8 +129,8 @@ impl Sanaga {
         if let Ok(res) = r.done.try_recv() {
             self.notice = Some((
                 match res {
-                    Ok(p) => tf("Vidéo enregistrée : {}", &[&p.display()]),
-                    Err(e) => tf("Vidéo impossible : {}", &[&e]),
+                    Ok(p) => tf("Vidéo enregistrée : {}", &[&p.display()]),
+                    Err(e) => tf("Vidéo impossible : {}", &[&e]),
                 },
                 now,
             ));

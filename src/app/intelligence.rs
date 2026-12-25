@@ -180,7 +180,7 @@ impl Sanaga {
         if self.ext_form.pending.as_deref() == Some(id) {
             self.ext_form.pending = None;
             self.ext_form.failed = false;
-            self.ext_form.status = tf("« {} » est activée : elle s'applique aux pages ouvertes.", &[&self.ext_form.name]);
+            self.ext_form.status = tf("« {} » est activée : elle s’applique aux pages ouvertes.", &[&self.ext_form.name]);
         }
     }
 
@@ -262,7 +262,7 @@ impl Sanaga {
                                     // installed switched off: the person reads it first
                                     let id = format!("fichier:{}", path.file_name().unwrap_or_default().to_string_lossy());
                                     self.ext_form.status =
-                                        tf("« {} » est écrite mais désactivée. Lisez son code et les sites où elle agit, puis activez-la si elle vous convient.", &[&self.ext_form.name]);
+                                        tf("« {} » est écrite mais désactivée. Lisez son code et les sites où elle agit, puis activez-la si elle vous convient.", &[&self.ext_form.name]);
                                     self.ext_form.matches = crate::extensions::matches_in(&text);
                                     self.ext_form.pending = Some(id);
                                     self.ext_form.code = text;
@@ -355,16 +355,16 @@ impl Sanaga {
         let now = ui.input(|i| i.time);
         super::pages::centered_column(ui, |ui| {
             super::pages::page_title(ui, th, tr("Créer une extension"));
-            ui.label(RichText::new(tr("Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l'extension, vous la lisez, puis vous l'activez.")).size(14.0).color(th.sub));
+            ui.label(RichText::new(tr("Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l’extension, vous la lisez, puis vous l’activez.")).size(14.0).color(th.sub));
             ui.add_space(14.0);
             if provider_label.is_none() {
                 Frame::new().fill(th.accent.gamma_multiply(0.12)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::same(12)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new(tr("Il faut un modèle d'IA : Ollama sur cet ordinateur (gratuit, rien ne sort de chez vous) ou Claude avec votre clé.")).color(th.text));
+                    ui.label(RichText::new(tr("Il faut un modèle d’IA : Ollama sur cet ordinateur (gratuit, rien ne sort de chez vous) ou Claude avec votre clé.")).color(th.text));
                     if !found.is_empty() {
                         ui.add_space(6.0);
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(tr("Trouvés sur cet ordinateur :")).color(th.text));
+                            ui.label(RichText::new(tr("Trouvés sur cet ordinateur :")).color(th.text));
                             for t in &found {
                                 let b = egui::Button::new(RichText::new(tf("Utiliser {}", &[&t.name()])).color(th.on_accent)).fill(th.accent);
                                 if ui.add(b).clicked() {
@@ -373,7 +373,7 @@ impl Sanaga {
                             }
                         });
                     }
-                    if ui.link(tr("Choisir dans Paramètres › Intelligence")).clicked() {
+                    if ui.link(tr("Choisir dans Réglages › Intelligence")).clicked() {
                         go_settings = true;
                     }
                 });
@@ -381,25 +381,25 @@ impl Sanaga {
             }
             let f = &mut self.ext_form;
             ui.label(RichText::new(tr("Nom (facultatif)")).family(bold()).color(th.text));
-            ui.add(TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : YouTube sans distractions")).desired_width(f32::INFINITY));
+            ui.add(TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : YouTube sans distractions")).desired_width(f32::INFINITY));
             ui.add_space(10.0);
-            ui.label(RichText::new(tr("Ce qu'elle doit faire")).family(bold()).color(th.text));
+            ui.label(RichText::new(tr("Ce qu’elle doit faire")).family(bold()).color(th.text));
             ui.add(
                 TextEdit::multiline(&mut f.description)
-                    .hint_text(tr("Ex. : masquer les Shorts et les vidéos recommandées à droite, et agrandir le lecteur."))
+                    .hint_text(tr("Ex. : masquer les Shorts et les vidéos recommandées à droite, et agrandir le lecteur."))
                     .desired_rows(5)
                     .desired_width(f32::INFINITY),
             );
             ui.add_space(10.0);
             ui.label(RichText::new(tr("Sur quels sites")).family(bold()).color(th.text));
-            ui.add(TextEdit::singleline(&mut f.sites).hint_text(tr("youtube.com — vide : tous les sites")).desired_width(f32::INFINITY));
+            ui.add(TextEdit::singleline(&mut f.sites).hint_text(tr("youtube.com — vide : tous les sites")).desired_width(f32::INFINITY));
             ui.add_space(8.0);
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(tr("Idées :")).size(12.5).color(th.sub));
+                ui.label(RichText::new(tr("Idées :")).size(12.5).color(th.sub));
                 for (name, desc, site) in [
-                    (tr("Lecture zen"), tr("Masquer les bannières de cookies, les fenêtres d'inscription et les publicités collantes."), ""),
+                    (tr("Lecture zen"), tr("Masquer les bannières de cookies, les fenêtres d’inscription et les publicités collantes."), ""),
                     (tr("YouTube calme"), tr("Masquer les Shorts, les recommandations et les commentaires."), "youtube.com"),
-                    (tr("Liens dans un nouvel onglet"), tr("Ouvrir les liens vers d'autres sites dans un nouvel onglet."), ""),
+                    (tr("Liens dans un nouvel onglet"), tr("Ouvrir les liens vers d’autres sites dans un nouvel onglet."), ""),
                 ] {
                     if ui.small_button(name).clicked() {
                         f.name = name.into();
@@ -412,7 +412,7 @@ impl Sanaga {
             let ready = !f.description.trim().is_empty() && !f.busy && provider_label.is_some();
             ui.horizontal(|ui| {
                 // (once one is written: the same button writes it again, in its place)
-                let label = if f.pending.is_some() { tr("Écrire à nouveau") } else { tr("Créer l'extension") };
+                let label = if f.pending.is_some() { tr("Écrire à nouveau") } else { tr("Créer l’extension") };
                 let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(if ready { th.accent } else { th.sub }).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
                 if ui.add_enabled(ready, b).clicked() {
                     create = true;
@@ -422,14 +422,14 @@ impl Sanaga {
                     // (a model takes from a few seconds to a minute or two:
                     // the time shows that it is still at work)
                     let secs = (now - f.started).max(0.0) as u64;
-                    ui.label(RichText::new(tf("Écriture de l'extension… {} s", &[&secs])).color(th.sub));
+                    ui.label(RichText::new(tf("Écriture de l’extension… {} s", &[&secs])).color(th.sub));
                     ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
                     if ui.button(tr("Annuler")).clicked() {
                         cancel = true;
                     }
                 } else if !ready {
                     // why the button can't be pressed
-                    let why = if provider_label.is_none() { tr("Choisissez d'abord un modèle d'IA, ci-dessus.") } else { tr("Décrivez d'abord ce qu'elle doit faire.") };
+                    let why = if provider_label.is_none() { tr("Choisissez d’abord un modèle d’IA, ci-dessus.") } else { tr("Décrivez d’abord ce qu’elle doit faire.") };
                     ui.label(RichText::new(why).size(12.5).color(th.sub));
                 }
             });
@@ -446,14 +446,14 @@ impl Sanaga {
                 if f.pending.is_some() {
                     // what it would be allowed to do, before it is turned on
                     let where_ = if f.matches.is_empty() { tr("Tous les sites").to_string() } else { f.matches.join(", ") };
-                    ui.label(RichText::new(tf("Où elle agirait : {}", &[&where_])).family(bold()).color(th.text));
+                    ui.label(RichText::new(tf("Où elle agirait : {}", &[&where_])).family(bold()).color(th.text));
                     ui.label(RichText::new(tr("Sur ces sites, elle pourrait lire et modifier tout ce que la page affiche, y compris ce que vous y tapez.")).size(12.5).color(th.sub));
                     ui.add_space(6.0);
                 }
                 if f.pending.is_some() {
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(th.on_accent)).fill(th.accent).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
+                        let b = egui::Button::new(RichText::new(tr("Activer l’extension")).color(th.on_accent)).fill(th.accent).min_size(vec2(160.0, 34.0)).corner_radius(CornerRadius::same(10));
                         if ui.add(b).clicked() {
                             enable = true;
                         }
@@ -465,10 +465,10 @@ impl Sanaga {
                     // see it work on a real page first, in that tab only
                     ui.add_space(10.0);
                     if pages.is_empty() {
-                        ui.label(RichText::new(tr("Pour l'essayer avant de l'activer : ouvrez une page où elle agit dans un autre onglet, puis revenez ici.")).size(12.5).color(th.sub));
+                        ui.label(RichText::new(tr("Pour l’essayer avant de l’activer : ouvrez une page où elle agit dans un autre onglet, puis revenez ici.")).size(12.5).color(th.sub));
                     } else {
                         ui.horizontal_wrapped(|ui| {
-                            ui.label(RichText::new(tr("L'essayer d'abord sur :")).size(12.5).color(th.sub));
+                            ui.label(RichText::new(tr("L’essayer d’abord sur :")).size(12.5).color(th.sub));
                             for (tab, title) in &pages {
                                 let short: String = title.chars().take(36).collect();
                                 if ui.button(short).clicked() {
@@ -489,7 +489,7 @@ impl Sanaga {
             }
             ui.add_space(10.0);
             ui.label(
-                RichText::new(tr("Les extensions créées sont de simples fichiers dans le dossier des extensions : vous pouvez les désactiver ou les supprimer dans Extensions."))
+                RichText::new(tr("Les extensions créées sont de simples fichiers dans le dossier des extensions : vous pouvez les désactiver ou les supprimer dans Extensions."))
                     .size(12.0)
                     .color(th.sub),
             );
@@ -524,7 +524,7 @@ impl Sanaga {
                 if !self.store.extensions_on.contains(&id) {
                     self.toggle_extension(&id);
                 }
-                self.ext_form.status = tf("« {} » est activée : elle s'applique aux pages ouvertes.", &[&self.ext_form.name]);
+                self.ext_form.status = tf("« {} » est activée : elle s’applique aux pages ouvertes.", &[&self.ext_form.name]);
                 self.ext_form.failed = false;
             }
         }
@@ -539,7 +539,7 @@ impl Sanaga {
         if create {
             let provider = self.ai_provider();
             if provider == Provider::Local {
-                self.ext_form.status = tr("Ajoutez votre clé Claude ou lancez Ollama (Paramètres › Intelligence).").into();
+                self.ext_form.status = tr("Ajoutez votre clé Claude ou lancez Ollama (Réglages › Intelligence).").into();
                 self.ext_form.failed = true;
                 return;
             }

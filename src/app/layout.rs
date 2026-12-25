@@ -218,7 +218,7 @@ impl Sanaga {
                     let n = self.tabs.iter().filter(|t| t.group == g).count();
                     let folded = self.group_folded(g);
                     ui.painter().text(pos2(r.right() - 8.0, r.center().y), Align2::RIGHT_CENTER, format!("{n} {}", if folded { "▸" } else { "▾" }), FontId::proportional(11.5), th.sub);
-                    let resp = resp.tip(tr("Cliquer pour replier le groupe ; clic droit pour le gérer"));
+                    let resp = resp.tip(tr("Cliquer pour replier le groupe ; clic droit pour le gérer"));
                     // (for screen readers: the group's name, and whether its tabs are unfolded)
                     named(&resp, egui::accesskit::Role::Button, &name);
                     ui.ctx().accesskit_node_builder(resp.id, |node| node.set_expanded(!folded));
@@ -294,7 +294,7 @@ impl Sanaga {
                     let cresp = ui.interact(click_area(ic), egui::Id::new(("vclose-left", tab.id)), Sense::click());
                     ui.painter().rect_filled(cr, CornerRadius::same(6), if cresp.hovered() { th.border } else { th.omnibox_hover });
                     icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                    if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                    if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                         close = Some(i);
                     }
                 } else if tab.loading {
@@ -326,7 +326,7 @@ impl Sanaga {
                         ui.painter().rect_filled(cr, CornerRadius::same(6), th.border);
                     }
                     icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                    if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                    if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                         close = Some(i);
                     }
                 }

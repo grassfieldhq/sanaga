@@ -100,10 +100,10 @@ impl Sanaga {
         if button(ui, Icon::Phone, d.panel, tr("Appareils")).clicked() {
             d.panel = !d.panel;
         }
-        if button(ui, Icon::Rotate, d.landscape, tr("Tourner l'appareil (portrait / paysage)")).clicked() {
+        if button(ui, Icon::Rotate, d.landscape, tr("Tourner l’appareil (portrait / paysage)")).clicked() {
             d.landscape = !d.landscape;
         }
-        let look = button(ui, Icon::Palette, false, tr("Apparence : fond et couleur de l'appareil"));
+        let look = button(ui, Icon::Palette, false, tr("Apparence : fond et couleur de l’appareil"));
         egui::Popup::menu(&look).align(egui::RectAlign::RIGHT_START).gap(8.0).show(|ui| {
             ui.set_min_width(250.0);
             ui.label(RichText::new(tr("Fond")).strong());
@@ -127,7 +127,7 @@ impl Sanaga {
                 }
             });
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("Couleur de l'appareil")).strong());
+            ui.label(RichText::new(tr("Couleur de l’appareil")).strong());
             ui.horizontal(|ui| {
                 for (f, name, c) in frames::FINISHES {
                     let (r, resp) = ui.allocate_exact_size(vec2(26.0, 26.0), Sense::click());
@@ -143,20 +143,20 @@ impl Sanaga {
                 }
             });
             ui.add_space(4.0);
-            ui.checkbox(&mut d.frame, tr("Montrer l'appareil autour de l'écran"));
-            ui.checkbox(&mut d.browser_ui, tr("Montrer le navigateur de l'appareil (Safari sur Apple, Chrome sur Android et ordinateur)"));
+            ui.checkbox(&mut d.frame, tr("Montrer l’appareil autour de l’écran"));
+            ui.checkbox(&mut d.browser_ui, tr("Montrer le navigateur de l’appareil (Safari sur Apple, Chrome sur Android et ordinateur)"));
         });
         let rec_on = self.recording.as_ref().is_some_and(|r| !r.stopping);
         let mut toggle_rec = false;
-        if button(ui, Icon::Record, rec_on, if rec_on { tr("Arrêter l'enregistrement vidéo") } else { tr("Enregistrer une vidéo de l'appareil") }).clicked() {
+        if button(ui, Icon::Record, rec_on, if rec_on { tr("Arrêter l’enregistrement vidéo") } else { tr("Enregistrer une vidéo de l’appareil") }).clicked() {
             toggle_rec = true;
         }
-        let shot = button(ui, Icon::Camera, false, tr("Capture d'écran"));
+        let shot = button(ui, Icon::Camera, false, tr("Capture d’écran"));
         egui::Popup::menu(&shot).align(egui::RectAlign::RIGHT_START).gap(8.0).show(|ui| {
-            if ui.button(tr("Capture avec l'appareil")).clicked() {
+            if ui.button(tr("Capture avec l’appareil")).clicked() {
                 capture = Some(0);
             }
-            if ui.button(tr("Capture de l'écran seul")).clicked() {
+            if ui.button(tr("Capture de l’écran seul")).clicked() {
                 capture = Some(1);
             }
             if ui.button(tr("Capture de la page entière")).clicked() {
@@ -192,7 +192,7 @@ impl Sanaga {
         }
         icons::paint(ui.painter(), Rect::from_center_size(pos2(name_r.left() + 16.0, bar.center().y), vec2(15.0, 15.0)), Icon::Phone, ACCENT);
         ui.painter().with_clip_rect(name_r.shrink(2.0)).text(pos2(name_r.left() + 32.0, bar.center().y), Align2::LEFT_CENTER, name, FontId::proportional(13.0), TEXT);
-        if nresp.tip(tr("Choisir l'appareil")).clicked() {
+        if nresp.tip(tr("Choisir l’appareil")).clicked() {
             d.panel = !d.panel;
         }
         // zoom: − value +  and "fit"
@@ -227,7 +227,7 @@ impl Sanaga {
             },
         );
         ui.painter().text(fit.center(), Align2::CENTER_CENTER, tr("Ajuster"), FontId::proportional(12.0), if fit_on { Color32::WHITE } else { TEXT });
-        if fresp.tip(tr("Adapter l'appareil à la fenêtre")).clicked() {
+        if fresp.tip(tr("Adapter l’appareil à la fenêtre")).clicked() {
             d.zoom = 0.0;
         }
 

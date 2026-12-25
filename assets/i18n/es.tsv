@@ -1,39 +1,39 @@
 # Sanaga — es (généré depuis translations.txt)
-Mot de passe introuvable dans le trousseau.	Contraseña no encontrada en el llavero.
-Ajoutez d'abord vos coordonnées dans Paramètres › Remplissage automatique.	Primero añade tus datos en Ajustes › Autorrelleno.
- de « {} »	 de «{}»
-Enregistrer le mot de passe{} pour {} dans votre trousseau ?	¿Guardar la contraseña{} para {} en tu llavero?
+Mot de passe introuvable dans le Coffre.	Contraseña no encontrada en el llavero.
+Ajoutez d’abord vos coordonnées dans Réglages › Remplissage automatique.	Primero añade tus datos en Ajustes › Autorrelleno.
+ de « {} »	 de «{}»
+Enregistrer le mot de passe{} pour {} dans votre Coffre ?	¿Guardar la contraseña{} para {} en tu llavero?
 Pas maintenant	Ahora no
 Enregistrer	Guardar
-Mot de passe enregistré dans le trousseau.	Contraseña guardada en el llavero.
-Le trousseau du système n'est pas disponible.	El llavero del sistema no está disponible.
+Mot de passe enregistré dans le Coffre.	Contraseña guardada en el llavero.
+Le Coffre du système n’est pas disponible.	El llavero del sistema no está disponible.
 Mot de passe enregistré pour {}	Contraseña guardada para {}
 Remplir	Rellenar
-Remplir : {}	Rellenar: {}
+Remplir : {}	Rellenar: {}
 Mots de passe	Contraseñas
-Les mots de passe sont gardés dans le trousseau de votre système, pas dans les fichiers de Sanaga. Sanaga propose de les enregistrer quand vous vous connectez à un site, et de les remplir la fois suivante.	Las contraseñas se guardan en el llavero de tu sistema, no en los archivos de Sanaga. Sanaga ofrece guardarlas cuando inicias sesión en un sitio y rellenarlas la próxima vez.
-Le trousseau du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés.	No se encontró el llavero del sistema (Secret Service): no se pueden guardar contraseñas.
+Les mots de passe sont gardés dans le Coffre de votre système, pas dans les fichiers de Sanaga. Sanaga propose de les enregistrer quand vous vous connectez à un site, et de les remplir la fois suivante.	Las contraseñas se guardan en el llavero de tu sistema, no en los archivos de Sanaga. Sanaga ofrece guardarlas cuando inicias sesión en un sitio y rellenarlas la próxima vez.
+Le Coffre du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés.	No se encontró el llavero del sistema (Secret Service): no se pueden guardar contraseñas.
 Rechercher un site	Buscar un sitio
-Aucun mot de passe enregistré pour l'instant.	Aún no hay contraseñas guardadas.
+Aucun mot de passe enregistré pour l’instant.	Aún no hay contraseñas guardadas.
 Supprimer	Eliminar
 Copier	Copiar
 Afficher	Mostrar
 Mot de passe copié.	Contraseña copiada.
 Extensions	Extensiones
-Les extensions ajoutent des fonctions aux pages web. Les changements s'appliquent aux nouveaux onglets.	Las extensiones añaden funciones a las páginas web. Los cambios se aplican a las pestañas nuevas.
+Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent aux nouveaux onglets.	Las extensiones añaden funciones a las páginas web. Los cambios se aplican a las pestañas nuevas.
 Tous les sites	Todos los sitios
 Activée	Activada
 Désactivée	Desactivada
-Vos propres extensions : déposez des fichiers .js ou .css dans le dossier des extensions.	Tus propias extensiones: coloca archivos .js o .css en la carpeta de extensiones.
+Vos propres extensions : déposez des fichiers .js ou .css dans le dossier des extensions.	Tus propias extensiones: coloca archivos .js o .css en la carpeta de extensiones.
 Ouvrir le dossier des extensions	Abrir la carpeta de extensiones
-Chaque profil a ses propres favoris, historique, mots de passe, cookies et onglets — par exemple « Personnel » et « Travail ». Un profil s'ouvre dans sa propre fenêtre.	Cada perfil tiene sus propios favoritos, historial, contraseñas, cookies y pestañas, por ejemplo «Personal» y «Trabajo». Un perfil se abre en su propia ventana.
+Chaque profil a ses propres favoris, historique, mots de passe, cookies et onglets — par exemple « Personnel » et « Travail ». Un profil s’ouvre dans sa propre fenêtre.	Cada perfil tiene sus propios favoritos, historial, contraseñas, cookies y pestañas, por ejemplo «Personal» y «Trabajo». Un perfil se abre en su propia ventana.
 Profil de cette fenêtre	Perfil de esta ventana
 Ouvrir dans une nouvelle fenêtre	Abrir en una ventana nueva
 Nom du nouveau profil (ex. Travail)	Nombre del perfil nuevo (p. ej. Trabajo)
 Créer le profil	Crear perfil
 = {}   (cliquer pour copier)	= {}   (clic para copiar)
-Rechercher « {} » sur {}	Buscar «{}» en {}
-Passer à l'onglet : {}	Ir a la pestaña: {}
+Rechercher « {} » sur {}	Buscar «{}» en {}
+Passer à l’onglet : {}	Ir a la pestaña: {}
 {} — Rechercher avec {}	{} — Buscar con {}
 {} copié	{} copiado
 Copier le lien	Copiar enlace
@@ -43,21 +43,21 @@ Retirer de la liste de lecture	Quitar de la lista de lectura
 Ajouter à la liste de lecture	Añadir a la lista de lectura
 Retirer des favoris	Quitar de favoritos
 Ajouter aux favoris	Añadir a favoritos
-Créer une application web	Crear una aplicación web
+Créer une app web	Crear una aplicación web
 Masquer le code QR	Ocultar código QR
 Code QR de la page	Código QR de la página
 Scannez-le avec votre téléphone	Escanéalo con tu teléfono
-« {} » a été ajoutée au menu des applications.	«{}» se añadió al menú de aplicaciones.
+« {} » a été ajoutée au menu des apps.	«{}» se añadió al menú de aplicaciones.
 Masquer la barre des favoris (Ctrl+Maj+B)	Ocultar barra de favoritos (Ctrl+Mayús+B)
-Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B	Ocultar barra de favoritos (Ctrl+Mayús+B)\nPara volver a mostrarla: menú principal o Ctrl+Mayús+B
-Ajoutez des favoris avec l'étoile de la barre d'adresse.	Añade favoritos con la estrella de la barra de direcciones.
+Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B	Ocultar barra de favoritos (Ctrl+Mayús+B)\nPara volver a mostrarla: menú principal o Ctrl+Mayús+B
+Ajoutez des favoris avec l’étoile de la barre d’adresse.	Añade favoritos con la estrella de la barra de direcciones.
 Ouvrir dans un nouvel onglet	Abrir en una pestaña nueva
 Masquer la barre des favoris	Ocultar barra de favoritos
 Nouvel onglet	Nueva pestaña
 Ctrl+T	Ctrl+T
 Nouvel onglet privé	Nueva pestaña privada
 Ctrl+Maj+N	Ctrl+Mayús+N
-Nouveau groupe d'onglets	Nuevo grupo de pestañas
+Nouveau groupe d’onglets	Nuevo grupo de pestañas
 Aperçu des onglets	Vista general de pestañas
 Ctrl+Maj+O	Ctrl+Mayús+O
 Rechercher dans les onglets	Buscar en las pestañas
@@ -92,10 +92,10 @@ Thème clair	Tema claro
 Thème sombre	Tema oscuro
 Remplir avec mes coordonnées	Rellenar con mis datos
 Ctrl+Maj+F	Ctrl+Mayús+F
-Paramètres des sites	Ajustes de sitios
+Réglages des sites	Ajustes de sitios
 Effacer les données de navigation…	Borrar datos de navegación…
 Ctrl+Maj+Suppr	Ctrl+Mayús+Supr
-Paramètres	Ajustes
+Réglages	Ajustes
 À propos de Sanaga	Acerca de Sanaga
 Quitter	Salir
 Ctrl+Q	Ctrl+Q
@@ -103,69 +103,68 @@ Groupe {}	Grupo {}
 Précédent (Maj+Entrée)	Anterior (Mayús+Intro)
 Suivant (Entrée)	Siguiente (Intro)
 Fermer (Échap)	Cerrar (Esc)
-Échec : {}	Error: {}
+Échec : {}	Error: {}
 Tout afficher	Mostrar todo
 Effacer les données	Borrar datos
 Onglets	Pestañas
-Wikipédia, l'encyclopédie libre	Wikipedia, la enciclopedia libre
-Sanaga ne sait pas ouvrir ce type d'adresse : {}	Sanaga no puede abrir este tipo de dirección: {}
+Wikipédia, l’encyclopédie libre	Wikipedia, la enciclopedia libre
+Sanaga ne sait pas ouvrir ce type d’adresse : {}	Sanaga no puede abrir este tipo de dirección: {}
 Chargement interrompu.	Carga interrumpida.
-Rechercher dans l'historique	Buscar en el historial
-Effacer l'historique	Borrar historial
+Rechercher dans l’historique	Buscar en el historial
+Effacer l’historique	Borrar historial
 Les pages que vous visitez apparaîtront ici.	Las páginas que visites aparecerán aquí.
 … affinez la recherche pour voir plus de résultats	… afina la búsqueda para ver más resultados
-Importer :	Importar:
+Importer :	Importar:
 un fichier HTML (Firefox, Safari…)	un archivo HTML (Firefox, Safari…)
-Cliquez sur l'étoile de la barre d'adresse pour ajouter une page.	Haz clic en la estrella de la barra de direcciones para añadir una página.
+Cliquez sur l’étoile de la barre d’adresse pour ajouter une page.	Haz clic en la estrella de la barra de direcciones para añadir una página.
 Importer des favoris (fichier HTML)	Importar favoritos (archivo HTML)
-Favoris importés : {}	Favoritos importados: {}
-Le sélecteur de fichiers n'est pas disponible ici.	El selector de archivos no está disponible aquí.
+Favoris importés : {}	Favoritos importados: {}
+Le sélecteur de fichiers n’est pas disponible ici.	El selector de archivos no está disponible aquí.
 Importer	Importar
 Annuler	Cancelar
 Favoris (HTML)	Favoritos (HTML)
 Les fichiers que vous téléchargez apparaîtront ici. Ils sont enregistrés dans votre dossier Téléchargements.	Los archivos que descargues aparecerán aquí. Se guardan en tu carpeta Descargas.
 Afficher dans le dossier	Mostrar en la carpeta
-Moteur d'affichage des pages	Motor de visualización de páginas
-WebKit — sites complets avec JavaScript, vidéos et applications (recommandé)	WebKit: sitios completos con JavaScript, vídeos y aplicaciones (recomendado)
+Moteur d’affichage des pages	Motor de visualización de páginas
+WebKit — sites complets avec JavaScript, vidéos et apps (recommandé)	WebKit: sitios completos con JavaScript, vídeos y aplicaciones (recomendado)
 Sanaga Léger — pages simplifiées, très rapide et très économe en mémoire	Sanaga Ligero: páginas simplificadas, muy rápido y con muy poca memoria
-Le changement s'applique aux prochaines pages ouvertes.	El cambio se aplica a las próximas páginas que abras.
-WebKit n'est pas disponible ici : Sanaga utilise le moteur léger.	WebKit no está disponible aquí: Sanaga usa el motor ligero.
+Le changement s’applique aux prochaines pages ouvertes.	El cambio se aplica a las próximas páginas que abras.
+WebKit n’est pas disponible ici : Sanaga utilise le moteur léger.	WebKit no está disponible aquí: Sanaga usa el motor ligero.
 Moteur de recherche	Motor de búsqueda
-Moteur utilisé dans la barre d'adresse	Motor usado en la barra de direcciones
+Moteur utilisé dans la barre d’adresse	Motor usado en la barra de direcciones
 La version légère de DuckDuckGo fonctionne le mieux avec Sanaga.	La versión ligera de DuckDuckGo funciona mejor con Sanaga.
 Démarrage	Inicio
-Page d'accueil	Página de inicio
+Page d’accueil	Página de inicio
 Rouvrir les onglets de la dernière session	Reabrir las pestañas de la última sesión
-Afficher la barre de favoris	Mostrar barra de favoritos
 Zoom par défaut	Zoom predeterminado
 Économie de données et de mémoire	Ahorro de datos y memoria
 Charger les images	Cargar imágenes
-Désactivées, les images s'affichent comme un bouton : cliquez pour charger seulement celles qui vous intéressent.	Si se desactivan, las imágenes aparecen como un botón: haz clic para cargar solo las que te interesen.
+Désactivées, les images s’affichent comme un bouton : cliquez pour charger seulement celles qui vous intéressent.	Si se desactivan, las imágenes aparecen como un botón: haz clic para cargar solo las que te interesen.
 Économiseur de mémoire	Ahorro de memoria
-Un onglet ne charge sa page que quand vous l'ouvrez. Ensuite, les onglets que vous n'avez pas regardés depuis un moment sont mis en veille : leur page est fermée pour libérer la mémoire et se recharge quand vous y revenez. Les onglets qui jouent du son ne sont jamais mis en veille.	Una pestaña solo carga su página cuando la abres. Después, las pestañas que no has mirado desde hace un rato se suspenden: su página se cierra para liberar memoria y se recarga al volver. Las pestañas que reproducen sonido nunca se suspenden.
+Un onglet ne charge sa page que quand vous l’ouvrez. Ensuite, les onglets que vous n’avez pas regardés depuis un moment sont mis en veille : leur page est fermée pour libérer la mémoire et se recharge quand vous y revenez. Les onglets qui jouent du son ne sont jamais mis en veille.	Una pestaña solo carga su página cuando la abres. Después, las pestañas que no has mirado desde hace un rato se suspenden: su página se cierra para liberar memoria y se recarga al volver. Las pestañas que reproducen sonido nunca se suspenden.
 Désactivé	Desactivado
 Modéré — veille après 1 heure, 12 pages actives au plus	Moderado: suspensión tras 1 hora, 12 páginas activas como máximo
 Équilibré — veille après 20 minutes, 6 pages actives au plus (recommandé)	Equilibrado: suspensión tras 20 minutos, 6 páginas activas como máximo (recomendado)
 Maximal — veille après 5 minutes, 3 pages actives au plus	Máximo: suspensión tras 5 minutos, 3 páginas activas como máximo
 Mots de passe et remplissage automatique	Contraseñas y autorrelleno
-Proposer d'enregistrer et de remplir les mots de passe	Ofrecer guardar y rellenar contraseñas
+Proposer d’enregistrer et de remplir les mots de passe	Ofrecer guardar y rellenar contraseñas
 Gérer les mots de passe enregistrés	Gestionar contraseñas guardadas
-Vos coordonnées, pour remplir les formulaires (menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F) :	Tus datos, para rellenar formularios (menú principal › Rellenar con mis datos, o Ctrl+Mayús+F):
+Vos coordonnées, pour remplir les formulaires (menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F) :	Tus datos, para rellenar formularios (menú principal › Rellenar con mis datos, o Ctrl+Mayús+F):
 Téléphone	Teléfono
 Adresse	Dirección
 Synchronisation	Sincronización
-Choisissez un dossier partagé entre vos ordinateurs (Syncthing, Nextcloud, Dropbox, clé USB…). Sanaga y garde vos favoris, votre liste de lecture et vos onglets ouverts, et montre sur la page d'accueil les onglets de vos autres appareils.	Elige una carpeta compartida entre tus ordenadores (Syncthing, Nextcloud, Dropbox, memoria USB…). Sanaga guarda allí tus favoritos, tu lista de lectura y tus pestañas abiertas, y muestra en la página de inicio las pestañas de tus otros dispositivos.
+Choisissez un dossier partagé entre vos ordinateurs (Syncthing, Nextcloud, Dropbox, clé USB…). Sanaga y garde vos favoris, votre liste de lecture et vos onglets ouverts, et montre sur la page d’accueil les onglets de vos autres appareils.	Elige una carpeta compartida entre tus ordenadores (Syncthing, Nextcloud, Dropbox, memoria USB…). Sanaga guarda allí tus favoritos, tu lista de lectura y tus pestañas abiertas, y muestra en la página de inicio las pestañas de tus otros dispositivos.
 Dossier	Carpeta
 Synchroniser maintenant	Sincronizar ahora
-Dernière synchronisation {} · autres appareils : {} · cet ordinateur : {}	Última sincronización {} · otros dispositivos: {} · este ordenador: {}
-Profil de cette fenêtre : {}	Perfil de esta ventana: {}
+Dernière synchronisation {} · autres appareils : {} · cet ordinateur : {}	Última sincronización {} · otros dispositivos: {} · este ordenador: {}
+Profil de cette fenêtre : {}	Perfil de esta ventana: {}
 Gérer les profils	Gestionar perfiles
 Gérer les extensions (bloqueur de publicités, mode sombre…)	Gestionar extensiones (bloqueador de anuncios, modo oscuro…)
 Confidentialité	Privacidad
 Empêcher le suivi intersites	Evitar el rastreo entre sitios
-Les traceurs publicitaires ne peuvent plus vous suivre d'un site à l'autre (comme dans Safari). Le Rapport de confidentialité de la page d'accueil montre ceux qui ont été tenus à l'écart. S'applique aux nouveaux onglets.	Los rastreadores publicitarios ya no pueden seguirte de un sitio a otro (como en Safari). El Informe de privacidad de la página de inicio muestra los que se mantuvieron alejados. Se aplica a las pestañas nuevas.
-Avec le moteur Sanaga Léger, aucun script n'est exécuté : pas de publicités, pas de traceurs.	Con el motor Sanaga Ligero no se ejecuta ningún script: sin anuncios ni rastreadores.
-Effacer l'historique de navigation	Borrar historial de navegación
+Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre (comme dans Safari). Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.	Los rastreadores publicitarios ya no pueden seguirte de un sitio a otro (como en Safari). El Informe de privacidad de la página de inicio muestra los que se mantuvieron alejados. Se aplica a las pestañas nuevas.
+Avec le moteur Sanaga Léger, aucun script n’est exécuté : pas de publicités, pas de traceurs.	Con el motor Sanaga Ligero no se ejecuta ningún script: sin anuncios ni rastreadores.
+Effacer l’historique de navigation	Borrar historial de navegación
 Mémoire utilisée	Memoria usada
 Onglets ouverts	Pestañas abiertas
 Pages gardées en mémoire	Páginas guardadas en memoria
@@ -173,10 +172,10 @@ Images en mémoire	Imágenes en memoria
 Pages chargées depuis le démarrage	Páginas cargadas desde el inicio
 Données téléchargées	Datos descargados
 Version {} · navigateur léger	Versión {} · navegador ligero
-Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Paramètres) affiche l'essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga muestra los sitios con WebKit, un motor web maduro (el de Safari y GNOME Web). Para ahorrar más, el motor Sanaga Ligero (en Ajustes) muestra lo esencial de las páginas sin JavaScript y con muy poca memoria. La memoria indicada incluye los procesos del motor.
+Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga muestra los sitios con WebKit, un motor web maduro (el de Safari y GNOME Web). Para ahorrar más, el motor Sanaga Ligero (en Ajustes) muestra lo esencial de las páginas sin JavaScript y con muy poca memoria. La memoria indicada incluye los procesos del motor.
 Revoir la page de bienvenue	Ver de nuevo la página de bienvenida
 Page non chargée	Página no cargada
-Impossible d'accéder à ce site	No se puede acceder a este sitio
+Impossible d’accéder à ce site	No se puede acceder a este sitio
 Cliquez sur Actualiser pour ouvrir cette page.	Haz clic en Recargar para abrir esta página.
 Actualiser	Recargar
 votre caméra	tu cámara
@@ -208,9 +207,9 @@ Oublier	Olvidar
 Zoom par site	Zoom por sitio
 Le zoom choisi sur un site (Ctrl + / Ctrl -) est retenu et apparaît ici.	El zoom elegido en un sitio (Ctrl + / Ctrl -) se recuerda y aparece aquí.
 Réinitialiser	Restablecer
-Vue allégée : seul le contenu principal de la page est affiché.	Vista ligera: solo se muestra el contenido principal de la página.
+Vue allégée : seul le contenu principal de la page est affiché.	Vista ligera: solo se muestra el contenido principal de la página.
 Afficher toute la page	Mostrar toda la página
-Cette page n'a pas de contenu lisible sans JavaScript.	Esta página no tiene contenido legible sin JavaScript.
+Cette page n’a pas de contenu lisible sans JavaScript.	Esta página no tiene contenido legible sin JavaScript.
 Lecteur	Lector
 Revenir à la page normale (Ctrl+Maj+R)	Volver a la página normal (Ctrl+Mayús+R)
 Sépia	Sepia
@@ -218,46 +217,46 @@ Thème {}	Tema {}
 Texte plus grand	Texto más grande
 Texte plus petit	Texto más pequeño
 Ouvrir dans un onglet privé	Abrir en una pestaña privada
-Copier l'adresse du lien	Copiar dirección del enlace
+Copier l’adresse du lien	Copiar dirección del enlace
 Image	Imagen
-Image : {}	Imagen: {}
+Image : {}	Imagen: {}
 Cliquer pour charger cette image	Haz clic para cargar esta imagen
 WebKit, sites complets	WebKit, sitios completos
 Sanaga Léger, pages simplifiées	Sanaga Ligero, páginas simplificadas
-{} de mémoire · pages actives : {} sur {} onglets	{} de memoria · páginas activas: {} de {} pestañas
-Moteur d'affichage : {}.	Motor de visualización: {}.
-Pages chargées depuis le démarrage : {}	Páginas cargadas desde el inicio: {}
+{} de mémoire · pages actives : {} sur {} onglets	{} de memoria · páginas activas: {} de {} pestañas
+Moteur d’affichage : {}.	Motor de visualización: {}.
+Pages chargées depuis le démarrage : {}	Páginas cargadas desde el inicio: {}
 Liste de lecture	Lista de lectura
 Consultés fréquemment	Visitados con frecuencia
 Les sites que vous visitez souvent apparaîtront ici.	Los sitios que visitas a menudo aparecerán aquí.
 Onglets sur vos autres appareils	Pestañas en tus otros dispositivos
 Rapport de confidentialité	Informe de privacidad
 La protection contre le suivi intersites est désactivée.	La protección contra el rastreo entre sitios está desactivada.
-Activez-la dans les Paramètres.	Actívala en Ajustes.
+Activez-la dans les Réglages.	Actívala en Ajustes.
 Sanaga empêche les traceurs de vous suivre	Sanaga impide que los rastreadores te sigan
-d'un site à l'autre. Aucun repéré pour l'instant.	de un sitio a otro. Ninguno detectado por ahora.
-Traceurs empêchés de vous profiler : {}	Rastreadores que no pudieron perfilarte: {}
-Le plus présent : {} (sites : {})	El más presente: {} (sitios: {})
+d’un site à l’autre. Aucun repéré pour l’instant.	de un sitio a otro. Ninguno detectado por ahora.
+Traceurs empêchés de vous profiler : {}	Rastreadores que no pudieron perfilarte: {}
+Le plus présent : {} (sites : {})	El más presente: {} (sitios: {})
 Rapport de sobriété	Informe de sobriedad
 Terminer	Listo
-Personnaliser la page d'accueil	Personalizar la página de inicio
+Personnaliser la page d’accueil	Personalizar la página de inicio
 Barre des favoris	Barra de favoritos
 Navigation privée	Navegación privada
-Sanaga ne garde ni l'historique, ni les cookies, ni les données de cet onglet : tout est effacé dès que vous le fermez. Les favoris et les téléchargements sont conservés.	Sanaga no guarda el historial, las cookies ni los datos de esta pestaña: todo se borra en cuanto la cierras. Los favoritos y las descargas se conservan.
-Désépingler l'onglet	Desfijar pestaña
-Épingler l'onglet	Fijar pestaña
+Sanaga ne garde ni l’historique, ni les cookies, ni les données de cet onglet : tout est effacé dès que vous le fermez. Les favoris et les téléchargements sont conservés.	Sanaga no guarda el historial, las cookies ni los datos de esta pestaña: todo se borra en cuanto la cierras. Los favoritos y las descargas se conservan.
+Désépingler l’onglet	Desfijar pestaña
+Épingler l’onglet	Fijar pestaña
 Rétablir le son	Activar sonido
-Couper le son de l'onglet	Silenciar pestaña
+Couper le son de l’onglet	Silenciar pestaña
 Déplacer vers le groupe	Mover al grupo
 Nouveau groupe…	Nuevo grupo…
-Fermer l'onglet	Cerrar pestaña
+Fermer l’onglet	Cerrar pestaña
 Fermer les autres onglets	Cerrar las demás pestañas
 Fermer les onglets à droite	Cerrar las pestañas a la derecha
   {} onglet{}	  {} pestaña{}
 En veille	Suspendida
-Groupes d'onglets (barre latérale)	Grupos de pestañas (barra lateral)
+Groupes d’onglets (barre latérale)	Grupos de pestañas (barra lateral)
 Couper le son	Silenciar
-Fermer l'onglet (Ctrl+W)	Cerrar pestaña (Ctrl+W)
+Fermer l’onglet (Ctrl+W)	Cerrar pestaña (Ctrl+W)
 Fermer	Cerrar
 Réduire	Minimizar
 Agrandir	Maximizar
@@ -276,22 +275,22 @@ Ajouter aux favoris (Ctrl+D)	Añadir a favoritos (Ctrl+D)
 Arrêter (Échap)	Detener (Esc)
 Actualiser (Ctrl+R)	Recargar (Ctrl+R)
 Quitter le Lecteur (Ctrl+Maj+R)	Salir del Lector (Ctrl+Mayús+R)
-Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)	Mostrar en el Lector: solo la página, fácil de leer (Ctrl+Mayús+R)
+Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)	Mostrar en el Lector: solo la página, fácil de leer (Ctrl+Mayús+R)
 Réinitialiser le zoom	Restablecer zoom
-Rechercher ou saisir le nom d'un site	Buscar o escribir el nombre de un sitio
+Rechercher ou saisir le nom d’un site	Buscar o escribir el nombre de un sitio
 Rechercher avec {} ou saisir une adresse	Buscar con {} o escribir una dirección
 LISTE DE LECTURE	LISTA DE LECTURA
-Gardez une page pour plus tard : menu principal › Ajouter à la liste de lecture (Ctrl+Maj+D).	Guarda una página para más tarde: menú principal › Añadir a la lista de lectura (Ctrl+Mayús+D).
-GROUPES D'ONGLETS	GRUPOS DE PESTAÑAS
+Gardez une page pour plus tard : menu principal › Ajouter à la liste de lecture (Ctrl+Maj+D).	Guarda una página para más tarde: menú principal › Añadir a la lista de lectura (Ctrl+Mayús+D).
+GROUPES D’ONGLETS	GRUPOS DE PESTAÑAS
 Renommer avec le nom saisi ci-dessous	Renombrar con el nombre escrito abajo
 Fermer le groupe et ses onglets	Cerrar el grupo y sus pestañas
 Nom du nouveau groupe	Nombre del grupo nuevo
 FAVORIS	FAVORITOS
 HISTORIQUE RÉCENT	HISTORIAL RECIENTE
 Aucune page visitée	Ninguna página visitada
-Tout l'historique	Todo el historial
-le téléchargement n'a pas abouti	la descarga no se completó
-Le moteur WebKit n'a pas pu démarrer : {}	El motor WebKit no pudo iniciarse: {}
+Tout l’historique	Todo el historial
+le téléchargement n’a pas abouti	la descarga no se completó
+Le moteur WebKit n’a pas pu démarrer : {}	El motor WebKit no pudo iniciarse: {}
 Bloqueur de publicités	Bloqueador de anuncios
 Masque les emplacements publicitaires les plus courants.	Oculta los espacios publicitarios más comunes.
 Pas de lecture automatique	Sin reproducción automática
@@ -299,19 +298,19 @@ Empêche les vidéos et les sons de démarrer tout seuls.	Impide que los vídeos
 Mode sombre pour tous les sites	Modo oscuro para todos los sitios
 Affiche les pages claires en sombre, plus reposant le soir.	Muestra las páginas claras en oscuro, más descansado por la noche.
 Fichier {}	Archivo {}
-Fichier introuvable : {}	Archivo no encontrado: {}
-Adresse introuvable (DNS). Vérifiez l'orthographe ou votre connexion.	Dirección no encontrada (DNS). Comprueba la ortografía o tu conexión.
+Fichier introuvable : {}	Archivo no encontrado: {}
+Adresse introuvable (DNS). Vérifiez l’orthographe ou votre connexion.	Dirección no encontrada (DNS). Comprueba la ortografía o tu conexión.
 Le site met trop de temps à répondre.	El sitio tarda demasiado en responder.
 Le site a refusé la connexion.	El sitio rechazó la conexión.
-Connexion sécurisée impossible : {}	No se pudo establecer una conexión segura: {}
+Connexion sécurisée impossible : {}	No se pudo establecer una conexión segura: {}
 DuckDuckGo (version légère)	DuckDuckGo (versión ligera)
-à l'instant	ahora mismo
+à l’instant	ahora mismo
 il y a {} min	hace {} min
 il y a {} h	hace {} h
 hier	ayer
 il y a {} jours	hace {} días
 il y a {} mois	hace {} meses
-Aujourd'hui	Hoy
+Aujourd’hui	Hoy
 Hier	Ayer
 Cette semaine	Esta semana
 Ce mois-ci	Este mes
@@ -319,7 +318,7 @@ Plus ancien	Más antiguo
 Ignorer	Ignorar
 Profils	Perfiles
 Personnel	Personal
-Toute l'interface de Sanaga change aussitôt ; les sites sont aussi demandés dans cette langue (pour les nouveaux onglets).	Toda la interfaz de Sanaga cambia al instante; los sitios también se piden en este idioma (para pestañas nuevas).
+Toute l’interface de Sanaga change aussitôt ; les sites sont aussi demandés dans cette langue (pour les nouveaux onglets).	Toda la interfaz de Sanaga cambia al instante; los sitios también se piden en este idioma (para pestañas nuevas).
 Apparence	Apariencia
 Nom	Nombre
 E-mail	Correo
@@ -329,66 +328,66 @@ Nuit	Noche
 Blanc	Blanco
 Rapports	Informes
 Dupliquer	Duplicar
-{} Go	{} GB
-{} Mo	{} MB
-{} Ko	{} KB
-{} o	{} B
+{} Go	{} GB
+{} Mo	{} MB
+{} Ko	{} KB
+{} o	{} B
 Import depuis {} en cours…	Importando desde {}…
 Import des mots de passe en cours…	Importando contraseñas…
-Importé depuis {} : {} favoris, {} pages d'historique, {} mots de passe.	Importado desde {}: {} favoritos, {} páginas de historial, {} contraseñas.
-{} mots de passe n'ont pas pu aller dans le trousseau.	{} contraseñas no se pudieron guardar en el llavero.
+Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.	Importado desde {}: {} favoritos, {} páginas de historial, {} contraseñas.
+{} mots de passe n’ont pas pu aller dans le Coffre.	{} contraseñas no se pudieron guardar en el llavero.
 Importer depuis un autre navigateur	Importar desde otro navegador
-Reprenez vos favoris, votre historique et vos mots de passe. Rien n'est modifié dans l'autre navigateur ; les mots de passe vont dans le trousseau de votre système.	Recupera tus favoritos, tu historial y tus contraseñas. No se cambia nada en el otro navegador; las contraseñas van al llavero de tu sistema.
+Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.	Recupera tus favoritos, tu historial y tus contraseñas. No se cambia nada en el otro navegador; las contraseñas van al llavero de tu sistema.
 Aucun autre navigateur trouvé sur cet ordinateur.	No se encontró ningún otro navegador en este ordenador.
 Favoris, historique et mots de passe	Favoritos, historial y contraseñas
-Favoris et historique (mots de passe : exportez-les en CSV depuis Firefox, puis importez le fichier ci-dessous)	Favoritos e historial (contraseñas: expórtalas en CSV desde Firefox y luego importa el archivo abajo)
+Favoris et historique (mots de passe : exportez-les en CSV depuis Firefox, puis importez le fichier ci-dessous)	Favoritos e historial (contraseñas: expórtalas en CSV desde Firefox y luego importa el archivo abajo)
 Depuis un fichier	Desde un archivo
 Mots de passe (fichier CSV)…	Contraseñas (archivo CSV)…
 Favoris (fichier HTML)…	Favoritos (archivo HTML)…
-Chrome : Paramètres › Mots de passe › Exporter. Firefox : about:logins › menu « … » › Exporter. Pensez à supprimer le fichier exporté après l'import : il contient vos mots de passe en clair.	Chrome: Configuración › Contraseñas › Exportar. Firefox: about:logins › … › Exportar. Recuerda borrar el archivo exportado después de importarlo: contiene tus contraseñas sin cifrar.
+Chrome : Paramètres › Mots de passe › Exporter. Firefox : about:logins › menu « … » › Exporter. Pensez à supprimer le fichier exporté après l’import : il contient vos mots de passe en clair.	Chrome: Configuración › Contraseñas › Exportar. Firefox: about:logins › … › Exportar. Recuerda borrar el archivo exportado después de importarlo: contiene tus contraseñas sin cifrar.
 Importer des mots de passe (CSV)	Importar contraseñas (CSV)
 Mots de passe (CSV)	Contraseñas (CSV)
 Importer depuis un autre navigateur…	Importar desde otro navegador…
 Importer depuis un autre navigateur (Chrome, Firefox…)	Importar desde otro navegador (Chrome, Firefox…)
-Favoris : {}	Favoritos: {}
-Historique : {}	Historial: {}
-Mots de passe illisibles : {}	Contraseñas ilegibles: {}
-Mots de passe : {}	Contraseñas: {}
-Firefox : {}	Firefox: {}
+Favoris : {}	Favoritos: {}
+Historique : {}	Historial: {}
+Mots de passe illisibles : {}	Contraseñas ilegibles: {}
+Mots de passe : {}	Contraseñas: {}
+Firefox : {}	Firefox: {}
 autorisé	permitido
 bloqué	bloqueado
 téléchargement	descarga
-La page n'a pas pu être lue : {}	No se pudo leer la página: {}
+La page n’a pas pu être lue : {}	No se pudo leer la página: {}
 Dossier de synchronisation introuvable.	No se encontró la carpeta de sincronización.
-Impossible d'écrire dans le dossier de synchronisation.	No se puede escribir en la carpeta de sincronización.
+Impossible d’écrire dans le dossier de synchronisation.	No se puede escribir en la carpeta de sincronización.
 {} de mémoire	{} de memoria
-Pages actives : {} sur {} onglets	Páginas activas: {} de {} pestañas
+Pages actives : {} sur {} onglets	Páginas activas: {} de {} pestañas
 depuis {}	desde {}
-Taille d'écran	Tamaño de pantalla
-Tourner l'écran	Girar pantalla
-Astuce : l'inspecteur web (Ctrl+Maj+I) s'utilise avec ce mode.	Consejo: el inspector web (Ctrl+Mayús+I) funciona con este modo.
-Quitter le mode taille d'écran (Ctrl+Maj+M)	Salir del modo tamaño de pantalla (Ctrl+Mayús+M)
-{} × {} (réduit à {} × {} : fenêtre trop petite)	{} × {} (reducido a {} × {}: ventana demasiado pequeña)
+Taille d’écran	Tamaño de pantalla
+Tourner l’écran	Girar pantalla
+Astuce : l’inspecteur web (Ctrl+Maj+I) s’utilise avec ce mode.	Consejo: el inspector web (Ctrl+Mayús+I) funciona con este modo.
+Quitter le mode taille d’écran (Ctrl+Maj+M)	Salir del modo tamaño de pantalla (Ctrl+Mayús+M)
+{} × {} (réduit à {} × {} : fenêtre trop petite)	{} × {} (reducido a {} × {}: ventana demasiado pequeña)
 Ctrl+Maj+I	Ctrl+Mayús+I
-Taille d'écran (téléphone, tablette…)	Tamaño de pantalla (teléfono, tableta…)
+Taille d’écran (téléphone, tablette…)	Tamaño de pantalla (teléfono, tableta…)
 Ctrl+Maj+M	Ctrl+Mayús+M
-Personnaliser la barre d'outils…	Personalizar la barra de herramientas…
+Personnaliser la barre d’outils…	Personalizar la barra de herramientas…
 Source de {}	Código fuente de {}
-Boutons de la barre d'outils (aussi : clic droit sur la barre d'outils)	Botones de la barra de herramientas (también: clic derecho en la barra)
+Boutons de la barre d’outils (aussi : clic droit sur la barre d’outils)	Botones de la barra de herramientas (también: clic derecho en la barra)
 Retour à la ligne	Ajuste de línea
 {} lignes · {}	{} líneas · {}
 Code source de	Código fuente de
 Onglets sans groupe	Pestañas sin grupo
 Nouvel onglet à droite	Nueva pestaña a la derecha
-Ajouter l'onglet à un nouveau groupe	Añadir pestaña a un grupo nuevo
-Ajouter l'onglet au groupe	Añadir pestaña al grupo
+Ajouter l’onglet à un nouveau groupe	Añadir pestaña a un grupo nuevo
+Ajouter l’onglet au groupe	Añadir pestaña al grupo
 Nouveau groupe	Grupo nuevo
 Retirer du groupe	Quitar del grupo
 Désépingler	Desfijar
 Épingler	Fijar
 Réactiver le son du site	Activar sonido del sitio
 Couper le son du site	Silenciar sitio
-Rouvrir l'onglet fermé (Ctrl+Maj+T)	Reabrir pestaña cerrada (Ctrl+Mayús+T)
+Rouvrir l’onglet fermé (Ctrl+Maj+T)	Reabrir pestaña cerrada (Ctrl+Mayús+T)
 Nommer ce groupe	Nombrar este grupo
 Nouvel onglet dans le groupe	Nueva pestaña en el grupo
 Dissocier	Desagrupar
@@ -397,14 +396,14 @@ Précédent	Atrás
 Suivant	Adelante
 Actualiser, à côté de Suivant (comme Chrome)	Recargar, junto a Adelante (como Chrome)
 Accueil	Inicio
-Étoile des favoris, dans la barre d'adresse	Estrella de marcadores, en la barra de direcciones
-Lecteur, dans la barre d'adresse	Lector, en la barra de direcciones
-Actualiser, dans la barre d'adresse	Recargar, en la barra de direcciones
+Étoile des favoris, dans la barre d’adresse	Estrella de marcadores, en la barra de direcciones
+Lecteur, dans la barre d’adresse	Lector, en la barra de direcciones
+Actualiser, dans la barre d’adresse	Recargar, en la barra de direcciones
 Imprimer	Imprimir
-Rétablir les boutons d'origine	Restablecer botones originales
-Groupe replié ({} onglets) — cliquer pour l'ouvrir	Grupo contraído ({} pestañas): clic para abrirlo
-Cliquer pour replier le groupe ; clic droit pour le gérer	Clic para contraer el grupo; clic derecho para gestionarlo
-Boutons de la barre d'outils	Botones de la barra de herramientas
+Rétablir les boutons d’origine	Restablecer botones originales
+Groupe replié ({} onglets) — cliquer pour l’ouvrir	Grupo contraído ({} pestañas): clic para abrirlo
+Cliquer pour replier le groupe ; clic droit pour le gérer	Clic para contraer el grupo; clic derecho para gestionarlo
+Boutons de la barre d’outils	Botones de la barra de herramientas
 Imprimer… (Ctrl+P)	Imprimir… (Ctrl+P)
 Taille libre	Tamaño libre
 Ordinateur portable	Portátil
@@ -419,25 +418,25 @@ Violet	Morado
 Cyan	Cian
 Orange	Naranja
 Simulateur mobile	Simulador móvil
-Voir et tester un site comme sur un téléphone ou une tablette : {} appareils, cadre, rotation, zoom, version mobile des sites, écran tactile et captures. Bouton téléphone de la barre d'outils ou Ctrl+Maj+M.	Ver y probar un sitio como en un teléfono o una tableta: {} dispositivos, marco, rotación, zoom, versión móvil de los sitios, pantalla táctil y capturas. Botón de teléfono de la barra o Ctrl+Mayús+M.
+Voir et tester un site comme sur un téléphone ou une tablette : {} appareils, cadre, rotation, zoom, version mobile des sites, écran tactile et captures. Bouton téléphone de la barre d’outils ou Ctrl+Maj+M.	Ver y probar un sitio como en un teléfono o una tableta: {} dispositivos, marco, rotación, zoom, versión móvil de los sitios, pantalla táctil y capturas. Botón de teléfono de la barra o Ctrl+Mayús+M.
 Intégrée à Sanaga	Integrada en Sanaga
 Téléphones iPhone	Teléfonos iPhone
 Téléphones Android	Teléfonos Android
 Tablettes	Tabletas
 Ordinateurs	Ordenadores
-Tourner l'appareil (portrait / paysage)	Girar el dispositivo (vertical / horizontal)
+Tourner l’appareil (portrait / paysage)	Girar el dispositivo (vertical / horizontal)
 Ajuster	Ajustar
 Cadre	Marco
-Dessiner l'appareil autour de l'écran	Dibujar el dispositivo alrededor de la pantalla
+Dessiner l’appareil autour de l’écran	Dibujar el dispositivo alrededor de la pantalla
 Tactile	Táctil
 Les pages voient un écran tactile	Las páginas ven una pantalla táctil
-Capture d'écran	Captura de pantalla
-Capture avec l'appareil	Captura con el dispositivo
-Capture de l'écran seul	Captura solo de la pantalla
+Capture d’écran	Captura de pantalla
+Capture avec l’appareil	Captura con el dispositivo
+Capture de l’écran seul	Captura solo de la pantalla
 Capture de la page entière	Captura de la página entera
 Quitter le simulateur (Ctrl+Maj+M)	Salir del simulador (Ctrl+Mayús+M)
-Capture enregistrée : {}	Captura guardada: {}
-Capture impossible : {}	No se pudo capturar: {}
+Capture enregistrée : {}	Captura guardada: {}
+Capture impossible : {}	No se pudo capturar: {}
 Capture impossible.	No se pudo capturar.
 Simulateur mobile (Ctrl+Maj+M)	Simulador móvil (Ctrl+Mayús+M)
 Galaxy Z Fold (plié)	Galaxy Z Fold (plegado)
@@ -448,7 +447,7 @@ iPad Pro 12,9 pouces	iPad Pro 12,9 pulgadas
 Petit portable	Portátil pequeño
 Portable 15 pouces	Portátil de 15 pulgadas
 Écran 2K	Pantalla 2K
-Choisir l'appareil	Elegir el dispositivo
+Choisir l’appareil	Elegir el dispositivo
 Appareils	Dispositivos
 Masquer la liste	Ocultar la lista
 Rechercher un appareil	Buscar un dispositivo
@@ -458,9 +457,9 @@ Noir	Negro
 Argent	Plata
 Titane	Titanio
 Mes cadres…	Mis marcos…
-Ajoutez vos propres images de cadre : PNG avec l'écran transparent, nommé comme l'appareil (ex. « iPhone 16.png »).	Añada sus propias imágenes de marco: PNG con la pantalla transparente, con el nombre del dispositivo (p. ej. «iPhone 16.png»).
+Ajoutez vos propres images de cadre : PNG avec l’écran transparent, nommé comme l’appareil (ex. « iPhone 16.png »).	Añada sus propias imágenes de marco: PNG con la pantalla transparente, con el nombre del dispositivo (p. ej. «iPhone 16.png»).
 Relire le dossier des cadres	Volver a leer la carpeta de marcos
-Cadres d'appareils pour le simulateur mobile de Sanaga.\n\nDéposez ici une image PNG (ou WebP) par appareil : l'appareil avec son écran transparent.\nNommez le fichier comme l'appareil dans la liste, par exemple « iPhone 16.png » ou « Galaxy S20 Ultra.png ».\nSanaga trouve l'écran tout seul et y place la page. Utilisez des images que vous avez le droit d'utiliser.\nCliquez ensuite sur « Actualiser » dans la liste des appareils.\n	Marcos de dispositivos para el simulador móvil de Sanaga.\n\nColoque aquí una imagen PNG (o WebP) por dispositivo: el dispositivo con la pantalla transparente.\nNombre el archivo como el dispositivo en la lista, por ejemplo «iPhone 16.png» o «Galaxy S20 Ultra.png».\nSanaga encuentra la pantalla sola y coloca allí la página. Use imágenes que tenga derecho a usar.\nLuego haga clic en «Actualizar» en la lista de dispositivos.\n
+Cadres d’appareils pour le simulateur mobile de Sanaga.\n\nDéposez ici une image PNG (ou WebP) par appareil : l’appareil avec son écran transparent.\nNommez le fichier comme l’appareil dans la liste, par exemple « iPhone 16.png » ou « Galaxy S20 Ultra.png ».\nSanaga trouve l’écran tout seul et y place la page. Utilisez des images que vous avez le droit d’utiliser.\nCliquez ensuite sur « Actualiser » dans la liste des appareils.\n	Marcos de dispositivos para el simulador móvil de Sanaga.\n\nColoque aquí una imagen PNG (o WebP) por dispositivo: el dispositivo con la pantalla transparente.\nNombre el archivo como el dispositivo en la lista, por ejemplo «iPhone 16.png» o «Galaxy S20 Ultra.png».\nSanaga encuentra la pantalla sola y coloca allí la página. Use imágenes que tenga derecho a usar.\nLuego haga clic en «Actualizar» en la lista de dispositivos.\n
 iPhone 5 / SE (1re gén.)	iPhone 5 / SE (1.ª gen.)
 iPhone SE (2e et 3e gén.)	iPhone SE (2.ª y 3.ª gen.)
 Moto G (récents)	Moto G (recientes)
@@ -479,12 +478,12 @@ MacBook Pro 16 pouces	MacBook Pro 16 pulgadas
 Portable Full HD	Portátil Full HD
 iMac 24 pouces	iMac 24 pulgadas
 Écran 4K	Pantalla 4K
-Apparence : fond et couleur de l'appareil	Apariencia: fondo y color del dispositivo
+Apparence : fond et couleur de l’appareil	Apariencia: fondo y color del dispositivo
 Fond	Fondo
-Couleur de l'appareil	Color del dispositivo
-Montrer l'appareil autour de l'écran	Mostrar el dispositivo alrededor de la pantalla
+Couleur de l’appareil	Color del dispositivo
+Montrer l’appareil autour de l’écran	Mostrar el dispositivo alrededor de la pantalla
 Écran tactile (les pages voient un écran tactile)	Pantalla táctil (las páginas ven una pantalla táctil)
-Adapter l'appareil à la fenêtre	Ajustar el dispositivo a la ventana
+Adapter l’appareil à la fenêtre	Ajustar el dispositivo a la ventana
 Studio sombre	Estudio oscuro
 Clair	Claro
 Bleu nuit	Azul noche
@@ -493,16 +492,16 @@ Aurore	Aurora
 Coucher de soleil	Atardecer
 Forêt	Bosque
 Sable	Arena
-Montrer le navigateur de l'appareil (Safari sur Apple, Chrome sur Android et ordinateur)	Mostrar el navegador del dispositivo (Safari en Apple, Chrome en Android y ordenador)
+Montrer le navigateur de l’appareil (Safari sur Apple, Chrome sur Android et ordinateur)	Mostrar el navegador del dispositivo (Safari en Apple, Chrome en Android y ordenador)
 Page précédente	Página anterior
 Page suivante	Página siguiente
 Saisir une adresse	Escribir una dirección
-ffmpeg est nécessaire pour enregistrer des vidéos (paquet « ffmpeg »).	Se necesita ffmpeg para grabar vídeos (paquete «ffmpeg»).
+ffmpeg est nécessaire pour enregistrer des vidéos (paquet « ffmpeg »).	Se necesita ffmpeg para grabar vídeos (paquete «ffmpeg»).
 Enregistrement vidéo commencé.	Grabación de vídeo iniciada.
-Vidéo enregistrée : {}	Vídeo guardado: {}
-Vidéo impossible : {}	No se pudo grabar el vídeo: {}
-Arrêter l'enregistrement vidéo	Detener la grabación de vídeo
-Enregistrer une vidéo de l'appareil	Grabar un vídeo del dispositivo
+Vidéo enregistrée : {}	Vídeo guardado: {}
+Vidéo impossible : {}	No se pudo grabar el vídeo: {}
+Arrêter l’enregistrement vidéo	Detener la grabación de vídeo
+Enregistrer une vidéo de l’appareil	Grabar un vídeo del dispositivo
 Finalisation de la vidéo…	Terminando el vídeo…
 Wikipédia	Wikipedia
 NPR Texte	NPR Texto
@@ -511,72 +510,72 @@ Général	General
 Confidentialité et sécurité	Privacidad y seguridad
 Performances	Rendimiento
 Synchronisation et profils	Sincronización y perfiles
-Rechercher dans les paramètres	Buscar en los ajustes
+Rechercher dans les réglages	Buscar en los ajustes
 Navigateur par défaut	Navegador predeterminado
 Sanaga est votre navigateur par défaut.	Sanaga es tu navegador predeterminado.
-Sanaga n'est pas votre navigateur par défaut.	Sanaga no es tu navegador predeterminado.
+Sanaga n’est pas votre navigateur par défaut.	Sanaga no es tu navegador predeterminado.
 Définir par défaut	Establecer como predeterminado
-Les liens ouverts depuis vos autres applications s'ouvriront dans Sanaga.	Los enlaces abiertos desde tus otras aplicaciones se abrirán en Sanaga.
+Les liens ouverts depuis vos autres apps s’ouvriront dans Sanaga.	Los enlaces abiertos desde tus otras aplicaciones se abrirán en Sanaga.
 Langue	Idioma
 Au démarrage	Al iniciar
-Ouvrir la page d'accueil	Abrir la página de inicio
+Ouvrir la page d’accueil	Abrir la página de inicio
 Thème	Tema
 Sombre	Oscuro
-Barre d'outils	Barra de herramientas
-Ctrl + molette ou Ctrl +/− change le zoom d'un site ; Sanaga s'en souvient.	Ctrl + rueda o Ctrl +/− cambia el zoom de un sitio; Sanaga lo recuerda.
+Barre d’outils	Barra de herramientas
+Ctrl + molette ou Ctrl +/− change le zoom d’un site ; Sanaga s’en souvient.	Ctrl + rueda o Ctrl +/− cambia el zoom de un sitio; Sanaga lo recuerda.
 Suivi	Rastreo
 Données de navigation	Datos de navegación
 Historique, cookies, cache…	Historial, cookies, caché…
 Caméra, micro, notifications, zoom… site par site	Cámara, micrófono, notificaciones, zoom… sitio por sitio
 Sécurité	Seguridad
 Sanaga Léger	Sanaga Ligero
-Chaque page s'exécute isolée du reste de l'ordinateur (bac à sable). Les mots de passe restent dans le trousseau du système.	Cada página se ejecuta aislada del resto del ordenador (entorno aislado). Las contraseñas permanecen en el llavero del sistema.
-Quand un site n'a qu'un compte enregistré, Sanaga le remplit tout seul ; sinon, choisissez le compte dans la liste sous le champ.	Cuando un sitio tiene una sola cuenta guardada, Sanaga la rellena sola; si no, elige la cuenta en la lista bajo el campo.
+Chaque page s’exécute isolée du reste de l’ordinateur (bac à sable). Les mots de passe restent dans le Coffre du système.	Cada página se ejecuta aislada del resto del ordenador (entorno aislado). Las contraseñas permanecen en el llavero del sistema.
+Quand un site n’a qu’un compte enregistré, Sanaga le remplit tout seul ; sinon, choisissez le compte dans la liste sous le champ.	Cuando un sitio tiene una sola cuenta guardada, Sanaga la rellena sola; si no, elige la cuenta en la lista bajo el campo.
 Coordonnées	Datos de contacto
 WebKit	WebKit
 Économie de données	Ahorro de datos
-Aucun paramètre ne correspond à votre recherche.	Ningún ajuste coincide con tu búsqueda.
-Installez d'abord Sanaga (packaging/install.sh) pour qu'il apparaisse dans vos applications.	Primero instala Sanaga (packaging/install.sh) para que aparezca en tus aplicaciones.
+Aucun réglage ne correspond à votre recherche.	Ningún ajuste coincide con tu búsqueda.
+Installez d’abord Sanaga (packaging/install.sh) pour qu’il apparaisse dans vos apps.	Primero instala Sanaga (packaging/install.sh) para que aparezca en tus aplicaciones.
 Sanaga est maintenant votre navigateur par défaut.	Sanaga es ahora tu navegador predeterminado.
 Impossible de changer le navigateur par défaut.	No se pudo cambiar el navegador predeterminado.
 Nouvelle fenêtre	Nueva ventana
 Ctrl+N	Ctrl+N
 Déplacer vers une nouvelle fenêtre	Mover a una ventana nueva
 Sanaga (sans IA, sur cet ordinateur)	Sanaga (sin IA, en este ordenador)
-Choisissez un modèle d'IA dans Paramètres › Intelligence.	Elige un modelo de IA en Ajustes › Inteligencia.
+Choisissez un modèle d’IA dans Réglages › Intelligence.	Elige un modelo de IA en Ajustes › Inteligencia.
 Réponse du modèle illisible.	No se pudo leer la respuesta del modelo.
-Clé d'API refusée : vérifiez-la dans Paramètres › Intelligence.	Clave de API rechazada: revísala en Ajustes › Inteligencia.
+Clé d’API refusée : vérifiez-la dans Réglages › Intelligence.	Clave de API rechazada: revísala en Ajustes › Inteligencia.
 Modèle injoignable ({})	Modelo inaccesible ({})
-Le modèle n'a pas écrit de code.	El modelo no escribió código.
+Le modèle n’a pas écrit de code.	El modelo no escribió código.
 Le résumé marche sur les pages des sites.	El resumen funciona en las páginas de los sitios.
 Cette page contient trop peu de texte à résumer.	Esta página tiene muy poco texto para resumir.
-« {} » est créée et activée : elle s'applique aux onglets que vous ouvrez maintenant.	«{}» está creada y activada: se aplica a las pestañas que abras desde ahora.
+« {} » est créée et activée : elle s’applique aux onglets que vous ouvrez maintenant.	«{}» está creada y activada: se aplica a las pestañas que abras desde ahora.
 Résumé	Resumen
 Lecture de la page…	Leyendo la página…
-Par : {}	Por: {}
+Par : {}	Por: {}
 Résumer à nouveau	Resumir de nuevo
 Résumer cette page	Resumir esta página
 Créer une extension	Crear una extensión
-Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l'extension pour vous et l'active.	Describe lo que quieres cambiar en los sitios: Sanaga escribe la extensión por ti y la activa.
-Il faut un modèle d'IA : Ollama sur cet ordinateur (gratuit, rien ne sort de chez vous) ou Claude avec votre clé.	Hace falta un modelo de IA: Ollama en este ordenador (gratis, nada sale de tu casa) o Claude con tu clave.
-Choisir dans Paramètres › Intelligence	Elegir en Ajustes › Inteligencia
-Ex. : YouTube sans distractions	Ej.: YouTube sin distracciones
-Ce qu'elle doit faire	Lo que debe hacer
-Ex. : masquer les Shorts et les vidéos recommandées à droite, et agrandir le lecteur.	Ej.: ocultar los Shorts y los vídeos recomendados de la derecha, y agrandar el reproductor.
+Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l’extension pour vous et l’active.	Describe lo que quieres cambiar en los sitios: Sanaga escribe la extensión por ti y la activa.
+Il faut un modèle d’IA : Ollama sur cet ordinateur (gratuit, rien ne sort de chez vous) ou Claude avec votre clé.	Hace falta un modelo de IA: Ollama en este ordenador (gratis, nada sale de tu casa) o Claude con tu clave.
+Choisir dans Réglages › Intelligence	Elegir en Ajustes › Inteligencia
+Ex. : YouTube sans distractions	Ej.: YouTube sin distracciones
+Ce qu’elle doit faire	Lo que debe hacer
+Ex. : masquer les Shorts et les vidéos recommandées à droite, et agrandir le lecteur.	Ej.: ocultar los Shorts y los vídeos recomendados de la derecha, y agrandar el reproductor.
 Sur quels sites	En qué sitios
-youtube.com — vide : tous les sites	youtube.com — vacío: todos los sitios
-Idées :	Ideas:
+youtube.com — vide : tous les sites	youtube.com — vacío: todos los sitios
+Idées :	Ideas:
 Lecture zen	Lectura zen
-Masquer les bannières de cookies, les fenêtres d'inscription et les publicités collantes.	Ocultar los banners de cookies, las ventanas de registro y los anuncios fijos.
+Masquer les bannières de cookies, les fenêtres d’inscription et les publicités collantes.	Ocultar los banners de cookies, las ventanas de registro y los anuncios fijos.
 YouTube calme	YouTube tranquilo
 Masquer les Shorts, les recommandations et les commentaires.	Ocultar los Shorts, las recomendaciones y los comentarios.
 Liens dans un nouvel onglet	Enlaces en una pestaña nueva
-Ouvrir les liens vers d'autres sites dans un nouvel onglet.	Abrir los enlaces a otros sitios en una pestaña nueva.
-Créer l'extension	Crear la extensión
-Écriture de l'extension…	Escribiendo la extensión…
+Ouvrir les liens vers d’autres sites dans un nouvel onglet.	Abrir los enlaces a otros sitios en una pestaña nueva.
+Créer l’extension	Crear la extensión
+Écriture de l’extension…	Escribiendo la extensión…
 Voir le code	Ver el código
-Les extensions créées sont de simples fichiers dans le dossier des extensions : vous pouvez les désactiver ou les supprimer dans Extensions.	Las extensiones creadas son archivos sencillos en la carpeta de extensiones: puedes desactivarlas o borrarlas en Extensiones.
-Ajoutez votre clé Claude ou lancez Ollama (Paramètres › Intelligence).	Añade tu clave de Claude o inicia Ollama (Ajustes › Inteligencia).
+Les extensions créées sont de simples fichiers dans le dossier des extensions : vous pouvez les désactiver ou les supprimer dans Extensions.	Las extensiones creadas son archivos sencillos en la carpeta de extensiones: puedes desactivarlas o borrarlas en Extensiones.
+Ajoutez votre clé Claude ou lancez Ollama (Réglages › Intelligence).	Añade tu clave de Claude o inicia Ollama (Ajustes › Inteligencia).
 1 onglet	1 pestaña
 {} onglets	{} pestañas
 Rechercher dans les onglets (Ctrl+Maj+A)	Buscar en las pestañas (Ctrl+Mayús+A)
@@ -585,74 +584,69 @@ Ctrl+Maj+Y	Ctrl+Mayús+Y
 Créer une extension…	Crear una extensión…
 Intelligence	Inteligencia
 Disposition	Disposición
-Barre d'adresse	Barra de direcciones
+Barre d’adresse	Barra de direcciones
 Onglets verticaux	Pestañas verticales
 Où mettre les onglets — sur le côté, ils restent lisibles même très nombreux.	Dónde van las pestañas: en el lateral siguen legibles aunque sean muchas.
 En haut	Arriba
 En bas	Abajo
 À gauche	Izquierda
 À droite	Derecha
-Où mettre la barre d'adresse :	Dónde va la barra de direcciones:
+Où mettre la barre d’adresse :	Dónde va la barra de direcciones:
 Flottante	Flotante
-Couleur d'accent	Color de acento
+Couleur d’accent	Color de acento
 Résumés et extensions sur mesure	Resúmenes y extensiones a medida
-Sanaga résume les pages (bouton Intelligence de la barre d'outils, ou Ctrl+Maj+Y) et écrit des extensions à partir de ce que vous décrivez.	Sanaga resume páginas (botón Inteligencia de la barra de herramientas, o Ctrl+Mayús+Y) y escribe extensiones a partir de lo que describes.
-Sanaga seul — résumé simple, sans IA, rien ne quitte l'ordinateur	Solo Sanaga — resumen sencillo, sin IA, nada sale del ordenador
-Ollama — un modèle d'IA installé sur cet ordinateur (gratuit, privé)	Ollama — un modelo de IA instalado en este ordenador (gratis, privado)
-Claude (Anthropic) — le meilleur résultat, avec votre clé d'API	Claude (Anthropic) — el mejor resultado, con tu clave de API
+Sanaga résume les pages (bouton Intelligence de la barre d’outils, ou Ctrl+Maj+Y) et écrit des extensions à partir de ce que vous décrivez.	Sanaga resume páginas (botón Inteligencia de la barra de herramientas, o Ctrl+Mayús+Y) y escribe extensiones a partir de lo que describes.
+Sanaga seul — résumé simple, sans IA, rien ne quitte l’ordinateur	Solo Sanaga — resumen sencillo, sin IA, nada sale del ordenador
+Ollama — un modèle d’IA installé sur cet ordinateur (gratuit, privé)	Ollama — un modelo de IA instalado en este ordenador (gratis, privado)
+Claude (Anthropic) — le meilleur résultat, avec votre clé d’API	Claude (Anthropic) — el mejor resultado, con tu clave de API
 Modèle	Modelo
-Ollama ne répond pas : installez-le (ollama.com), puis dans un terminal : ollama pull llama3.2	Ollama no responde: instálalo (ollama.com) y luego en una terminal: ollama pull llama3.2
+Ollama ne répond pas : installez-le (ollama.com), puis dans un terminal : ollama pull llama3.2	Ollama no responde: instálalo (ollama.com) y luego en una terminal: ollama pull llama3.2
 Chercher les modèles	Buscar modelos
-Clé enregistrée dans le trousseau du système.	Clave guardada en el llavero del sistema.
+Clé enregistrée dans le Coffre du système.	Clave guardada en el llavero del sistema.
 Oublier la clé	Olvidar la clave
-Créez une clé sur console.anthropic.com. Elle est gardée dans le trousseau du système, pas dans les fichiers de Sanaga.	Crea una clave en console.anthropic.com. Se guarda en el llavero del sistema, no en los archivos de Sanaga.
+Créez une clé sur console.anthropic.com. Elle est gardée dans le Coffre du système, pas dans les fichiers de Sanaga.	Crea una clave en console.anthropic.com. Se guarda en el llavero del sistema, no en los archivos de Sanaga.
 Avec Claude, le texte de la page résumée est envoyé à Anthropic.	Con Claude, el texto de la página resumida se envía a Anthropic.
-Décrivez ce que vous voulez : Sanaga l'écrit pour vous	Describe lo que quieres: Sanaga lo escribe por ti
-Bleu	Azul
-Rose	Rosa
+Décrivez ce que vous voulez : Sanaga l’écrit pour vous	Describe lo que quieres: Sanaga lo escribe por ti
 Graphite	Grafito
 Système	Sistema
-« Système » suit l'apparence et la couleur d'accent choisies pour tout l'ordinateur (Grassfield › Réglages › Apparence).	«Sistema» sigue la apariencia y el color de acento elegidos para todo el ordenador (Grassfield › Ajustes › Apariencia).
-Rouge	Rojo
-Jaune	Amarillo
-Vert	Verde
-{} n'est plus installé.	{} ya no está instalado.
+« Système » suit l’apparence et la couleur d’accent choisies pour tout l’ordinateur (Grassfield › Réglages › Apparence).	«Sistema» sigue la apariencia y el color de acento elegidos para todo el ordenador (Grassfield › Ajustes › Apariencia).
+{} n’est plus installé.	{} ya no está instalado.
 {} ne répond pas.	{} no responde.
-Connectez-vous d'abord à {} dans un terminal.	Primero inicia sesión en {} en una terminal.
-Trouvés sur cet ordinateur :	Encontrados en este ordenador:
+Connectez-vous d’abord à {} dans un terminal.	Primero inicia sesión en {} en una terminal.
+Trouvés sur cet ordinateur :	Encontrados en este ordenador:
 Utiliser {}	Usar {}
-Trouvés sur cet ordinateur — ils utilisent votre propre compte, sans clé à donner :	Encontrados en este ordenador — usan tu propia cuenta, sin clave que dar:
+Trouvés sur cet ordinateur — ils utilisent votre propre compte, sans clé à donner :	Encontrados en este ordenador — usan tu propia cuenta, sin clave que dar:
 {} (installé)	{} (instalado)
-Claude Code, Codex ou Gemini CLI installés sur l'ordinateur apparaîtront ici.	Claude Code, Codex o Gemini CLI instalados en el ordenador aparecerán aquí.
-{} est appelé verrouillé : dans un dossier vide, sans outils ni accès à vos fichiers ; Sanaga lit seulement sa réponse.	{} se llama bloqueado: en una carpeta vacía, sin herramientas ni acceso a tus archivos; Sanaga solo lee su respuesta.
+Claude Code, Codex ou Gemini CLI installés sur l’ordinateur apparaîtront ici.	Claude Code, Codex o Gemini CLI instalados en el ordenador aparecerán aquí.
+{} est appelé verrouillé : dans un dossier vide, sans outils ni accès à vos fichiers ; Sanaga lit seulement sa réponse.	{} se llama bloqueado: en una carpeta vacía, sin herramientas ni acceso a tus archivos; Sanaga solo lee su respuesta.
 celui par défaut	el predeterminado
 Le texte de la page résumée est envoyé au service de {}.	El texto de la página resumida se envía al servicio de {}.
 Résultats de la recherche	Resultados de la búsqueda
 Rechercher	Buscar
-Aussi : clic droit sur la barre d'outils.	También: clic derecho en la barra de herramientas.
-Source de l'intelligence	Fuente de inteligencia
+Aussi : clic droit sur la barre d’outils.	También: clic derecho en la barra de herramientas.
+Source de l’intelligence	Fuente de inteligencia
 Votre propre compte, sans clé — appelé verrouillé	Tu propia cuenta, sin clave — llamado bloqueado
-Avec votre clé d'API	Con tu clave de API
-Un modèle sur cet ordinateur : gratuit et privé	Un modelo en este ordenador: gratis y privado
+Avec votre clé d’API	Con tu clave de API
+Un modèle sur cet ordinateur : gratuit et privé	Un modelo en este ordenador: gratis y privado
 Sanaga seul	Solo Sanaga
-Résumé simple, sans IA ; rien ne quitte l'ordinateur	Resumen sencillo, sin IA; nada sale del ordenador
+Résumé simple, sans IA ; rien ne quitte l’ordinateur	Resumen sencillo, sin IA; nada sale del ordenador
 Ollama ne répond pas	Ollama no responde
-Clé d'API	Clave de API
+Clé d’API	Clave de API
 Historique de navigation	Historial de navegación
-Confirmer l'effacement	Confirmar el borrado
+Confirmer l’effacement	Confirmar el borrado
 Effacer…	Borrar…
 Pages isolées (bac à sable)	Páginas aisladas (entorno aislado)
-Chaque page s'exécute isolée du reste de l'ordinateur.	Cada página se ejecuta aislada del resto del ordenador.
-Dans le trousseau du système	En el llavero del sistema
+Chaque page s’exécute isolée du reste de l’ordinateur.	Cada página se ejecuta aislada del resto del ordenador.
+Dans le Coffre du système	En el llavero del sistema
 1 compte	1 cuenta
 {} comptes	{} cuentas
-Les mots de passe sont enregistrés dans le trousseau du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	Las contraseñas se guardan en el llavero del sistema (Secret Service), nunca en los archivos de Sanaga. Una sola cuenta para un sitio: Sanaga la rellena sola.
-Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	Para rellenar formularios: menú principal › Rellenar con mis datos, o Ctrl+Mayús+F.
+Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	Las contraseñas se guardan en el llavero del sistema (Secret Service), nunca en los archivos de Sanaga. Una sola cuenta para un sitio: Sanaga la rellena sola.
+Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	Para rellenar formularios: menú principal › Rellenar con mis datos, o Ctrl+Mayús+F.
 Modéré	Moderado
 Équilibré	Equilibrado
 Maximal	Máximo
-Les onglets que vous n'avez pas regardés depuis longtemps sont mis en veille et se rechargent quand vous y revenez. Les onglets qui jouent du son ne dorment jamais.	Las pestañas que no ha mirado desde hace mucho se ponen en reposo y se recargan cuando vuelve a ellas. Las pestañas que reproducen sonido nunca duermen.
-Sites complets avec JavaScript, vidéos et applications (recommandé)	Sitios completos con JavaScript, vídeos y aplicaciones (recomendado)
+Les onglets que vous n’avez pas regardés depuis longtemps sont mis en veille et se rechargent quand vous y revenez. Les onglets qui jouent du son ne dorment jamais.	Las pestañas que no ha mirado desde hace mucho se ponen en reposo y se recargan cuando vuelve a ellas. Las pestañas que reproducen sonido nunca duermen.
+Sites complets avec JavaScript, vidéos et apps (recommandé)	Sitios completos con JavaScript, vídeos y aplicaciones (recomendado)
 Pages simplifiées, très rapide et très économe en mémoire	Páginas simplificadas, muy rápido y muy ahorrador de memoria
 Dossier partagé	Carpeta compartida
 Gérer les extensions	Gestionar extensiones
@@ -666,35 +660,35 @@ OK	Listo
 Importer…	Importar…
 Depuis {}	Desde {}
 Un fichier HTML (Firefox, Safari…)	Un archivo HTML (Firefox, Safari…)
-Aucun favori pour l'instant	Aún no hay favoritos
+Aucun favori pour l’instant	Aún no hay favoritos
 Aucun résultat	Sin resultados
 Glisser pour déplacer	Arrastra para mover
 Plus	Más
 Modifier	Editar
-Double-cliquez pour renommer · glissez la poignée pour réordonner · clic droit pour plus d'actions	Doble clic para renombrar · arrastra el asa para reordenar · clic derecho para más acciones
+Double-cliquez pour renommer · glissez la poignée pour réordonner · clic droit pour plus d’actions	Doble clic para renombrar · arrastra el asa para reordenar · clic derecho para más acciones
 Adresse copiée.	Dirección copiada.
 Ouvrir	Abrir
-Copier l'adresse	Copiar la dirección
+Copier l’adresse	Copiar la dirección
 Modifier…	Editar…
-Groupes d'onglets	Grupos de pestañas
+Groupes d’onglets	Grupos de pestañas
 Afficher ce groupe	Mostrar este grupo
 Renommer	Renombrar
 Dissocier les onglets	Desagrupar las pestañas
 Gérer les favoris	Gestionar favoritos
 Historique récent	Historial reciente
-« {} » retiré des favoris	«{}» quitado de favoritos
-Groupe d'onglets	Grupo de pestañas
+« {} » retiré des favoris	«{}» quitado de favoritos
+Groupe d’onglets	Grupo de pestañas
 Afficher les groupes dans la barre latérale	Mostrar los grupos en la barra lateral
 Traduire la page (Google Traduction)	Traducir la página (Google Traductor)
 Cette page a cessé de fonctionner	Esta página dejó de funcionar
-Notifications de {} bloquées (Paramètres › Confidentialité).	Notificaciones de {} bloqueadas (Ajustes › Privacidad).
+Notifications de {} bloquées (Réglages › Confidentialité).	Notificaciones de {} bloqueadas (Ajustes › Privacidad).
 Laisser les sites demander à envoyer des notifications	Permitir que los sitios pidan enviar notificaciones
-Désactivé : leurs demandes sont refusées sans vous déranger	Desactivado: sus peticiones se rechazan sin molestarte
+Désactivé : leurs demandes sont refusées sans vous déranger	Desactivado: sus peticiones se rechazan sin molestarte
 Elle utilisait trop de mémoire. Les autres onglets ne sont pas touchés.	Usaba demasiada memoria. Las demás pestañas no se ven afectadas.
-Le moteur de la page s'est arrêté. Les autres onglets ne sont pas touchés.	El motor de la página se detuvo. Las demás pestañas no se ven afectadas.
+Le moteur de la page s’est arrêté. Les autres onglets ne sont pas touchés.	El motor de la página se detuvo. Las demás pestañas no se ven afectadas.
 Sans bannières de cookies	Sin avisos de cookies
 Masque les bannières de consentement des outils les plus courants, sans rien accepter.	Oculta los avisos de consentimiento de las herramientas más comunes, sin aceptar nada.
-Les extensions ajoutent des fonctions aux pages web. Les changements s'appliquent tout de suite aux pages ouvertes.	Las extensiones añaden funciones a las páginas web. Los cambios se aplican enseguida a las páginas abiertas.
+Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent tout de suite aux pages ouvertes.	Las extensiones añaden funciones a las páginas web. Los cambios se aplican enseguida a las páginas abiertas.
 Onglet	Pestaña
 Fenêtre	Ventana
 Privé	Privada
@@ -702,29 +696,29 @@ Réduire (Ctrl+−)	Reducir (Ctrl+−)
 Agrandir (Ctrl++)	Ampliar (Ctrl++)
 Plein écran (F11)	Pantalla completa (F11)
 Traduire la page	Traducir la página
-Plus d'outils	Más herramientas
+Plus d’outils	Más herramientas
 Rouvrir la fenêtre fermée	Reabrir la ventana cerrada
 Ctrl+,	Ctrl+,
 Bienvenue dans Sanaga	Bienvenido a Sanaga
 Aucune fenêtre fermée à rouvrir.	No hay ventanas cerradas para reabrir.
-Un navigateur rapide, léger et respectueux. Quelques choix et c'est parti.	Un navegador rápido, ligero y respetuoso. Unas pocas elecciones y listo.
+Un navigateur rapide, léger et respectueux. Quelques choix et c’est parti.	Un navegador rápido, ligero y respetuoso. Unas pocas elecciones y listo.
 Votre style	Tu estilo
-Clair, sombre, ou comme le reste de l'ordinateur — et votre couleur.	Claro, oscuro o como el resto del ordenador, y tu color.
-Où mettre les onglets ?	¿Dónde van las pestañas?
+Clair, sombre, ou comme le reste de l’ordinateur — et votre couleur.	Claro, oscuro o como el resto del ordenador, y tu color.
+Où mettre les onglets ?	¿Dónde van las pestañas?
 En haut comme Safari, ou sur le côté pour en garder beaucoup.	Arriba como Safari, o al lado para tener muchas.
 Votre vie privée	Tu privacidad
-Sanaga n'envoie rien à personne. Choisissez vos protections.	Sanaga no envía nada a nadie. Elige tus protecciones.
+Sanaga n’envoie rien à personne. Choisissez vos protections.	Sanaga no envía nada a nadie. Elige tus protecciones.
 Retrouvez vos affaires	Recupera tus cosas
-Favoris, historique et mots de passe d'un autre navigateur.	Favoritos, historial y contraseñas de otro navegador.
-Trouvés : {}	Encontrados: {}
+Favoris, historique et mots de passe d’un autre navigateur.	Favoritos, historial y contraseñas de otro navegador.
+Trouvés : {}	Encontrados: {}
 Importer maintenant	Importar ahora
 Résumés de pages, traduction et extensions écrites pour vous.	Resúmenes de páginas, traducción y extensiones escritas para ti.
 {} (installé sur cet ordinateur)	{} (instalado en este ordenador)
-Sanaga seul — sans IA, rien ne quitte l'ordinateur	Solo Sanaga — sin IA, nada sale del ordenador
-Claude avec une clé ou Ollama : dans Paramètres › Intelligence.	Claude con clave u Ollama: en Ajustes › Inteligencia.
+Sanaga seul — sans IA, rien ne quitte l’ordinateur	Solo Sanaga — sin IA, nada sale del ordenador
+Claude avec une clé ou Ollama : dans Réglages › Intelligence.	Claude con clave u Ollama: en Ajustes › Inteligencia.
 Tout est prêt	Todo listo
 Faites de Sanaga votre navigateur, ou gardez celui de maintenant.	Haz de Sanaga tu navegador, o quédate con el actual.
-Astuce : Ctrl+T nouvel onglet, Ctrl+L barre d'adresse, Ctrl+Maj+Y résumer la page.	Consejo: Ctrl+T nueva pestaña, Ctrl+L barra de direcciones, Ctrl+Mayús+Y resumir la página.
+Astuce : Ctrl+T nouvel onglet, Ctrl+L barre d’adresse, Ctrl+Maj+Y résumer la page.	Consejo: Ctrl+T nueva pestaña, Ctrl+L barra de direcciones, Ctrl+Mayús+Y resumir la página.
 Retour	Atrás
 Commencer	Empezar
 Continuer	Continuar
@@ -732,9 +726,9 @@ Passer la présentation	Saltar la presentación
 Revoir la présentation de Sanaga	Ver de nuevo la presentación de Sanaga
 Les premiers réglages, pas à pas	Los primeros ajustes, paso a paso
 Traduction des pages	Traducción de páginas
-Avec l'intelligence choisie ci-dessus	Con la inteligencia elegida arriba
-La page est traduite sur place ; seul son texte est envoyé	La página se traduce en el sitio; solo se envía su texto
-L'adresse de la page est envoyée à Google	La dirección de la página se envía a Google
+Avec l’intelligence choisie ci-dessus	Con la inteligencia elegida arriba
+La page est traduite sur place ; seul son texte est envoyé	La página se traduce en el sitio; solo se envía su texto
+L’adresse de la page est envoyée à Google	La dirección de la página se envía a Google
 Me demander la prochaine fois	Preguntarme la próxima vez
 Autorisations des sites	Permisos de los sitios
 Oublier ce choix	Olvidar esta elección
@@ -746,30 +740,30 @@ Copier le mot de passe	Copiar la contraseña
 Voir les {} comptes	Ver las {} cuentas
 Extensions installées	Extensiones instaladas
 Confirmer	Confirmar
-Supprimer l'extension	Eliminar la extensión
-Les changements s'appliquent tout de suite aux pages ouvertes.	Los cambios se aplican enseguida a las páginas abiertas.
+Supprimer l’extension	Eliminar la extensión
+Les changements s’appliquent tout de suite aux pages ouvertes.	Los cambios se aplican enseguida a las páginas abiertas.
 Vos fichiers .js et .css	Tus archivos .js y .css
-Choisissez d'abord une IA dans Paramètres › Intelligence.	Primero elige una IA en Ajustes › Inteligencia.
+Choisissez d’abord une IA dans Réglages › Intelligence.	Primero elige una IA en Ajustes › Inteligencia.
 La traduction marche sur les pages des sites.	La traducción funciona en las páginas de los sitios.
 Traduction de la page…	Traduciendo la página…
 Page traduite.	Página traducida.
-Une IA (à choisir dans Paramètres › Intelligence)	Una IA (elígela en Ajustes › Inteligencia)
+Une IA (à choisir dans Réglages › Intelligence)	Una IA (elígela en Ajustes › Inteligencia)
 Avec {} — la page est traduite sur place	Con {} — la página se traduce en el sitio
 Traduire la page avec…	Traducir la página con…
 Seul le texte de la page est envoyé à cette IA	Solo el texto de la página se envía a esta IA
-Votre choix est gardé ; il se change dans Paramètres › Intelligence.	Tu elección se guarda; se cambia en Ajustes › Inteligencia.
+Votre choix est gardé ; il se change dans Réglages › Intelligence.	Tu elección se guarda; se cambia en Ajustes › Inteligencia.
 Extension supprimée.	Extensión eliminada.
 Se présenter à ce site comme…	Presentarse a este sitio como…
 Identité du navigateur par site	Identidad del navegador por sitio
-Aucun choix pour l'instant	Ninguna elección por ahora
-Menu principal › Plus d'outils › Se présenter à ce site comme…	Menú principal › Más herramientas › Presentarse a este sitio como…
-Sanaga se présente comme Chrome aux quelques applications web qui refusent WebKit (WhatsApp Web, Teams, Zoom…). Vous pouvez choisir pour n'importe quel site.	Sanaga se presenta como Chrome a las pocas aplicaciones web que rechazan WebKit (WhatsApp Web, Teams, Zoom…). Puedes elegir para cualquier sitio.
+Aucun choix pour l’instant	Ninguna elección por ahora
+Menu principal › Plus d’outils › Se présenter à ce site comme…	Menú principal › Más herramientas › Presentarse a este sitio como…
+Sanaga se présente comme Chrome aux quelques apps web qui refusent WebKit (WhatsApp Web, Teams, Zoom…). Vous pouvez choisir pour n’importe quel site.	Sanaga se presenta como Chrome a las pocas aplicaciones web que rechazan WebKit (WhatsApp Web, Teams, Zoom…). Puedes elegir para cualquier sitio.
 {} protège ses contenus avec un DRM (Widevine) que le moteur de Sanaga ne peut pas lire. Installez Chromium ou Firefox pour les regarder.	{} protege su contenido con un DRM (Widevine) que el motor de Sanaga no puede reproducir. Instala Chromium o Firefox para verlo.
 {} protège ses contenus avec un DRM (Widevine) que le moteur de Sanaga ne peut pas lire.	{} protege su contenido con un DRM (Widevine) que el motor de Sanaga no puede reproducir.
 Se présenter à {} comme…	Presentarse a {} como…
-Certains sites refusent WebKit alors qu'ils fonctionnent avec lui : choisir Chrome les fait s'ouvrir. La page se recharge.	Algunos sitios rechazan WebKit aunque funcionan con él: elegir Chrome hace que se abran. La página se recarga.
+Certains sites refusent WebKit alors qu’ils fonctionnent avec lui : choisir Chrome les fait s’ouvrir. La page se recharge.	Algunos sitios rechazan WebKit aunque funcionan con él: elegir Chrome hace que se abran. La página se recarga.
 Automatique	Automático
-Ouvrir dans l'application Spotify	Abrir en la aplicación de Spotify
+Ouvrir dans l’app Spotify	Abrir en la aplicación de Spotify
 Ouvrir dans {}	Abrir en {}
 Prairie	Pradera
 Crépuscule	Atardecer
@@ -779,7 +773,7 @@ Achats	Compras
 Banque	Banco
 Onglet privé	Pestaña privada
 Nouvel onglet dans un conteneur…	Nueva pestaña en un contenedor…
-Rouvrir l'onglet fermé	Reabrir pestaña cerrada
+Rouvrir l’onglet fermé	Reabrir pestaña cerrada
 Mode focus	Modo concentración
 Garder la fenêtre au premier plan	Mantener la ventana encima
 Vidéo flottante	Vídeo flotante
@@ -790,18 +784,18 @@ Version archivée de la page	Versión archivada de la página
 Réglages de ce site…	Ajustes de este sitio…
 script dans la page	script en la página
 Ce bouton agit sur une page web.	Este botón actúa sobre una página web.
-Rien ici pour l'instant.	Nada aquí por ahora.
+Rien ici pour l’instant.	Nada aquí por ahora.
 Choisir les boutons…	Elegir botones…
 Nom du bouton	Nombre del botón
 Commande de Sanaga	Comando de Sanaga
 Script dans la page	Script en la página
 Choisir une commande	Elegir un comando
 Ajouter le bouton	Añadir botón
-Conteneur « {} » supprimé avec ses données.	Contenedor «{}» eliminado con sus datos.
+Conteneur « {} » supprimé avec ses données.	Contenedor «{}» eliminado con sus datos.
 Nouveau conteneur…	Nuevo contenedor…
 Ouvrir dans un conteneur	Abrir en un contenedor
-Chaque conteneur garde ses propres cookies et connexions : deux comptes d'un même site côte à côte.	Cada contenedor guarda sus propias cookies y sesiones: dos cuentas del mismo sitio una al lado de la otra.
-Créez votre premier conteneur :	Crea tu primer contenedor:
+Chaque conteneur garde ses propres cookies et connexions : deux comptes d’un même site côte à côte.	Cada contenedor guarda sus propias cookies y sesiones: dos cuentas del mismo sitio una al lado de la otra.
+Créez votre premier conteneur :	Crea tu primer contenedor:
 Nouveau conteneur	Nuevo contenedor
 Créer	Crear
 Déplier	Desplegar
@@ -814,21 +808,21 @@ Rendre le copier-coller au site	Devolver copiar y pegar al sitio
 Version archivée	Versión archivada
 Affiché	Visible
 Masqué	Oculto
-Menu »	Menú »
-« Menu » » range le bouton dans le menu » de la barre d'outils, pour la garder épurée. Aussi : clic droit sur la barre d'outils.	«Menú »» guarda el botón en el menú » de la barra de herramientas, para mantenerla despejada. También: clic derecho en la barra de herramientas.
+Menu »	Menú »
+« Menu » » range le bouton dans le menu » de la barre d’outils, pour la garder épurée. Aussi : clic droit sur la barre d’outils.	«Menú »» guarda el botón en el menú » de la barra de herramientas, para mantenerla despejada. También: clic derecho en la barra de herramientas.
 Bloquer les publicités et les traceurs	Bloquear anuncios y rastreadores
 Les demandes vers les régies publicitaires et les traceurs ne partent jamais	Las solicitudes a redes publicitarias y rastreadores nunca salen
-Mode économie d'énergie	Modo de bajo consumo
+Mode économie d’énergie	Modo de bajo consumo
 Onglets inactifs mis en veille plus tôt, moins de réveils	Pestañas inactivas en reposo antes, menos activaciones
 Sur batterie	Con batería
 Toujours	Siempre
 Emoji du profil	Emoji del perfil
-Sur son badge et l'icône de son lanceur	En su insignia y el icono de su lanzador
-Ajouter ce profil à mes applications	Añadir este perfil a mis aplicaciones
-Un lanceur à lui, avec son icône : vraiment séparé des autres	Su propio lanzador e icono: realmente separado de los demás
+Sur son badge et l’icône de son lanceur	En su insignia y el icono de su lanzador
+Ajouter ce profil à mes apps	Añadir este perfil a mis aplicaciones
+Un lanceur à lui, avec son icône : vraiment séparé des autres	Su propio lanzador e icono: realmente separado de los demás
 Installer une extension…	Instalar una extensión…
 Chrome (.crx, .zip, manifest.json), Firefox (.xpi), scripts utilisateur (.user.js)	Chrome (.crx, .zip, manifest.json), Firefox (.xpi), scripts de usuario (.user.js)
-Les extensions des autres navigateurs marchent quand elles agissent dans les pages (bloqueurs d'éléments, mises en forme, aides à la lecture…). Celles qui ont besoin d'une fenêtre à elles ou d'un service en arrière-plan ne sont pas prises en charge.	Las extensiones de otros navegadores funcionan cuando actúan dentro de las páginas (bloqueadores de elementos, estilos, ayudas de lectura…). Las que necesitan una ventana propia o un servicio en segundo plano no son compatibles.
+Les extensions des autres navigateurs marchent quand elles agissent dans les pages (bloqueurs d’éléments, mises en forme, aides à la lecture…). Celles qui ont besoin d’une fenêtre à elles ou d’un service en arrière-plan ne sont pas prises en charge.	Las extensiones de otros navegadores funcionan cuando actúan dentro de las páginas (bloqueadores de elementos, estilos, ayudas de lectura…). Las que necesitan una ventana propia o un servicio en segundo plano no son compatibles.
 Bordure de la fenêtre	Borde de la ventana
 Mode compact	Modo compacto
 Onglets en arbre	Pestañas en árbol
@@ -838,24 +832,24 @@ Dégradé	Degradado
 Couleurs animées	Colores animados
 Épaisseur de la bordure	Grosor del borde
 Opacité de la bordure	Opacidad del borde
-Barre d'outils et onglets plus bas : plus de place pour la page	Barra de herramientas y pestañas más bajas: más espacio para la página
-Onglets verticaux : un onglet ouvert depuis une page se range dessous	Pestañas verticales: una pestaña abierta desde una página se coloca debajo
-Mode focus (F9) : seule la page reste, sans rien autour.	Modo concentración (F9): solo queda la página, sin nada alrededor.
-Icône de l'application	Icono de la aplicación
+Barre d’outils et onglets plus bas : plus de place pour la page	Barra de herramientas y pestañas más bajas: más espacio para la página
+Onglets verticaux : un onglet ouvert depuis une page se range dessous	Pestañas verticales: una pestaña abierta desde una página se coloca debajo
+Mode focus (F9) : seule la page reste, sans rien autour.	Modo concentración (F9): solo queda la página, sin nada alrededor.
+Icône de l’app	Icono de la aplicación
 Vos boutons	Tus botones
 Boutons programmables	Botones programables
-Un bouton dans la barre d'outils qui ouvre une adresse, lance une commande de Sanaga (mode focus, vidéo flottante, conteneur…) ou exécute votre script dans la page.	Un botón en la barra de herramientas que abre una dirección, lanza un comando de Sanaga (modo concentración, vídeo flotante, contenedor…) o ejecuta tu script en la página.
+Un bouton dans la barre d’outils qui ouvre une adresse, lance une commande de Sanaga (mode focus, vidéo flottante, conteneur…) ou exécute votre script dans la page.	Un botón en la barra de herramientas que abre una dirección, lanza un comando de Sanaga (modo concentración, vídeo flotante, contenedor…) o ejecuta tu script en la página.
 Conteneurs	Contenedores
 Conteneur	Contenedor
 Comptes séparés	Cuentas separadas
 Supprimer le conteneur et ses données	Eliminar el contenedor y sus datos
 Travail, Achats…	Trabajo, Compras…
-Les onglets d'un conteneur ont leurs propres cookies et connexions : deux comptes d'un même site côte à côte, ou les achats tenus à l'écart du reste. Clic droit sur un onglet ou un lien › Ouvrir dans un conteneur.	Las pestañas de un contenedor tienen sus propias cookies y sesiones: dos cuentas del mismo sitio una al lado de la otra, o las compras apartadas del resto. Clic derecho en una pestaña o un enlace › Abrir en un contenedor.
+Les onglets d’un conteneur ont leurs propres cookies et connexions : deux comptes d’un même site côte à côte, ou les achats tenus à l’écart du reste. Clic droit sur un onglet ou un lien › Ouvrir dans un conteneur.	Las pestañas de un contenedor tienen sus propias cookies y sesiones: dos cuentas del mismo sitio una al lado de la otra, o las compras apartadas del resto. Clic derecho en una pestaña o un enlace › Abrir en un contenedor.
 Réglages par site	Ajustes por sitio
 Polices	Fuentes
 Mode sombre	Modo oscuro
-Aucun réglage pour l'instant	Aún no hay ajustes
-Menu principal › Plus d'outils › Réglages de ce site…	Menú principal › Más herramientas › Ajustes de este sitio…
+Aucun réglage pour l’instant	Aún no hay ajustes
+Menu principal › Plus d’outils › Réglages de ce site…	Menú principal › Más herramientas › Ajustes de este sitio…
 sans JavaScript	sin JavaScript
 bloqueur coupé	bloqueador desactivado
 sans ses polices	sin sus fuentes
@@ -864,20 +858,20 @@ sans bandeaux collants	sin barras fijas
 copie débloquée	copia desbloqueada
 {} élément(s) retiré(s)	{} elemento(s) quitado(s)
 Remettre les réglages par défaut	Restablecer los ajustes predeterminados
-JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…	JavaScript, fuentes, bloqueador, modo oscuro, tipo de letra, elementos quitados: sitio por sitio. Clic derecho en una página › Ajustes de este sitio…
+JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…	JavaScript, fuentes, bloqueador, modo oscuro, tipo de letra, elementos quitados: sitio por sitio. Clic derecho en una página › Ajustes de este sitio…
 Installer une extension	Instalar una extensión
-Extension « {} » installée et activée.	Extensión «{}» instalada y activada.
-Impossible d'installer l'extension : {}	No se pudo instalar la extensión: {}
+Extension « {} » installée et activée.	Extensión «{}» instalada y activada.
+Impossible d’installer l’extension : {}	No se pudo instalar la extensión: {}
 Fenêtres	Ventanas
 Les réglages de site concernent les pages web.	Los ajustes de sitio se aplican a las páginas web.
 Réglages de ce site	Ajustes de este sitio
 JavaScript	JavaScript
-Désactivé : pages plus légères, mais certains sites ne marchent plus	Desactivado: páginas más ligeras, pero algunos sitios dejan de funcionar
+Désactivé : pages plus légères, mais certains sites ne marchent plus	Desactivado: páginas más ligeras, pero algunos sitios dejan de funcionar
 Bloqueur de publicités et de traceurs	Bloqueador de anuncios y rastreadores
 Polices du site	Fuentes del sitio
-Désactivé : les polices de votre système, plus légères	Desactivado: las fuentes de tu sistema, más ligeras
+Désactivé : les polices de votre système, plus légères	Desactivado: las fuentes de tu sistema, más ligeras
 Sans bandeaux collants	Sin barras fijas
-Les en-têtes et barres fixés à l'écran défilent avec la page	Las cabeceras y barras fijas se desplazan con la página
+Les en-têtes et barres fixés à l’écran défilent avec la page	Las cabeceras y barras fijas se desplazan con la página
 Copier-coller débloqué	Copiar y pegar desbloqueado
 Sélection, copie et clic droit même si le site les interdit	Selección, copia y clic derecho aunque el sitio los prohíba
 Police des pages	Tipo de letra de las páginas
@@ -891,14 +885,14 @@ Fermer avec ses onglets enfants	Cerrar con sus pestañas hijas
 Déplacer le groupe dans une nouvelle fenêtre	Mover el grupo a una ventana nueva
 Autres boutons	Más botones
 Mode focus — F9 pour revenir.	Modo concentración — F9 para volver.
-Sur batterie : mode économie d'énergie (onglets inactifs mis en veille plus tôt).	Con batería: modo de bajo consumo (las pestañas inactivas entran en reposo antes).
+Sur batterie : mode économie d’énergie (onglets inactifs mis en veille plus tôt).	Con batería: modo de bajo consumo (las pestañas inactivas entran en reposo antes).
 Modification du texte terminée.	Edición del texto terminada.
 Aucune vidéo dans cette page.	No hay vídeo en esta página.
 Sanaga — vidéo flottante	Sanaga — vídeo flotante
-Cette vidéo ne peut pas quitter sa page : elle flotte dans un coin pendant que vous lisez.	Este vídeo no puede salir de su página: flota en una esquina mientras lees.
-Cliquez sur ce qu'il faut retirer de la page — Échap pour annuler	Haz clic en lo que quieras quitar de la página — Esc para cancelar
-Élément retiré de {} (aussi les prochaines fois). Pour le revoir : Réglages de ce site.	Elemento quitado de {} (también las próximas veces). Para volver a verlo: Ajustes de este sitio.
-Modifiez le texte directement dans la page. Échap pour terminer ; tout revient au rechargement.	Edita el texto directamente en la página. Esc para terminar; todo vuelve al recargar.
+Cette vidéo ne peut pas quitter sa page : elle flotte dans un coin pendant que vous lisez.	Este vídeo no puede salir de su página: flota en una esquina mientras lees.
+Cliquez sur ce qu’il faut retirer de la page — Échap pour annuler	Haz clic en lo que quieras quitar de la página — Esc para cancelar
+Élément retiré de {} (aussi les prochaines fois). Pour le revoir : Réglages de ce site.	Elemento quitado de {} (también las próximas veces). Para volver a verlo: Ajustes de este sitio.
+Modifiez le texte directement dans la page. Échap pour terminer ; tout revient au rechargement.	Edita el texto directamente en la página. Esc para terminar; todo vuelve al recargar.
 Copier-coller débloqué sur ce site.	Copiar y pegar desbloqueado en este sitio.
 Copier-coller rendu au site.	Copiar y pegar devuelto al sitio.
 La fenêtre reste au premier plan.	La ventana se mantiene encima.
@@ -906,101 +900,101 @@ La fenêtre ne reste plus au premier plan.	La ventana ya no se mantiene encima.
 Votre bureau ne permet pas de garder une fenêtre au premier plan.	Tu escritorio no permite mantener una ventana encima.
 Sanaga — aperçu	Sanaga — vista previa
 Ouvrir dans un onglet	Abrir en una pestaña
-Icône changée dans Sanaga. Installez Sanaga (packaging/install.sh) pour la voir aussi dans vos applications.	Icono cambiado en Sanaga. Instala Sanaga (packaging/install.sh) para verlo también en tus aplicaciones.
-Icône changée. Le dock et le menu des applications la montrent au prochain démarrage.	Icono cambiado. El dock y el menú de aplicaciones lo muestran en el próximo inicio.
+Icône changée dans Sanaga. Installez Sanaga (packaging/install.sh) pour la voir aussi dans vos apps.	Icono cambiado en Sanaga. Instala Sanaga (packaging/install.sh) para verlo también en tus aplicaciones.
+Icône changée. Le dock et le menu des apps la montrent au prochain démarrage.	Icono cambiado. El dock y el menú de aplicaciones lo muestran en el próximo inicio.
 Navigateur web Sanaga, avec les données de ce profil	Navegador web Sanaga, con los datos de este perfil
-« {} » ajouté à vos applications.	«{}» añadido a tus aplicaciones.
+« {} » ajouté à vos apps.	«{}» añadido a tus aplicaciones.
 Aperçu du lien	Vista previa del enlace
 Ouvrir le lien dans un conteneur…	Abrir el enlace en un contenedor…
-Cette extension n'agit pas dans les pages (elle a besoin d'une fenêtre ou d'un service que Sanaga n'a pas).	Esta extensión no actúa dentro de las páginas (necesita una ventana o un servicio que Sanaga no tiene).
+Cette extension n’agit pas dans les pages (elle a besoin d’une fenêtre ou d’un service que Sanaga n’a pas).	Esta extensión no actúa dentro de las páginas (necesita una ventana o un servicio que Sanaga no tiene).
 Installation des codecs vidéo… (le système demande votre mot de passe)	Instalando los códecs de vídeo… (el sistema pide tu contraseña)
 Codecs installés. Rechargez la page pour lire la vidéo.	Códecs instalados. Recarga la página para ver el vídeo.
-L'installation n'a pas abouti. Vous pouvez copier la commande et la lancer dans un terminal.	La instalación no se completó. Puedes copiar el comando y ejecutarlo en una terminal.
-Il manque des codecs pour lire les vidéos de ce site ({}). Ils s'installent une fois pour toutes.	Faltan códecs para reproducir los vídeos de este sitio ({}). Se instalan una vez para siempre.
+L’installation n’a pas abouti. Vous pouvez copier la commande et la lancer dans un terminal.	La instalación no se completó. Puedes copiar el comando y ejecutarlo en una terminal.
+Il manque des codecs pour lire les vidéos de ce site ({}). Ils s’installent une fois pour toutes.	Faltan códecs para reproducir los vídeos de este sitio ({}). Se instalan una vez para siempre.
 Recharger	Recargar
 Copier la commande	Copiar el comando
 Installer	Instalar
-Commande copiée : {}	Comando copiado: {}
+Commande copiée : {}	Comando copiado: {}
 Codecs vidéo et audio	Códecs de vídeo y audio
 Vérification…	Comprobando…
-Tout est là : H.264, AV1, VP9, AAC, Opus, avec le décodage par la carte graphique.	Todo listo: H.264, AV1, VP9, AAC, Opus, con decodificación por la tarjeta gráfica.
-Tout est là : H.264, AV1, VP9, AAC, Opus.	Todo listo: H.264, AV1, VP9, AAC, Opus.
-Il manque : {} — YouTube et d'autres sites ne lisent pas leurs vidéos sans eux.	Falta: {} — YouTube y otros sitios no reproducen sus vídeos sin ellos.
+Tout est là : H.264, AV1, VP9, AAC, Opus, avec le décodage par la carte graphique.	Todo listo: H.264, AV1, VP9, AAC, Opus, con decodificación por la tarjeta gráfica.
+Tout est là : H.264, AV1, VP9, AAC, Opus.	Todo listo: H.264, AV1, VP9, AAC, Opus.
+Il manque : {} — YouTube et d’autres sites ne lisent pas leurs vidéos sans eux.	Falta: {} — YouTube y otros sitios no reproducen sus vídeos sin ellos.
 Installation…	Instalando…
 Ouvrir les sites protégés dans un navigateur compatible	Abrir los sitios protegidos en un navegador compatible
-Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit : ils s'ouvrent tout seuls ({}).	Netflix, Disney+, Spotify… necesitan Widevine, que WebKit no tiene: se abren solos ({}).
+Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit : ils s’ouvrent tout seuls ({}).	Netflix, Disney+, Spotify… necesitan Widevine, que WebKit no tiene: se abren solos ({}).
 Netflix, Disney+, Spotify… ont besoin de Widevine, absent de WebKit. Installez Chromium, Chrome ou Firefox pour les regarder.	Netflix, Disney+, Spotify… necesitan Widevine, que WebKit no tiene. Instala Chromium, Chrome o Firefox para verlos.
 Vidéo et musique	Vídeo y música
-WebKit lit les vidéos avec GStreamer : les codecs viennent des paquets du système. Les vidéos protégées par Widevine (Netflix, Disney+, Spotify web…) ne peuvent être lues par aucun navigateur WebKit.	WebKit reproduce los vídeos con GStreamer: los códecs vienen de los paquetes del sistema. Los vídeos protegidos con Widevine (Netflix, Disney+, Spotify web…) no los puede reproducir ningún navegador WebKit.
+WebKit lit les vidéos avec GStreamer : les codecs viennent des paquets du système. Les vidéos protégées par Widevine (Netflix, Disney+, Spotify web…) ne peuvent être lues par aucun navigateur WebKit.	WebKit reproduce los vídeos con GStreamer: los códecs vienen de los paquetes del sistema. Los vídeos protegidos con Widevine (Netflix, Disney+, Spotify web…) no los puede reproducir ningún navegador WebKit.
 Toujours ouvrir ainsi	Abrir siempre así
-Les sites protégés s'ouvriront directement dans ce navigateur (Paramètres › Général)	Los sitios protegidos se abrirán directamente en este navegador (Ajustes › General)
-Voulez-vous autoriser les téléchargements sur « {} » ?	¿Quieres permitir descargas en «{}»?
+Les sites protégés s’ouvriront directement dans ce navigateur (Réglages › Général)	Los sitios protegidos se abrirán directamente en este navegador (Ajustes › General)
+Voulez-vous autoriser les téléchargements sur « {} » ?	¿Quieres permitir descargas en «{}»?
 Ne pas autoriser	No permitir
 Autoriser	Permitir
-{} peut lire vos fichiers : Sanaga ne lui envoie pas le texte des pages. Choisissez Claude Code, Claude ou Ollama dans Paramètres › Intelligence.	{} puede leer tus archivos: Sanaga no le envía el texto de las páginas. Elige Claude Code, Claude u Ollama en Ajustes › Inteligencia.
-{} peut lire vos fichiers, même verrouillé : Sanaga ne lui envoie pas le texte des pages (résumé, traduction). Il peut écrire des extensions, que vous relisez avant de les activer.	{} puede leer tus archivos, incluso bloqueado: Sanaga no le envía el texto de las páginas (resumen, traducción). Puede escribir extensiones, que revisas antes de activarlas.
-La traduction s'arrête ici : la page est très longue.	La traducción se detiene aquí: la página es muy larga.
-Installation dans le terminal : confirmez-la et tapez votre mot de passe là-bas.	Instalando en la terminal: confírmalo y escribe tu contraseña allí.
-Il manque des codecs pour lire les vidéos de ce site ({}). Ils viennent avec votre système : mettez-le à jour.	Faltan códecs para reproducir los vídeos de este sitio ({}). Vienen con tu sistema: actualízalo.
-Il manque des codecs pour lire les vidéos de ce site ({}). Commande : {}	Faltan códecs para reproducir los vídeos de este sitio ({}). Comando: {}
+{} peut lire vos fichiers : Sanaga ne lui envoie pas le texte des pages. Choisissez Claude Code, Claude ou Ollama dans Réglages › Intelligence.	{} puede leer tus archivos: Sanaga no le envía el texto de las páginas. Elige Claude Code, Claude u Ollama en Ajustes › Inteligencia.
+{} peut lire vos fichiers, même verrouillé : Sanaga ne lui envoie pas le texte des pages (résumé, traduction). Il peut écrire des extensions, que vous relisez avant de les activer.	{} puede leer tus archivos, incluso bloqueado: Sanaga no le envía el texto de las páginas (resumen, traducción). Puede escribir extensiones, que revisas antes de activarlas.
+La traduction s’arrête ici : la page est très longue.	La traducción se detiene aquí: la página es muy larga.
+Installation dans le terminal : confirmez-la et tapez votre mot de passe là-bas.	Instalando en la terminal: confírmalo y escribe tu contraseña allí.
+Il manque des codecs pour lire les vidéos de ce site ({}). Ils viennent avec votre système : mettez-le à jour.	Faltan códecs para reproducir los vídeos de este sitio ({}). Vienen con tu sistema: actualízalo.
+Il manque des codecs pour lire les vidéos de ce site ({}). Commande : {}	Faltan códecs para reproducir los vídeos de este sitio ({}). Comando: {}
 Installer dans un terminal	Instalar en una terminal
 Appuyez sur Entrée pour fermer cette fenêtre.	Pulsa Intro para cerrar esta ventana.
-« {} » est écrite mais désactivée. Lisez son code et les sites où elle agit, puis activez-la si elle vous convient.	«{}» está escrita pero desactivada. Lee su código y los sitios donde actúa, y actívala si te convence.
-Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l'extension, vous la lisez, puis vous l'activez.	Describe lo que quieres cambiar en los sitios: Sanaga escribe la extensión, la lees y luego la activas.
-Où elle agirait : {}	Dónde actuaría: {}
+« {} » est écrite mais désactivée. Lisez son code et les sites où elle agit, puis activez-la si elle vous convient.	«{}» está escrita pero desactivada. Lee su código y los sitios donde actúa, y actívala si te convence.
+Décrivez ce que vous voulez changer sur les sites : Sanaga écrit l’extension, vous la lisez, puis vous l’activez.	Describe lo que quieres cambiar en los sitios: Sanaga escribe la extensión, la lees y luego la activas.
+Où elle agirait : {}	Dónde actuaría: {}
 Sur ces sites, elle pourrait lire et modifier tout ce que la page affiche, y compris ce que vous y tapez.	En estos sitios podría leer y cambiar todo lo que muestra la página, incluido lo que escribes en ella.
-Activer l'extension	Activar la extensión
-« {} » est activée : elle s'applique aux pages ouvertes.	«{}» está activada: se aplica a las páginas abiertas.
-Ce n'est pas une page de texte : il n'y a pas de source à afficher.	No es una página de texto: no hay código fuente que mostrar.
-« {} » est installée mais désactivée.	«{}» está instalada pero desactivada.
+Activer l’extension	Activar la extensión
+« {} » est activée : elle s’applique aux pages ouvertes.	«{}» está activada: se aplica a las páginas abiertas.
+Ce n’est pas une page de texte : il n’y a pas de source à afficher.	No es una página de texto: no hay código fuente que mostrar.
+« {} » est installée mais désactivée.	«{}» está instalada pero desactivada.
 Plus tard	Más tarde
-« {} » est installée mais désactivée : lisez-la, puis activez-la.	«{}» está instalada pero desactivada: revísala y luego actívala.
+« {} » est installée mais désactivée : lisez-la, puis activez-la.	«{}» está instalada pero desactivada: revísala y luego actívala.
 {} sur {}	{} de {}
-Sélecteur d'onglets (Ctrl+Tab)	Selector de pestañas (Ctrl+Tab)
-Les onglets utilisés en dernier, en images ; Ctrl+Page suivante suit la barre d'onglets	Las pestañas usadas por última vez, en imágenes; Ctrl+Av Pág sigue la barra de pestañas
+Sélecteur d’onglets (Ctrl+Tab)	Selector de pestañas (Ctrl+Tab)
+Les onglets utilisés en dernier, en images ; Ctrl+Page suivante suit la barre d’onglets	Las pestañas usadas por última vez, en imágenes; Ctrl+Av Pág sigue la barra de pestañas
 Ouvrir le lien dans un onglet privé	Abrir el enlace en una pestaña privada
 Cette page	Esta página
 {} demande de vous connecter	{} te pide que inicies sesión
-Quitter {} ?	¿Salir de {}?
-{} dit :	{} dice:
+Quitter {} ?	¿Salir de {}?
+{} dit :	{} dice:
 Ce que vous avez saisi sur cette page pourrait ne pas être enregistré.	Lo que escribiste en esta página podría no guardarse.
-Espace : « {} ». Votre identifiant et votre mot de passe sont envoyés à ce site.	Zona: «{}». Tu usuario y contraseña se envían a este sitio.
+Espace : « {} ». Votre identifiant et votre mot de passe sont envoyés à ce site.	Zona: «{}». Tu usuario y contraseña se envían a este sitio.
 Votre identifiant et votre mot de passe sont envoyés à ce site.	Tu usuario y contraseña se envían a este sitio.
 Identifiant	Usuario
 Mot de passe	Contraseña
-Ne plus laisser ce site afficher d'alertes	No dejar que este sitio muestre más alertas
+Ne plus laisser ce site afficher d’alertes	No dejar que este sitio muestre más alertas
 Rester	Quedarse
 Se connecter	Iniciar sesión
 Ce site est introuvable	No se encuentra este sitio
-L'adresse de {} ne mène nulle part : le nom du site n'existe pas, ou il ne répond plus.	La dirección de {} no lleva a ninguna parte: el nombre del sitio no existe o ya no responde.
-Vérifiez l'orthographe de l'adresse.	Comprueba la ortografía de la dirección.
+L’adresse de {} ne mène nulle part : le nom du site n’existe pas, ou il ne répond plus.	La dirección de {} no lleva a ninguna parte: el nombre del sitio no existe o ya no responde.
+Vérifiez l’orthographe de l’adresse.	Comprueba la ortografía de la dirección.
 Cherchez le site par son nom.	Busca el sitio por su nombre.
-Si vous utilisez un VPN ou un pare-feu, vérifiez qu'il laisse passer ce site.	Si usas una VPN o un cortafuegos, comprueba que deje pasar este sitio.
-Vous n'êtes pas connecté à Internet	No estás conectado a Internet
-Sanaga n'arrive pas à joindre le réseau. La page se rechargera toute seule dès que la connexion revient.	Sanaga no logra conectar con la red. La página se recargará sola en cuanto vuelva la conexión.
+Si vous utilisez un VPN ou un pare-feu, vérifiez qu’il laisse passer ce site.	Si usas una VPN o un cortafuegos, comprueba que deje pasar este sitio.
+Vous n’êtes pas connecté à Internet	No estás conectado a Internet
+Sanaga n’arrive pas à joindre le réseau. La page se rechargera toute seule dès que la connexion revient.	Sanaga no logra conectar con la red. La página se recargará sola en cuanto vuelva la conexión.
 Vérifiez le Wi-Fi ou le câble réseau.	Comprueba el Wi-Fi o el cable de red.
-Désactivez le mode avion s'il est activé.	Desactiva el modo avión si está activado.
+Désactivez le mode avion s’il est activé.	Desactiva el modo avión si está activado.
 Redémarrez votre box ou votre routeur.	Reinicia tu módem o router.
 Le site refuse la connexion	El sitio rechaza la conexión
-{} est joignable, mais n'accepte pas la connexion en ce moment.	{} es accesible, pero no acepta la conexión en este momento.
-Le site est peut-être en maintenance : réessayez dans un moment.	Puede que el sitio esté en mantenimiento: inténtalo de nuevo en un momento.
-Vérifiez l'adresse, et le port s'il y en a un.	Comprueba la dirección y el puerto, si lo hay.
+{} est joignable, mais n’accepte pas la connexion en ce moment.	{} es accesible, pero no acepta la conexión en este momento.
+Le site est peut-être en maintenance : réessayez dans un moment.	Puede que el sitio esté en mantenimiento: inténtalo de nuevo en un momento.
+Vérifiez l’adresse, et le port s’il y en a un.	Comprueba la dirección y el puerto, si lo hay.
 Le site met trop de temps à répondre	El sitio tarda demasiado en responder
-{} n'a pas répondu à temps. Il est peut-être surchargé, ou votre connexion est lente.	{} no respondió a tiempo. Puede que esté sobrecargado o que tu conexión sea lenta.
+{} n’a pas répondu à temps. Il est peut-être surchargé, ou votre connexion est lente.	{} no respondió a tiempo. Puede que esté sobrecargado o que tu conexión sea lenta.
 Réessayez dans un instant.	Inténtalo de nuevo en un momento.
 Vérifiez votre connexion.	Comprueba tu conexión.
-La connexion à ce site n'est pas privée	Tu conexión con este sitio no es privada
-Le certificat de {} n'est pas valide. Quelqu'un pourrait lire ou modifier ce que vous échangez avec ce site (mots de passe, messages, cartes bancaires).	El certificado de {} no es válido. Alguien podría leer o modificar lo que intercambias con este sitio (contraseñas, mensajes, tarjetas bancarias).
+La connexion à ce site n’est pas privée	Tu conexión con este sitio no es privada
+Le certificat de {} n’est pas valide. Quelqu’un pourrait lire ou modifier ce que vous échangez avec ce site (mots de passe, messages, cartes bancaires).	El certificado de {} no es válido. Alguien podría leer o modificar lo que intercambias con este sitio (contraseñas, mensajes, tarjetas bancarias).
 Revenez en lieu sûr, sauf si vous savez exactement pourquoi ce site a un certificat non valide (un appareil de votre réseau, par exemple).	Vuelve a un lugar seguro, salvo que sepas exactamente por qué este sitio tiene un certificado no válido (un dispositivo de tu red, por ejemplo).
 Ce fichier est introuvable	No se encuentra este archivo
-Le fichier {} n'existe pas (ou plus) sur cet ordinateur.	El archivo {} no existe (o ya no existe) en este ordenador.
-Cette page n'a pas pu être chargée	No se pudo cargar esta página
+Le fichier {} n’existe pas (ou plus) sur cet ordinateur.	El archivo {} no existe (o ya no existe) en este ordenador.
+Cette page n’a pas pu être chargée	No se pudo cargar esta página
 Le chargement de {} a échoué.	La carga de {} falló.
 Revenir en lieu sûr	Volver a un lugar seguro
 Réessayer	Reintentar
-Rechercher « {} »	Buscar «{}»
+Rechercher « {} »	Buscar «{}»
 Avancé	Avanzado
-Continuer expose ce que vous envoyez à ce site. Sanaga ne s'en souviendra que jusqu'à sa fermeture.	Continuar expone lo que envías a este sitio. Sanaga solo lo recordará hasta que se cierre.
+Continuer expose ce que vous envoyez à ce site. Sanaga ne s’en souviendra que jusqu’à sa fermeture.	Continuar expone lo que envías a este sitio. Sanaga solo lo recordará hasta que se cierre.
 Continuer vers {} (dangereux)	Continuar a {} (peligroso)
 Détails techniques	Detalles técnicos
 Traduire vers	Traducir al
@@ -1010,10 +1004,10 @@ Les points essentiels, à côté de la page	Los puntos clave, junto a la página
 En {}	Al {}
 En {} · avec {}	Al {} · con {}
 Cette adresse utilise un port bloqué	Esta dirección usa un puerto bloqueado
-Pour votre sécurité, les navigateurs n'ouvrent pas ce port : il sert à d'autres services (courrier, transfert de fichiers…).	Por tu seguridad, los navegadores no abren este puerto: sirve para otros servicios (correo, transferencia de archivos…).
-Vérifiez le numéro de port dans l'adresse.	Comprueba el número de puerto en la dirección.
-Déplier le groupe — clic droit : nom, couleur…	Desplegar el grupo — clic derecho: nombre, color…
-Replier le groupe — clic droit : nom, couleur…	Plegar el grupo — clic derecho: nombre, color…
+Pour votre sécurité, les navigateurs n’ouvrent pas ce port : il sert à d’autres services (courrier, transfert de fichiers…).	Por tu seguridad, los navegadores no abren este puerto: sirve para otros servicios (correo, transferencia de archivos…).
+Vérifiez le numéro de port dans l’adresse.	Comprueba el número de puerto en la dirección.
+Déplier le groupe — clic droit : nom, couleur…	Desplegar el grupo — clic derecho: nombre, color…
+Replier le groupe — clic droit : nom, couleur…	Plegar el grupo — clic derecho: nombre, color…
 Bouton de fermeture des onglets	Botón para cerrar pestañas
 ses cookies sur ce site (connexion)	sus cookies en este sitio (inicio de sesión)
 {} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).	{} quiere usar sus cookies en {} (a menudo para iniciar sesión).
@@ -1021,25 +1015,25 @@ Copié ✓	Copiado ✓
 Envoyer vers	Enviar a
 Dans la liste de lecture	En la lista de lectura
 Dans les favoris	En favoritos
-Application web	Aplicación web
+App web	Aplicación web
 Code QR	Código QR
 Copier titre et lien	Copiar título y enlace
 Invité	Invitado
 {} — profils	{} — perfiles
-Rien n'est gardé après la fermeture de la fenêtre	No se guarda nada al cerrar la ventana
+Rien n’est gardé après la fermeture de la fenêtre	No se guarda nada al cerrar la ventana
 Favoris, historique, mots de passe et cookies à part	Favoritos, historial, contraseñas y cookies propios
 Personnaliser le profil	Personalizar el perfil
 Autres profils	Otros perfiles
 Ajouter un profil	Añadir un perfil
 Ouvrir une fenêtre Invité	Abrir una ventana de invitado
 Fermer ce profil ({})	Cerrar este perfil ({})
-Qui utilise Sanaga ?	¿Quién usa Sanaga?
-Chaque profil a ses favoris, son historique, ses mots de passe et ses cookies, et s'ouvre dans ses propres fenêtres.	Cada perfil tiene sus favoritos, su historial, sus contraseñas y sus cookies, y se abre en sus propias ventanas.
+Qui utilise Sanaga ?	¿Quién usa Sanaga?
+Chaque profil a ses favoris, son historique, ses mots de passe et ses cookies, et s’ouvre dans ses propres fenêtres.	Cada perfil tiene sus favoritos, su historial, sus contraseñas y sus cookies, y se abre en sus propias ventanas.
 Cette fenêtre	Esta ventana
 Supprimer ce profil	Eliminar este perfil
 Ajouter	Añadir
-Supprimer le profil « {} » ?	¿Eliminar el perfil «{}»?
-Ses favoris, son historique, ses mots de passe enregistrés dans Sanaga et ses cookies seront effacés de cet ordinateur. Fermez d'abord ses fenêtres.	Sus favoritos, su historial, las contraseñas guardadas en Sanaga y sus cookies se borrarán de este ordenador. Cierra antes sus ventanas.
+Supprimer le profil « {} » ?	¿Eliminar el perfil «{}»?
+Ses favoris, son historique, ses mots de passe enregistrés dans Sanaga et ses cookies seront effacés de cet ordinateur. Fermez d’abord ses fenêtres.	Sus favoritos, su historial, las contraseñas guardadas en Sanaga y sus cookies se borrarán de este ordenador. Cierra antes sus ventanas.
 Nouveau profil	Nuevo perfil
 Nom (ex. Travail, École)	Nombre (p. ej. Trabajo, Escuela)
 Couleur	Color
@@ -1052,24 +1046,24 @@ Retirer la photo	Quitar la foto
 Photo du profil	Foto del perfil
 Images	Imágenes
 Cette image ne peut pas être lue.	No se puede leer esta imagen.
-Une page sur {} dit :	Una página en {} dice:
+Une page sur {} dit :	Una página en {} dice:
 Contenu protégé	Contenido protegido
-{} s'ouvre dans {}…	{} se abre en {}…
-{} s'ouvre dans son application	{} se abre en su aplicación
-{} s'ouvre dans {}	{} se abre en {}
+{} s’ouvre dans {}…	{} se abre en {}…
+{} s’ouvre dans son app	{} se abre en su aplicación
+{} s’ouvre dans {}	{} se abre en {}
 {} ne peut pas être lu dans Sanaga	{} no se puede reproducir en Sanaga
-{} protège ses vidéos avec Widevine, un verrou que Google réserve à Chrome, Firefox et aux navigateurs de leur famille. Le moteur de Sanaga n'y a pas droit : Sanaga vous ouvre donc la page là où elle se lit, avec vos comptes habituels.	{} protege sus vídeos con Widevine, un candado que Google reserva a Chrome, Firefox y los navegadores de su familia. El motor de Sanaga no tiene derecho a usarlo: Sanaga abre la página donde se reproduce, con tus cuentas de siempre.
+{} protège ses vidéos avec Widevine, un verrou que Google réserve à Chrome, Firefox et aux navigateurs de leur famille. Le moteur de Sanaga n’y a pas droit : Sanaga vous ouvre donc la page là où elle se lit, avec vos comptes habituels.	{} protege sus vídeos con Widevine, un candado que Google reserva a Chrome, Firefox y los navegadores de su familia. El motor de Sanaga no tiene derecho a usarlo: Sanaga abre la página donde se reproduce, con tus cuentas de siempre.
 Toujours ouvrir Netflix, Disney+, Spotify… ainsi, sans passer par cette page	Abrir siempre Netflix, Disney+, Spotify… así, sin pasar por esta página
-Installez Firefox ou Google Chrome : Sanaga y ouvrira ces sites d'un clic, directement.	Instala Firefox o Google Chrome: Sanaga abrirá allí estos sitios con un clic.
+Installez Firefox ou Google Chrome : Sanaga y ouvrira ces sites d’un clic, directement.	Instala Firefox o Google Chrome: Sanaga abrirá allí estos sitios con un clic.
 Ouvrir quand même dans Sanaga (les vidéos ne se liront pas)	Abrir igualmente en Sanaga (los vídeos no se reproducirán)
 Commande copiée	Comando copiado
 Onglets inactifs mis en veille après 6 h (modéré), 4 h (équilibré) ou 2 h (maximal), comme dans Chrome	Las pestañas inactivas se suspenden tras 6 h (moderado), 4 h (equilibrado) o 2 h (máximo), como en Chrome
 {} a besoin des appels vidéo (WebRTC), que le moteur web installé sur ce système ne fournit pas. Sanaga ouvre donc la réunion dans un navigateur qui les gère, avec vos comptes habituels.	{} necesita las videollamadas (WebRTC), que el motor web instalado en este sistema no ofrece. Sanaga abre la reunión en un navegador que las admite, con tus cuentas de siempre.
 Toujours ouvrir ainsi les appels vidéo et les sites protégés, sans passer par cette page	Abrir siempre así las videollamadas y los sitios protegidos, sin pasar por esta página
-Ouvrir quand même dans Sanaga (l'appel ne pourra pas se connecter)	Abrir igualmente en Sanaga (la llamada no podrá conectarse)
-Batterie à 20 % ou moins	Batería al 20 % o menos
+Ouvrir quand même dans Sanaga (l’appel ne pourra pas se connecter)	Abrir igualmente en Sanaga (la llamada no podrá conectarse)
+Batterie à 20 % ou moins	Batería al 20 % o menos
 Toujours afficher les URL en entier	Mostrar siempre las URL completas
-Sinon la barre d'adresse omet https:// et www. et montre l'adresse décodée, comme Chrome	Si no, la barra de direcciones omite https:// y www. y muestra la dirección decodificada, como Chrome
+Sinon la barre d’adresse omet https:// et www. et montre l’adresse décodée, comme Chrome	Si no, la barra de direcciones omite https:// y www. y muestra la dirección decodificada, como Chrome
 en veille	en reposo
 Commande	Comando
 Favori	Favorito
@@ -1080,53 +1074,53 @@ EasyList et EasyPrivacy, récupérées une fois par semaine auprès de leurs aut
 Chiffrement activé	Cifrado activado
 Le dossier ne contient que des fichiers scellés.	La carpeta solo contiene archivos sellados.
 Phrase secrète	Frase secreta
-Chiffre le dossier : la même phrase sur chaque ordinateur	Cifra la carpeta: la misma frase en cada ordenador
+Chiffre le dossier : la même phrase sur chaque ordinateur	Cifra la carpeta: la misma frase en cada ordenador
 Chiffrer	Cifrar
 8 caractères ou plus	8 caracteres o más
-Phrase enregistrée dans le trousseau. Le dossier est maintenant chiffré.	Frase guardada en el llavero. La carpeta ahora está cifrada.
+Phrase enregistrée dans le Coffre. Le dossier est maintenant chiffré.	Frase guardada en el llavero. La carpeta ahora está cifrada.
 Phrase retirée de cet ordinateur.	Frase quitada de este ordenador.
-Ce dossier est chiffré : saisissez sa phrase secrète.	Esta carpeta está cifrada: introduzca su frase secreta.
+Ce dossier est chiffré : saisissez sa phrase secrète.	Esta carpeta está cifrada: introduzca su frase secreta.
 Phrase secrète incorrecte pour ce dossier.	Frase secreta incorrecta para esta carpeta.
 manifest.json illisible ({})	manifest.json ilegible ({})
-Activité : mémoire et processeur	Actividad: memoria y procesador
-Vue partagée : deux onglets côte à côte	Vista dividida: dos pestañas lado a lado
+Activité : mémoire et processeur	Actividad: memoria y procesador
+Vue partagée : deux onglets côte à côte	Vista dividida: dos pestañas lado a lado
 Aperçu mobile à côté de la page	Vista previa móvil junto a la página
 Activité	Actividad
-L'aperçu mobile côte à côte montre une page web : ouvrez-en une d'abord.	La vista previa móvil lado a lado muestra una página web: abra una primero.
-La vue partagée montre deux pages web : ouvrez-en une d'abord.	La vista dividida muestra dos páginas web: abra una primero.
+L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.	La vista previa móvil lado a lado muestra una página web: abra una primero.
+La vue partagée montre deux pages web : ouvrez-en une d’abord.	La vista dividida muestra dos páginas web: abra una primero.
 Ouvrez une deuxième page web pour la vue partagée.	Abra una segunda página web para la vista dividida.
-{} de mémoire · {} % d'un cœur · {} page(s) en cours sur {} onglet(s)	{} de memoria · {} % de un núcleo · {} página(s) en curso de {} pestaña(s)
+{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)	{} de memoria · {} % de un núcleo · {} página(s) en curso de {} pestaña(s)
 Processus	Procesos
 Interface de Sanaga	Interfaz de Sanaga
 Réseau	Red
 Page {}	Página {}
 Autres (bac à sable, auxiliaires)	Otros (entorno aislado, auxiliares)
 Mesure en cours…	Midiendo…
-Chaque page a son propre processus ; le moteur ne dit pas à quel onglet chacun appartient.	Cada página tiene su propio proceso; el motor no dice a qué pestaña pertenece cada uno.
+Chaque page a son propre processus ; le moteur ne dit pas à quel onglet chacun appartient.	Cada página tiene su propio proceso; el motor no dice a qué pestaña pertenece cada uno.
 affiché	mostrada
 en cours · son	en curso · sonido
 en cours	en curso
 Mettre en veille	Poner en reposo
-Sanaga s'est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.	Sanaga se detuvo de forma inesperada. Se pueden reabrir {} pestaña(s).
-Sanaga s'est arrêté de façon inattendue. Vos onglets sont revenus.	Sanaga se detuvo de forma inesperada. Sus pestañas han vuelto.
+Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.	Sanaga se detuvo de forma inesperada. Se pueden reabrir {} pestaña(s).
+Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.	Sanaga se detuvo de forma inesperada. Sus pestañas han vuelto.
 Voir le rapport	Ver el informe
 Rouvrir les onglets	Reabrir las pestañas
 Rapports de plantage	Informes de fallos
 Tout supprimer	Eliminar todo
-Quand Sanaga ou une page s'arrête sans prévenir, un court rapport est gardé ici, sur cet ordinateur. Rien n'est envoyé tout seul : vous le lisez, puis vous choisissez de l'envoyer ou non. Il ne contient ni l'adresse des pages, ni votre nom.	Cuando Sanaga o una página se detiene sin avisar, se guarda aquí un breve informe, en este ordenador. Nada se envía solo: usted lo lee y luego decide si lo envía. No contiene la dirección de las páginas ni su nombre.
-Aucun rapport : rien ne s'est arrêté.	Ningún informe: nada se ha detenido.
-Sanaga s'est arrêté	Sanaga se detuvo
+Quand Sanaga ou une page s’arrête sans prévenir, un court rapport est gardé ici, sur cet ordinateur. Rien n’est envoyé tout seul : vous le lisez, puis vous choisissez de l’envoyer ou non. Il ne contient ni l’adresse des pages, ni votre nom.	Cuando Sanaga o una página se detiene sin avisar, se guarda aquí un breve informe, en este ordenador. Nada se envía solo: usted lo lee y luego decide si lo envía. No contiene la dirección de las páginas ni su nombre.
+Aucun rapport : rien ne s’est arrêté.	Ningún informe: nada se ha detenido.
+Sanaga s’est arrêté	Sanaga se detuvo
 Une page a cessé de fonctionner	Una página dejó de funcionar
 Une page utilisait trop de mémoire	Una página usaba demasiada memoria
 Sanaga a été arrêté sans se fermer	Sanaga fue detenido sin cerrarse
 Envoyer sur GitHub…	Enviar en GitHub…
 Copié	Copiado
-« Envoyer sur GitHub » ouvre un nouveau signalement déjà rempli avec ce texte : vous pouvez encore le modifier, et c'est vous qui l'envoyez.	«Enviar en GitHub» abre una nueva incidencia ya rellenada con este texto: aún puede modificarlo, y es usted quien lo envía.
+« Envoyer sur GitHub » ouvre un nouveau signalement déjà rempli avec ce texte : vous pouvez encore le modifier, et c’est vous qui l’envoyez.	«Enviar en GitHub» abre una nueva incidencia ya rellenada con este texto: aún puede modificarlo, y es usted quien lo envía.
 Sanaga est piloté par un logiciel de test automatisé.	Sanaga está controlado por un software de pruebas automatizadas.
 Chaque page a son propre processus. Ceux sans nom sont gardés prêts par le moteur pour la prochaine page, ou finissent de se fermer.	Cada página tiene su propio proceso. Los que no tienen nombre los mantiene listos el motor para la próxima página, o están terminando de cerrarse.
-* Processus partagé par plusieurs onglets (des pages ouvertes l'une par l'autre) : sa mémoire et son processeur comptent pour chacun.	* Proceso compartido por varias pestañas (páginas abiertas una por otra): su memoria y su procesador cuentan para cada una.
+* Processus partagé par plusieurs onglets (des pages ouvertes l’une par l’autre) : sa mémoire et son processeur comptent pour chacun.	* Proceso compartido por varias pestañas (páginas abiertas una por otra): su memoria y su procesador cuentan para cada una.
 ne répond plus	no responde
-Une erreur s'est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes).	Se produjo un error en Sanaga, que continúa. Se guardó un informe (sanaga://crashes).
+Une erreur s’est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes).	Se produjo un error en Sanaga, que continúa. Se guardó un informe (sanaga://crashes).
 Rétablir	Restablecer
 Chercher	Buscar
 Synchroniser	Sincronizar
@@ -1139,15 +1133,15 @@ Traduction arrêtée.	Traducción detenida.
 La page est de nouveau dans sa langue.	La página vuelve a estar en su idioma.
 Arrêter	Detener
 Traduire à nouveau	Traducir de nuevo
-Afficher l'original	Mostrar el original
+Afficher l’original	Mostrar el original
 Choisir une IA…	Elegir una IA…
-Claude, Ollama ou un assistant installé : dans Paramètres › Intelligence	Claude, Ollama o un asistente instalado: en Ajustes › Inteligencia
+Claude, Ollama ou un assistant installé : dans Réglages › Intelligence	Claude, Ollama o un asistente instalado: en Ajustes › Inteligencia
 Choisir une IA pour des résumés plus fins…	Elegir una IA para resúmenes más finos…
 Nom (facultatif)	Nombre (opcional)
 Écrire à nouveau	Escribir de nuevo
-Écriture de l'extension… {} s	Escribiendo la extensión… {} s
-Choisissez d'abord un modèle d'IA, ci-dessus.	Elija primero un modelo de IA, arriba.
-Décrivez d'abord ce qu'elle doit faire.	Describa primero lo que debe hacer.
+Écriture de l’extension… {} s	Escribiendo la extensión… {} s
+Choisissez d’abord un modèle d’IA, ci-dessus.	Elija primero un modelo de IA, arriba.
+Décrivez d’abord ce qu’elle doit faire.	Describa primero lo que debe hacer.
 Jeter	Descartar
 français	francés
 anglais	inglés
@@ -1169,27 +1163,26 @@ chinois simplifié	chino simplificado
 japonais	japonés
 coréen	coreano
 hindi	hindi
-Cette page n'est pas en {}.	Esta página no está en {}.
+Cette page n’est pas en {}.	Esta página no está en {}.
 Jamais sur {}	Nunca en {}
 Traduire	Traducir
 Proposer de traduire les pages dans une autre langue	Ofrecer traducir las páginas en otro idioma
-Une barre sous la barre d'outils, quand la page dit sa langue ; rien n'est envoyé avant votre accord	Una barra bajo la barra de herramientas, cuando la página indica su idioma; nada se envía antes de su acuerdo
-Rétablir les réglages d'origine : {}	Restablecer los ajustes de origen: {}
-Cliquez encore pour confirmer : les réglages de cette catégorie reviennent à ceux d'origine.	Haga clic de nuevo para confirmar: los ajustes de esta categoría vuelven a los de origen.
+Une barre sous la barre d’outils, quand la page dit sa langue ; rien n’est envoyé avant votre accord	Una barra bajo la barra de herramientas, cuando la página indica su idioma; nada se envía antes de su acuerdo
+Rétablir les réglages d’origine : {}	Restablecer los ajustes de origen: {}
+Cliquez encore pour confirmer : les réglages de cette catégorie reviennent à ceux d’origine.	Haga clic de nuevo para confirmar: los ajustes de esta categoría vuelven a los de origen.
 Vos données (favoris, mots de passe, coordonnées, langue) ne sont pas touchées.	Sus datos (favoritos, contraseñas, datos de contacto, idioma) no se tocan.
-Confirmer	Confirmar
-Réglages d'origine rétablis : {}.	Ajustes de origen restablecidos: {}.
+Réglages d’origine rétablis : {}.	Ajustes de origen restablecidos: {}.
 Écriture du résumé…	Escribiendo el resumen…
 Résumé arrêté.	Resumen detenido.
 Résumé arrêté avant la fin.	Resumen detenido antes del final.
 Écriture annulée.	Escritura cancelada.
-Essai de « {} » sur cette page seulement : elle n'est pas encore activée.	Probando «{}» solo en esta página: aún no está activada.
-Arrêter l'essai	Terminar la prueba
-Pour l'essayer avant de l'activer : ouvrez une page où elle agit dans un autre onglet, puis revenez ici.	Para probarla antes de activarla: abra en otra pestaña una página donde actúe y vuelva aquí.
-L'essayer d'abord sur :	Probarla primero en:
-Confirmer ?	¿Confirmar?
+Essai de « {} » sur cette page seulement : elle n’est pas encore activée.	Probando «{}» solo en esta página: aún no está activada.
+Arrêter l’essai	Terminar la prueba
+Pour l’essayer avant de l’activer : ouvrez une page où elle agit dans un autre onglet, puis revenez ici.	Para probarla antes de activarla: abra en otra pestaña una página donde actúe y vuelva aquí.
+L’essayer d’abord sur :	Probarla primero en:
+Confirmer ?	¿Confirmar?
 Moteur web	Motor web
-Créer une extension : décrivez ce que vous voulez, Sanaga l'écrit pour vous	Crear una extensión: describa lo que quiere, Sanaga la escribe por usted
+Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous	Crear una extensión: describa lo que quiere, Sanaga la escribe por usted
 1 résultat	1 resultado
 {} résultats	{} resultados
 Plus de 999 résultats	Más de 999 resultados
@@ -1200,10 +1193,10 @@ Ctrl+Maj+T	Ctrl+Mayús+T
 Ouvrir le lien	Abrir enlace
 Ouvrir le lien dans un nouvel onglet	Abrir enlace en una pestaña nueva
 Télécharger le fichier lié	Descargar el archivo enlazado
-Ouvrir l'image dans un nouvel onglet	Abrir imagen en una pestaña nueva
-Enregistrer l'image sous…	Guardar imagen como…
-Copier l'image	Copiar imagen
-Copier l'adresse de l'image	Copiar dirección de la imagen
+Ouvrir l’image dans un nouvel onglet	Abrir imagen en una pestaña nueva
+Enregistrer l’image sous…	Guardar imagen como…
+Copier l’image	Copiar imagen
+Copier l’adresse de l’image	Copiar dirección de la imagen
 Ouvrir le cadre dans un nouvel onglet	Abrir marco en una pestaña nueva
 Couper	Cortar
 Coller	Pegar
@@ -1221,33 +1214,33 @@ Gras	Negrita
 Italique	Cursiva
 Souligné	Subrayado
 Contour	Contorno
-Inspecter l'élément	Inspeccionar elemento
+Inspecter l’élément	Inspeccionar elemento
 Ouvrir la vidéo dans un nouvel onglet	Abrir vídeo en una pestaña nueva
-Ouvrir l'audio dans un nouvel onglet	Abrir audio en una pestaña nueva
-Copier l'adresse de la vidéo	Copiar dirección del vídeo
-Copier l'adresse de l'audio	Copiar dirección del audio
+Ouvrir l’audio dans un nouvel onglet	Abrir audio en una pestaña nueva
+Copier l’adresse de la vidéo	Copiar dirección del vídeo
+Copier l’adresse de l’audio	Copiar dirección del audio
 Afficher ou masquer les commandes	Mostrar u ocultar los controles
 Lire en boucle	Repetir
 Lecture	Reproducir
 Pause	Pausa
 Couper ou rétablir le son	Silenciar o activar el sonido
 Enregistrer la vidéo sous…	Guardar vídeo como…
-Enregistrer l'audio sous…	Guardar audio como…
+Enregistrer l’audio sous…	Guardar audio como…
 Rechercher la sélection sur le Web	Buscar la selección en la Web
 Copier le lien vers ce passage	Copiar enlace a este pasaje
 Lien copié	Enlace copiado
 {} souhaite vous envoyer des notifications.	{} quiere enviarle notificaciones.
-Onglet privé : la page n'est pas envoyée à un service en ligne.	Pestaña privada: la página no se envía a un servicio en línea.
-Ce dossier est chiffré, mais un fichier non chiffré y a été déposé ({}) : il n'est pas lu. Supprimez-le du dossier.	Esta carpeta está cifrada, pero se ha dejado en ella un archivo sin cifrar ({}): no se lee. Elimínelo de la carpeta.
-Téléchargement en cours — Ctrl+J pour le suivre ou l'arrêter.	Descarga en curso: Ctrl+J para seguirla o detenerla.
+Onglet privé : la page n’est pas envoyée à un service en ligne.	Pestaña privada: la página no se envía a un servicio en línea.
+Ce dossier est chiffré, mais un fichier non chiffré y a été déposé ({}) : il n’est pas lu. Supprimez-le du dossier.	Esta carpeta está cifrada, pero se ha dejado en ella un archivo sin cifrar ({}): no se lee. Elimínelo de la carpeta.
+Téléchargement en cours — Ctrl+J pour le suivre ou l’arrêter.	Descarga en curso: Ctrl+J para seguirla o detenerla.
 Sanaga est déjà ouvert avec ce profil.	Sanaga ya está abierto con este perfil.
-votre écran (partage d'écran)	su pantalla (compartir pantalla)
-Ce site utilise la caméra, le micro ou l'écran — cliquer pour arrêter	Este sitio usa la cámara, el micrófono o la pantalla: haga clic para detenerlo
+votre écran (partage d’écran)	su pantalla (compartir pantalla)
+Ce site utilise la caméra, le micro ou l’écran — cliquer pour arrêter	Este sitio usa la cámara, el micrófono o la pantalla: haga clic para detenerlo
 Rechercher une nouvelle version	Buscar una nueva versión
 Sanaga {} est disponible.	Sanaga {} está disponible.
 Voir la nouvelle version	Ver la nueva versión
 Sanaga est à jour.	Sanaga está actualizado.
-Vérification impossible (pas de connexion ?).	No se pudo comprobar (¿sin conexión?).
+Vérification impossible (pas de connexion ?).	No se pudo comprobar (¿sin conexión?).
 Sanaga {} est disponible (voir la page À propos).	Sanaga {} está disponible (vea la página Acerca de).
 Dossier des téléchargements	Carpeta de descargas
 Toujours demander où enregistrer les fichiers	Preguntar siempre dónde guardar los archivos
@@ -1261,82 +1254,82 @@ Celui du système	El del sistema
 Aucun (connexion directe)	Ninguno (conexión directa)
 Une adresse	Una dirección
 Adresse du proxy	Dirección del proxy
-Cette adresse n'est pas celle d'un proxy : rien ne part tant qu'elle n'est pas corrigée.	Esta dirección no es la de un proxy: no se envía nada hasta que se corrija.
-Une seule demande par jour à la page des versions de Sanaga (github.com) ; rien n'est installé tout seul	Una sola petición al día a la página de versiones de Sanaga (github.com); nada se instala solo
-HTTPS d'abord	HTTPS primero
-Les sites sont demandés en https ; en http seulement s'ils n'ont pas https	Los sitios se piden por https; por http solo si no tienen https
+Cette adresse n’est pas celle d’un proxy : rien ne part tant qu’elle n’est pas corrigée.	Esta dirección no es la de un proxy: no se envía nada hasta que se corrija.
+Une seule demande par jour à la page des versions de Sanaga (github.com) ; rien n’est installé tout seul	Una sola petición al día a la página de versiones de Sanaga (github.com); nada se instala solo
+HTTPS d’abord	HTTPS primero
+Les sites sont demandés en https ; en http seulement s’ils n’ont pas https	Los sitios se piden por https; por http solo si no tienen https
 Enregistrer sous	Guardar como
 Ce site est signalé comme dangereux	Este sitio está señalado como peligroso
-{} figure sur une liste de sites d'hameçonnage ou de logiciels malveillants : il peut imiter un site que vous connaissez pour prendre vos mots de passe, ou installer un programme nuisible.	{} figura en una lista de sitios de phishing o de software malicioso: puede imitar un sitio que conoce para robar sus contraseñas, o instalar un programa dañino.
+{} figure sur une liste de sites d’hameçonnage ou de logiciels malveillants : il peut imiter un site que vous connaissez pour prendre vos mots de passe, ou installer un programme nuisible.	{} figura en una lista de sitios de phishing o de software malicioso: puede imitar un sitio que conoce para robar sus contraseñas, o instalar un programa dañino.
 Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erreur.	Vuelva a un lugar seguro, salvo si está seguro de que este aviso es un error.
-Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l'adresse n'est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu'à sa fermeture.	Las listas vienen de malware-filter (OpenPhish, PhishTank, URLhaus); se consultan en este ordenador, la dirección no se envía a ninguna parte. Sanaga solo recordará su elección hasta que se cierre.
+Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.	Las listas vienen de malware-filter (OpenPhish, PhishTank, URLhaus); se consultan en este ordenador, la dirección no se envía a ninguna parte. Sanaga solo recordará su elección hasta que se cierre.
 Avertir avant un site dangereux	Avisar antes de un sitio peligroso
-Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n'est envoyée	Phishing y software malicioso: listas descargadas una vez al día (malware-filter), consultadas en este ordenador — no se envía ninguna dirección
+Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée	Phishing y software malicioso: listas descargadas una vez al día (malware-filter), consultadas en este ordenador — no se envía ninguna dirección
 1 visite	1 visita
 {} visites	{} visitas
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)	El nombre de los sitios visitados se pide a la red sin cifrar (el DNS del sistema)
-Cette adresse n'est pas celle d'un résolveur (https://…) : le DNS du système est utilisé.	Esta dirección no es la de un resolvedor (https://…): se usa el DNS del sistema.
-Un proxy est utilisé : c'est lui qui trouve l'adresse des sites.	Se usa un proxy: es él quien encuentra la dirección de los sitios.
+Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.	Esta dirección no es la de un resolvedor (https://…): se usa el DNS del sistema.
+Un proxy est utilisé : c’est lui qui trouve l’adresse des sites.	Se usa un proxy: es él quien encuentra la dirección de los sitios.
 Le nom des sites visités est demandé par https à ce résolveur, plus en clair au réseau	El nombre de los sitios visitados se pide por https a este resolvedor, ya no sin cifrar a la red
 DNS chiffré	DNS cifrado
 Adresse du résolveur	Dirección del resolvedor
 Sanaga — barres et menus	Sanaga — barras y menús
-L'historique n'a pas pu être ouvert : les pages visitées cette fois ne seront pas gardées.	No se pudo abrir el historial: las páginas visitadas esta vez no se guardarán.
+L’historique n’a pas pu être ouvert : les pages visitées cette fois ne seront pas gardées.	No se pudo abrir el historial: las páginas visitadas esta vez no se guardarán.
 Sélection	Selección
-{} — texte trop long : {} % lus	{} — texto demasiado largo: {} % leído
-Dans un onglet privé, seul un modèle sur cet ordinateur (Ollama) peut répondre : le texte de la page ne sort pas.	En una pestaña privada, solo un modelo en este ordenador (Ollama) puede responder: el texto de la página no sale de él.
-Pour poser des questions, choisissez un modèle d'IA : Ollama sur cet ordinateur, ou Claude avec votre clé.	Para hacer preguntas, elija un modelo de IA: Ollama en este ordenador, o Claude con su clave.
+{} — texte trop long : {} % lus	{} — texto demasiado largo: {} % leído
+Dans un onglet privé, seul un modèle sur cet ordinateur (Ollama) peut répondre : le texte de la page ne sort pas.	En una pestaña privada, solo un modelo en este ordenador (Ollama) puede responder: el texto de la página no sale de él.
+Pour poser des questions, choisissez un modèle d’IA : Ollama sur cet ordinateur, ou Claude avec votre clé.	Para hacer preguntas, elija un modelo de IA: Ollama en este ordenador, o Claude con su clave.
 Réponse arrêtée avant la fin.	Respuesta detenida antes del final.
 Assistant	Asistente
 Nouvelle conversation	Nueva conversación
-Paramètres › Intelligence…	Ajustes › Inteligencia…
-Avec cette page : {}	Con esta página: {}
+Réglages › Intelligence…	Ajustes › Inteligencia…
+Avec cette page : {}	Con esta página: {}
 Sans la page	Sin la página
-Le texte de la page part avec la question. Cliquer pour ne pas l'envoyer.	El texto de la página se envía con la pregunta. Haga clic para no enviarlo.
+Le texte de la page part avec la question. Cliquer pour ne pas l’envoyer.	El texto de la página se envía con la pregunta. Haga clic para no enviarlo.
 La question part seule. Cliquer pour joindre le texte de la page.	La pregunta se envía sola. Haga clic para adjuntar el texto de la página.
 Retirer	Quitar
 Posez une question sur cette page…	Haga una pregunta sobre esta página…
 Poursuivre la conversation…	Continuar la conversación…
-Question à l'assistant	Pregunta al asistente
+Question à l’assistant	Pregunta al asistente
 Écriture de la réponse…	Escribiendo la respuesta…
 Envoyer	Enviar
 Posez une question sur la page affichée, ou demandez-en le résumé. Le texte de la page part avec votre première question.	Haga una pregunta sobre la página mostrada, o pida su resumen. El texto de la página se envía con su primera pregunta.
-Poser une question à l'assistant	Hacer una pregunta al asistente
+Poser une question à l’assistant	Hacer una pregunta al asistente
 Ctrl+E	Ctrl+E
-Assistant : questions, résumé, traduction	Asistente: preguntas, resumen, traducción
+Assistant : questions, résumé, traduction	Asistente: preguntas, resumen, traducción
 Poser une question	Hacer una pregunta
-Sur cette page, à côté d'elle	Sobre esta página, a su lado
+Sur cette page, à côté d’elle	Sobre esta página, a su lado
 Le modèle a refusé de répondre à cette demande.	El modelo se negó a responder a esta petición.
 La réponse du modèle a été coupée avant la fin.	La respuesta del modelo se cortó antes del final.
-{} ne sait pas utiliser d'outils : il répond avec ce que vous lui avez joint.	{} no sabe usar herramientas: responde con lo que usted le adjuntó.
-Le modèle a demandé trop d'outils sans répondre.	El modelo pidió demasiadas herramientas sin responder.
-Demander à l'assistant…	Preguntar al asistente…
+{} ne sait pas utiliser d’outils : il répond avec ce que vous lui avez joint.	{} no sabe usar herramientas: responde con lo que usted le adjuntó.
+Le modèle a demandé trop d’outils sans répondre.	El modelo pidió demasiadas herramientas sin responder.
+Demander à l’assistant…	Preguntar al asistente…
 Joindre un fichier	Adjuntar un archivo
-Non lu (page vide ou trop lente à charger) : {}	No leído (página vacía o demasiado lenta en cargar): {}
+Non lu (page vide ou trop lente à charger) : {}	No leído (página vacía o demasiado lenta en cargar): {}
 + Joindre	+ Adjuntar
-Joindre un autre onglet (ou tapez @) ou un fichier : texte, image, PDF	Adjuntar otra pestaña (o escriba @) o un archivo: texto, imagen, PDF
+Joindre un autre onglet (ou tapez @) ou un fichier : texte, image, PDF	Adjuntar otra pestaña (o escriba @) o un archivo: texto, imagen, PDF
 Aucun autre onglet ouvert.	No hay otra pestaña abierta.
 Aucun onglet ne porte ce nom.	Ninguna pestaña tiene este nombre.
 Un fichier… (texte, image, PDF)	Un archivo… (texto, imagen, PDF)
-Ce n'est pas un fichier.	No es un archivo.
-« {} » est trop gros ({} Mo au plus pour ce type de fichier).	«{}» es demasiado grande ({} MB como máximo para este tipo de archivo).
-Sanaga ne sait pas lire « {} » : joignez un texte, une image ou un PDF (un document Word ou Excel peut être enregistré en PDF).	Sanaga no sabe leer «{}»: adjunte un texto, una imagen o un PDF (un documento de Word o Excel puede guardarse como PDF).
-Un modèle sur cet ordinateur ne lit pas les PDF : seul Claude les lit.	Un modelo en este ordenador no lee los PDF: solo Claude los lee.
-Ce modèle ne lit ni les images ni les PDF : retirez-les, ou choisissez Claude ou Ollama dans Paramètres › Intelligence.	Este modelo no lee ni imágenes ni PDF: quítelos, o elija Claude u Ollama en Ajustes › Inteligencia.
-Recherche dans l'historique	Búsqueda en el historial
-Recherche dans l'historique : « {} »	Búsqueda en el historial: «{}»
+Ce n’est pas un fichier.	No es un archivo.
+« {} » est trop gros ({} Mo au plus pour ce type de fichier).	«{}» es demasiado grande ({} MB como máximo para este tipo de archivo).
+Sanaga ne sait pas lire « {} » : joignez un texte, une image ou un PDF (un document Word ou Excel peut être enregistré en PDF).	Sanaga no sabe leer «{}»: adjunte un texto, una imagen o un PDF (un documento de Word o Excel puede guardarse como PDF).
+Un modèle sur cet ordinateur ne lit pas les PDF : seul Claude les lit.	Un modelo en este ordenador no lee los PDF: solo Claude los lee.
+Ce modèle ne lit ni les images ni les PDF : retirez-les, ou choisissez Claude ou Ollama dans Réglages › Intelligence.	Este modelo no lee ni imágenes ni PDF: quítelos, o elija Claude u Ollama en Ajustes › Inteligencia.
+Recherche dans l’historique	Búsqueda en el historial
+Recherche dans l’historique : « {} »	Búsqueda en el historial: «{}»
 Liste des onglets ouverts	Lista de las pestañas abiertas
-Lecture de l'onglet « {} »	Lectura de la pestaña «{}»
-Recherche dans les favoris : « {} »	Búsqueda en los favoritos: «{}»
-Recherche dans les conversations : « {} »	Búsqueda en las conversaciones: «{}»
+Lecture de l’onglet « {} »	Lectura de la pestaña «{}»
+Recherche dans les favoris : « {} »	Búsqueda en los favoritos: «{}»
+Recherche dans les conversations : « {} »	Búsqueda en las conversaciones: «{}»
 Ouvrir {}	Abrir {}
-Fermer : {}	Cerrar: {}
-Grouper sous « {} » : {}	Agrupar como «{}»: {}
-Commande : {}	Comando: {}
+Fermer : {}	Cerrar: {}
+Grouper sous « {} » : {}	Agrupar como «{}»: {}
+Commande : {}	Comando: {}
 Conversations précédentes	Conversaciones anteriores
-L'assistant veut consulter votre navigateur	El asistente quiere consultar su navegador
-L'assistant veut agir	El asistente quiere actuar
-Ce qu'il y trouve est envoyé au modèle, hors de cet ordinateur.	Lo que encuentre allí se envía al modelo, fuera de este ordenador.
+L’assistant veut consulter votre navigateur	El asistente quiere consultar su navegador
+L’assistant veut agir	El asistente quiere actuar
+Ce qu’il y trouve est envoyé au modèle, hors de cet ordinateur.	Lo que encuentre allí se envía al modelo, fuera de este ordenador.
 Autoriser pour cette conversation	Permitir para esta conversación
 Accepter	Aceptar
 Refuser	Rechazar
@@ -1345,109 +1338,109 @@ Rechercher dans les conversations…	Buscar en las conversaciones…
 Aucune conversation gardée.	No hay ninguna conversación guardada.
 Aucune conversation ne contient ces mots.	Ninguna conversación contiene estas palabras.
 Conversation	Conversación
-Laisser l'assistant consulter votre navigateur et agir	Permitir que el asistente consulte su navegador y actúe
-Historique, onglets, favoris, conversations ; chaque action vous est montrée avant d'être faite	Historial, pestañas, favoritos, conversaciones; cada acción se le muestra antes de hacerse
+Laisser l’assistant consulter votre navigateur et agir	Permitir que el asistente consulte su navegador y actúe
+Historique, onglets, favoris, conversations ; chaque action vous est montrée avant d’être faite	Historial, pestañas, favoritos, conversaciones; cada acción se le muestra antes de hacerse
 Garder les conversations sur cet ordinateur	Guardar las conversaciones en este ordenador
-Pour les reprendre et les retrouver ; jamais celles des onglets privés	Para retomarlas y encontrarlas; nunca las de las pestañas privadas
-Un modèle sur cet ordinateur consulte librement ; avec Claude, vous êtes interrogé la première fois qu'il veut chercher dans votre historique, vos onglets ou vos favoris, puisque ce qu'il y trouve lui est envoyé. Ouvrir, fermer, grouper, lancer une commande : toujours après votre accord.	Un modelo en este ordenador consulta libremente; con Claude, se le pregunta la primera vez que quiere buscar en su historial, sus pestañas o sus favoritos, ya que lo que encuentra allí se le envía. Abrir, cerrar, agrupar, ejecutar un comando: siempre con su acuerdo.
+Pour les reprendre et les retrouver ; jamais celles des onglets privés	Para retomarlas y encontrarlas; nunca las de las pestañas privadas
+Un modèle sur cet ordinateur consulte librement ; avec Claude, vous êtes interrogé la première fois qu’il veut chercher dans votre historique, vos onglets ou vos favoris, puisque ce qu’il y trouve lui est envoyé. Ouvrir, fermer, grouper, lancer une commande : toujours après votre accord.	Un modelo en este ordenador consulta libremente; con Claude, se le pregunta la primera vez que quiere buscar en su historial, sus pestañas o sus favoritos, ya que lo que encuentra allí se le envía. Abrir, cerrar, agrupar, ejecutar un comando: siempre con su acuerdo.
 Aucune demande enregistrée ne commence ainsi.	Ninguna petición guardada empieza así.
 Gérer les demandes enregistrées…	Gestionar las peticiones guardadas…
-Posez une question sur cette page… (« / » : demandes enregistrées)	Haga una pregunta sobre esta página… («/»: peticiones guardadas)
+Posez une question sur cette page… (« / » : demandes enregistrées)	Haga una pregunta sobre esta página… («/»: peticiones guardadas)
 Demandes enregistrées	Peticiones guardadas
-Vos demandes fréquentes, appelées par « / » et leur nom	Sus peticiones frecuentes, llamadas con «/» y su nombre
-Une demande que vous faites souvent à l'assistant, gardée sous un nom : tapez « / » puis ce nom dans son champ. Ce que vous tapez ensuite part avec elle.	Una petición que hace a menudo al asistente, guardada con un nombre: escriba «/» y ese nombre en su campo. Lo que escriba después se envía con ella.
+Vos demandes fréquentes, appelées par « / » et leur nom	Sus peticiones frecuentes, llamadas con «/» y su nombre
+Une demande que vous faites souvent à l’assistant, gardée sous un nom : tapez « / » puis ce nom dans son champ. Ce que vous tapez ensuite part avec elle.	Una petición que hace a menudo al asistente, guardada con un nombre: escriba «/» y ese nombre en su campo. Lo que escriba después se envía con ella.
 {} — fournie avec Sanaga	{} — incluida con Sanaga
 Adapter	Adaptar
 Nouvelle demande	Nueva petición
 Ouvrir le dossier…	Abrir la carpeta…
-Une fenêtre d'invité ne garde pas de demandes.	Una ventana de invitado no guarda peticiones.
+Une fenêtre d’invité ne garde pas de demandes.	Una ventana de invitado no guarda peticiones.
 Modifier la demande	Editar la petición
-Nom (ce que vous taperez après « / »)	Nombre (lo que escribirá después de «/»)
-Ex. : avis	Ej.: opinión
-Ce qu'elle fait, en quelques mots	Lo que hace, en pocas palabras
-Ex. : les points faibles d'un texte	Ej.: los puntos débiles de un texto
+Nom (ce que vous taperez après « / »)	Nombre (lo que escribirá después de «/»)
+Ex. : avis	Ej.: opinión
+Ce qu’elle fait, en quelques mots	Lo que hace, en pocas palabras
+Ex. : les points faibles d’un texte	Ej.: los puntos débiles de un texto
 Joindre la page affichée	Adjuntar la página mostrada
-La demande, telle qu'elle part au modèle	La petición, tal como se envía al modelo
-Ex. : Relis ce texte comme un lecteur exigeant : dis ce qui n'est pas clair, ce qui manque, et ce qui est de trop.	Ej.: Relee este texto como un lector exigente: di qué no está claro, qué falta y qué sobra.
-Écrire la demande avec l'IA	Escribir la petición con la IA
-« /{} » est supprimée.	«/{}» se ha eliminado.
-« /{} » est enregistrée : tapez-la dans le champ de l'assistant.	«/{}» se ha guardado: escríbala en el campo del asistente.
+La demande, telle qu’elle part au modèle	La petición, tal como se envía al modelo
+Ex. : Relis ce texte comme un lecteur exigeant : dis ce qui n’est pas clair, ce qui manque, et ce qui est de trop.	Ej.: Relee este texto como un lector exigente: di qué no está claro, qué falta y qué sobra.
+Écrire la demande avec l’IA	Escribir la petición con la IA
+« /{} » est supprimée.	«/{}» se ha eliminado.
+« /{} » est enregistrée : tapez-la dans le champ de l’assistant.	«/{}» se ha guardado: escríbala en el campo del asistente.
 résumer	resumir
-L'essentiel de la page en quelques points	Lo esencial de la página en unos puntos
+L’essentiel de la page en quelques points	Lo esencial de la página en unos puntos
 expliquer	explicar
 La page, ou la sélection, dite simplement	La página, o la selección, dicha con sencillez
 comparer	comparar
-Les pages jointes : ce qui les rapproche, ce qui les sépare	Las páginas adjuntas: lo que las acerca, lo que las separa
+Les pages jointes : ce qui les rapproche, ce qui les sépare	Las páginas adjuntas: lo que las acerca, lo que las separa
 à-faire	tareas
-Ce que la page demande de faire : étapes, dates, montants	Lo que la página pide hacer: pasos, fechas, importes
-{} — Demander à l'assistant (Maj+Entrée)	{} — Preguntar al asistente (Mayús+Intro)
-{} › {} — envoyé : {}	{} › {} — enviado: {}
-Outils extérieurs de l'assistant	Herramientas externas del asistente
-Ajoutez vos propres serveurs d'outils (protocole MCP) : un programme sur cet ordinateur, ou une adresse. L'assistant peut alors utiliser leurs outils dans une conversation ; chaque utilisation vous est montrée avant d'être faite, sauf pour les outils que vous laissez libres.	Añada sus propios servidores de herramientas (protocolo MCP): un programa en este ordenador, o una dirección. El asistente puede entonces usar sus herramientas en una conversación; cada uso se le muestra antes de hacerse, salvo para las herramientas que deje libres.
+Ce que la page demande de faire : étapes, dates, montants	Lo que la página pide hacer: pasos, fechas, importes
+{} — Demander à l’assistant (Maj+Entrée)	{} — Preguntar al asistente (Mayús+Intro)
+{} › {} — envoyé : {}	{} › {} — enviado: {}
+Outils extérieurs de l’assistant	Herramientas externas del asistente
+Ajoutez vos propres serveurs d’outils (protocole MCP) : un programme sur cet ordinateur, ou une adresse. L’assistant peut alors utiliser leurs outils dans une conversation ; chaque utilisation vous est montrée avant d’être faite, sauf pour les outils que vous laissez libres.	Añada sus propios servidores de herramientas (protocolo MCP): un programa en este ordenador, o una dirección. El asistente puede entonces usar sus herramientas en una conversación; cada uso se le muestra antes de hacerse, salvo para las herramientas que deje libres.
 Programme	Programa
 Relire ses outils	Volver a leer sus herramientas
 Lecture de ses outils…	Leyendo sus herramientas…
-Injoignable : {}	No se puede contactar: {}
-Ce serveur n'offre aucun outil.	Este servidor no ofrece ninguna herramienta.
-Interrupteur allumé : l'outil s'utilise sans vous demander. À réserver aux outils qui ne font que lire.	Interruptor encendido: la herramienta se usa sin preguntarle. Resérvelo a las herramientas que solo leen.
+Injoignable : {}	No se puede contactar: {}
+Ce serveur n’offre aucun outil.	Este servidor no ofrece ninguna herramienta.
+Interrupteur allumé : l’outil s’utilise sans vous demander. À réserver aux outils qui ne font que lire.	Interruptor encendido: la herramienta se usa sin preguntarle. Resérvelo a las herramientas que solo leen.
 Aucun serveur ajouté.	Ningún servidor añadido.
-Une fenêtre d'invité ne garde pas d'outils.	Una ventana de invitado no guarda herramientas.
+Une fenêtre d’invité ne garde pas d’outils.	Una ventana de invitado no guarda herramientas.
 Ajouter un serveur	Añadir un servidor
-Ex. : Notes	Ej.: Notas
+Ex. : Notes	Ej.: Notas
 Un programme sur cet ordinateur	Un programa en este ordenador
-Sa ligne de commande, ex. : npx -y @exemple/serveur-notes	Su línea de comandos, ej.: npx -y @ejemplo/servidor-notas
-Ce programme est lancé avec vos droits, comme si vous le lanciez vous-même : n'ajoutez que ceux en qui vous avez confiance.	Este programa se inicia con sus permisos, como si lo iniciara usted: añada solo aquellos en los que confía.
-Jeton d'accès (facultatif)	Token de acceso (opcional)
-Gardé dans le trousseau du système. Les services qui demandent une fenêtre de connexion (OAuth) ne sont pas encore pris en charge.	Guardado en el llavero del sistema. Los servicios que piden una ventana de inicio de sesión (OAuth) aún no son compatibles.
+Sa ligne de commande, ex. : npx -y @exemple/serveur-notes	Su línea de comandos, ej.: npx -y @ejemplo/servidor-notas
+Ce programme est lancé avec vos droits, comme si vous le lanciez vous-même : n’ajoutez que ceux en qui vous avez confiance.	Este programa se inicia con sus permisos, como si lo iniciara usted: añada solo aquellos en los que confía.
+Jeton d’accès (facultatif)	Token de acceso (opcional)
+Gardé dans le Coffre du système. Les services qui demandent une fenêtre de connexion (OAuth) ne sont pas encore pris en charge.	Guardado en el llavero del sistema. Los servicios que piden una ventana de inicio de sesión (OAuth) aún no son compatibles.
 Un serveur porte déjà ce nom.	Ya hay un servidor con este nombre.
-Adresse refusée : https, ou un serveur sur cet ordinateur.	Dirección rechazada: https, o un servidor en este ordenador.
-« {} » est ajouté.	«{}» se ha añadido.
-Le jeton n'a pas pu être gardé dans le trousseau du système.	No se pudo guardar el token en el llavero del sistema.
+Adresse refusée : https, ou un serveur sur cet ordinateur.	Dirección rechazada: https, o un servidor en este ordenador.
+« {} » est ajouté.	«{}» se ha añadido.
+Le jeton n’a pas pu être gardé dans le Coffre du système.	No se pudo guardar el token en el llavero del sistema.
 Outils extérieurs	Herramientas externas
-Vos propres serveurs d'outils (MCP) ; chaque utilisation vous est montrée	Sus propios servidores de herramientas (MCP); cada uso se le muestra
-Ce n'est pas un serveur MCP (réponse inattendue).	No es un servidor MCP (respuesta inesperada).
-Accès refusé : vérifiez le jeton d'accès.	Acceso denegado: compruebe el token de acceso.
+Vos propres serveurs d’outils (MCP) ; chaque utilisation vous est montrée	Sus propios servidores de herramientas (MCP); cada uso se le muestra
+Ce n’est pas un serveur MCP (réponse inattendue).	No es un servidor MCP (respuesta inesperada).
+Accès refusé : vérifiez le jeton d’accès.	Acceso denegado: compruebe el token de acceso.
 Le serveur ne répond pas.	El servidor no responde.
 Lecture des champs du formulaire	Lectura de los campos del formulario
 Remplissage du formulaire	Rellenado del formulario
-Remplir ces champs de la page (rien n'est envoyé) :	Rellenar estos campos de la página (no se envía nada):
+Remplir ces champs de la page (rien n’est envoyé) :	Rellenar estos campos de la página (no se envía nada):
 champ n° {}	campo n.º {}
 Une fois remplis, la page peut lire ces champs.	Una vez rellenados, la página puede leer estos campos.
 Voir la note	Ver la nota
 Garder comme note	Guardar como nota
 Notes	Notas
-Une fenêtre d'invité ne garde pas de notes.	Una ventana de invitado no guarda notas.
+Une fenêtre d’invité ne garde pas de notes.	Una ventana de invitado no guarda notas.
 Note gardée le {}.	Nota guardada el {}.
 Note gardée le {} — réponse de {}.	Nota guardada el {} — respuesta de {}.
 Réponse gardée dans les notes.	Respuesta guardada en las notas.
 ‹ Toutes les notes	‹ Todas las notas
-Cette note n'existe plus.	Esta nota ya no existe.
-Poursuivre avec l'assistant	Continuar con el asistente
+Cette note n’existe plus.	Esta nota ya no existe.
+Poursuivre avec l’assistant	Continuar con el asistente
 Ouvrir comme page à imprimer	Abrir como página para imprimir
-La note devient une page : Ctrl+P l'imprime ou l'enregistre en PDF.	La nota se convierte en una página: Ctrl+P la imprime o la guarda como PDF.
-Les réponses de l'assistant que vous avez gardées. Ce sont des fichiers texte dans le dossier du profil : ils restent lisibles sans Sanaga.	Las respuestas del asistente que ha guardado. Son archivos de texto en la carpeta del perfil: siguen siendo legibles sin Sanaga.
-Aucune note. Sous une réponse de l'assistant : « Garder comme note ».	Ninguna nota. Bajo una respuesta del asistente: «Guardar como nota».
+La note devient une page : Ctrl+P l’imprime ou l’enregistre en PDF.	La nota se convierte en una página: Ctrl+P la imprime o la guarda como PDF.
+Les réponses de l’assistant que vous avez gardées. Ce sont des fichiers texte dans le dossier du profil : ils restent lisibles sans Sanaga.	Las respuestas del asistente que ha guardado. Son archivos de texto en la carpeta del perfil: siguen siendo legibles sin Sanaga.
+Aucune note. Sous une réponse de l’assistant : « Garder comme note ».	Ninguna nota. Bajo una respuesta del asistente: «Guardar como nota».
 Note copiée.	Nota copiada.
 Les réponses que vous avez gardées	Las respuestas que ha guardado
-Le moteur web de ce système (WebKitGTK {}) a {} mois : sa série ne reçoit plus de correctifs de sécurité. Mettez votre système à jour pour obtenir un moteur récent.	El motor web de este sistema (WebKitGTK {}) tiene {} meses: su serie ya no recibe correcciones de seguridad. Actualice su sistema para obtener un motor reciente.
-L'assistant est désactivé par l'administrateur de cet ordinateur.	El asistente está desactivado por el administrador de este ordenador.
-L'administrateur de cet ordinateur ne laisse pas l'assistant lire ce site.	El administrador de este ordenador no permite que el asistente lea este sitio.
-Non lu, par réglage de l'administrateur : {}	No leído, por ajuste del administrador: {}
-L'administrateur de cet ordinateur a désactivé l'intelligence artificielle : les réglages ci-dessous sont sans effet, et les résumés sont ceux de Sanaga seul.	El administrador de este ordenador ha desactivado la inteligencia artificial: los ajustes de abajo no tienen efecto, y los resúmenes son los de Sanaga solo.
-L'administrateur de cet ordinateur ne laisse aucun modèle lire ces sites : {}	El administrador de este ordenador no deja que ningún modelo lea estos sitios: {}
+Le moteur web de ce système (WebKitGTK {}) a {} mois : sa série ne reçoit plus de correctifs de sécurité. Mettez votre système à jour pour obtenir un moteur récent.	El motor web de este sistema (WebKitGTK {}) tiene {} meses: su serie ya no recibe correcciones de seguridad. Actualice su sistema para obtener un motor reciente.
+L’assistant est désactivé par l’administrateur de cet ordinateur.	El asistente está desactivado por el administrador de este ordenador.
+L’administrateur de cet ordinateur ne laisse pas l’assistant lire ce site.	El administrador de este ordenador no permite que el asistente lea este sitio.
+Non lu, par réglage de l’administrateur : {}	No leído, por ajuste del administrador: {}
+L’administrateur de cet ordinateur a désactivé l’intelligence artificielle : les réglages ci-dessous sont sans effet, et les résumés sont ceux de Sanaga seul.	El administrador de este ordenador ha desactivado la inteligencia artificial: los ajustes de abajo no tienen efecto, y los resúmenes son los de Sanaga solo.
+L’administrateur de cet ordinateur ne laisse aucun modèle lire ces sites : {}	El administrador de este ordenador no deja que ningún modelo lea estos sitios: {}
 Copier le lien en Markdown	Copiar el enlace en Markdown
 Lien copié en Markdown.	Enlace copiado en Markdown.
-(coupé ici : {} caractères de plus)	(cortado aquí: {} caracteres más)
-{} › {} — envoyé :	{} › {} — enviado:
-Faites défiler jusqu'au bout pour pouvoir accepter.	Desplácese hasta el final para poder aceptar.
-Il ne reçoit pas les variables d'environnement de Sanaga ; écrivez celles qu'il lui faut devant la commande : NOM=valeur commande…	No recibe las variables de entorno de Sanaga; escriba las que necesite delante del comando: NOMBRE=valor comando…
-Vos demandes enregistrées pour l'assistant ne voyagent que si le dossier est chiffré par une phrase secrète : sans elle, quiconque peut écrire dans le dossier pourrait y glisser une demande.	Sus solicitudes guardadas para el asistente solo viajan si la carpeta está cifrada con una frase secreta: sin ella, cualquiera que pueda escribir en la carpeta podría colar una solicitud.
-{} n'est pas un fichier ordinaire (un lien, par exemple) : il n'est pas lu.	{} no es un archivo normal (un enlace, por ejemplo): no se lee.
-{} n'est pas un dossier ordinaire (un lien, par exemple) : la synchronisation s'arrête.	{} no es una carpeta normal (un enlace, por ejemplo): la sincronización se detiene.
+(coupé ici : {} caractères de plus)	(cortado aquí: {} caracteres más)
+{} › {} — envoyé :	{} › {} — enviado:
+Faites défiler jusqu’au bout pour pouvoir accepter.	Desplácese hasta el final para poder aceptar.
+Il ne reçoit pas les variables d’environnement de Sanaga ; écrivez celles qu’il lui faut devant la commande : NOM=valeur commande…	No recibe las variables de entorno de Sanaga; escriba las que necesite delante del comando: NOMBRE=valor comando…
+Vos demandes enregistrées pour l’assistant ne voyagent que si le dossier est chiffré par une phrase secrète : sans elle, quiconque peut écrire dans le dossier pourrait y glisser une demande.	Sus solicitudes guardadas para el asistente solo viajan si la carpeta está cifrada con una frase secreta: sin ella, cualquiera que pueda escribir en la carpeta podría colar una solicitud.
+{} n’est pas un fichier ordinaire (un lien, par exemple) : il n’est pas lu.	{} no es un archivo normal (un enlace, por ejemplo): no se lee.
+{} n’est pas un dossier ordinaire (un lien, par exemple) : la synchronisation s’arrête.	{} no es una carpeta normal (un enlace, por ejemplo): la sincronización se detiene.
 Les nouvelles versions de Sanaga arrivent avec les mises à jour de votre système.	Las nuevas versiones de Sanaga llegan con las actualizaciones de su sistema.
-Le serveur a envoyé un message trop long : l'appel est arrêté.	El servidor envió un mensaje demasiado largo: la llamada se detiene.
-Cette conversation contient un site que l'administrateur garde de tout modèle : commencez une nouvelle conversation.	Esta conversación contiene un sitio que el administrador mantiene fuera de todo modelo: empiece una nueva conversación.
-Attention : des lettres de plusieurs alphabets se mêlent dans un même mot (des lettres qui se ressemblent peuvent tromper).	Atención: se mezclan letras de varios alfabetos en una misma palabra (letras parecidas pueden engañar).
+Le serveur a envoyé un message trop long : l’appel est arrêté.	El servidor envió un mensaje demasiado largo: la llamada se detiene.
+Cette conversation contient un site que l’administrateur garde de tout modèle : commencez une nouvelle conversation.	Esta conversación contiene un sitio que el administrador mantiene fuera de todo modelo: empiece una nueva conversación.
+Attention : des lettres de plusieurs alphabets se mêlent dans un même mot (des lettres qui se ressemblent peuvent tromper).	Atención: se mezclan letras de varios alfabetos en una misma palabra (letras parecidas pueden engañar).
 Aller à une adresse…	Ir a una dirección…
 Édition	Edición
 Résultat suivant	Resultado siguiente
@@ -1458,7 +1451,7 @@ Ajouter cette page aux favoris	Añadir esta página a favoritos
 Tous les favoris	Todos los favoritos
 Onglet suivant	Pestaña siguiente
 Onglet précédent	Pestaña anterior
-Dupliquer l'onglet	Duplicar pestaña
+Dupliquer l’onglet	Duplicar pestaña
 Deux pages côte à côte	Dos páginas lado a lado
 Outils	Herramientas
 Annuler la modification	Deshacer

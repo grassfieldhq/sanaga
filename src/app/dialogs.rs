@@ -100,17 +100,17 @@ impl Sanaga {
                         ui.add_space(4.0);
                         let head = match &info.kind {
                             DialogKind::Login(_) => tf("{} demande de vous connecter", &[&site]),
-                            DialogKind::Leave => tf("Quitter {} ?", &[&site]),
+                            DialogKind::Leave => tf("Quitter {} ?", &[&site]),
                             // (it may come from a frame of another site
                             // inside the page: WebKit doesn't say which)
-                            _ => tf("Une page sur {} dit :", &[&site]),
+                            _ => tf("Une page sur {} dit :", &[&site]),
                         };
                         ui.label(RichText::new(head).size(14.5).family(bold()).color(th.text));
                     });
                     ui.add_space(10.0);
                     let message = match &info.kind {
                         DialogKind::Leave => tr("Ce que vous avez saisi sur cette page pourrait ne pas être enregistré.").to_string(),
-                        DialogKind::Login(realm) if !realm.is_empty() => tf("Espace : « {} ». Votre identifiant et votre mot de passe sont envoyés à ce site.", &[realm]),
+                        DialogKind::Login(realm) if !realm.is_empty() => tf("Espace : « {} ». Votre identifiant et votre mot de passe sont envoyés à ce site.", &[realm]),
                         DialogKind::Login(_) => tr("Votre identifiant et votre mot de passe sont envoyés à ce site.").to_string(),
                         _ => info.message.chars().take(2000).collect(),
                     };
@@ -144,7 +144,7 @@ impl Sanaga {
                     }
                     st.fresh = false;
                     if st.count >= 2 && matches!(info.kind, DialogKind::Alert | DialogKind::Confirm | DialogKind::Prompt(_)) {
-                        ui.checkbox(&mut st.silence, RichText::new(tr("Ne plus laisser ce site afficher d'alertes")).size(12.5).color(th.sub));
+                        ui.checkbox(&mut st.silence, RichText::new(tr("Ne plus laisser ce site afficher d’alertes")).size(12.5).color(th.sub));
                         ui.add_space(10.0);
                     }
                     ui.horizontal(|ui| {

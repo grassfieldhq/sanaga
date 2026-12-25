@@ -560,7 +560,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 let path = url::Url::parse(&url).ok().and_then(|u| u.to_file_path().ok()).unwrap_or_else(|| PathBuf::from(path));
                 match local_page(&path, &url, !full) {
                     Ok(doc) => send(Ok(Arc::new(doc))),
-                    Err(e) => send(Err(tf("Fichier introuvable : {}", &[&e]))),
+                    Err(e) => send(Err(tf("Fichier introuvable : {}", &[&e]))),
                 }
                 return;
             }
@@ -594,7 +594,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 // the source of something that is not text: nothing to show,
                 // and nothing saved
                 if source {
-                    let _ = tx.send(NetMsg::Source { tab, nav, url: final_url, result: Err(tr("Ce n'est pas une page de texte : il n'y a pas de source à afficher.").into()) });
+                    let _ = tx.send(NetMsg::Source { tab, nav, url: final_url, result: Err(tr("Ce n’est pas une page de texte : il n’y a pas de source à afficher.").into()) });
                     ctx.request_repaint();
                     return;
                 }
@@ -639,7 +639,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                     let doc = if ctype.starts_with("text/html") || ctype.contains("xhtml") || ctype.is_empty() { html::parse_page(&body, &final_url, !full) } else { html::plain(&body, &final_url) };
                     send(Ok(Arc::new(doc)));
                 }
-                Err(e) => send(Err(tf("La page n'a pas pu être lue : {}", &[&e]))),
+                Err(e) => send(Err(tf("La page n’a pas pu être lue : {}", &[&e]))),
             }
         })
         .ok();
@@ -666,13 +666,13 @@ fn describe_error(e: &ureq::Error) -> String {
     let s = e.to_string();
     let low = s.to_ascii_lowercase();
     if low.contains("dns") || low.contains("resolve") || low.contains("lookup") {
-        tr("Adresse introuvable (DNS). Vérifiez l'orthographe ou votre connexion.").into()
+        tr("Adresse introuvable (DNS). Vérifiez l’orthographe ou votre connexion.").into()
     } else if low.contains("timed out") || low.contains("timeout") {
         tr("Le site met trop de temps à répondre.").into()
     } else if low.contains("refused") {
         tr("Le site a refusé la connexion.").into()
     } else if low.contains("certificate") || low.contains("tls") {
-        tf("Connexion sécurisée impossible : {}", &[&s])
+        tf("Connexion sécurisée impossible : {}", &[&s])
     } else {
         s
     }
@@ -895,13 +895,13 @@ fn family_of(root: u32) -> Vec<u32> {
 
 pub fn human_bytes(b: u64) -> String {
     if b >= 1024 * 1024 * 1024 {
-        tf("{} Go", &[&format!("{:.1}", b as f64 / 1073741824.0)])
+        tf("{} Go", &[&format!("{:.1}", b as f64 / 1073741824.0)])
     } else if b >= 1024 * 1024 {
-        tf("{} Mo", &[&format!("{:.1}", b as f64 / 1048576.0)])
+        tf("{} Mo", &[&format!("{:.1}", b as f64 / 1048576.0)])
     } else if b >= 1024 {
-        tf("{} Ko", &[&(b / 1024)])
+        tf("{} Ko", &[&(b / 1024)])
     } else {
-        tf("{} o", &[&b])
+        tf("{} o", &[&b])
     }
 }
 

@@ -204,7 +204,7 @@ pub fn handoffs(service: &str) -> Vec<Handoff> {
     let mut out = Vec::new();
     if service == "Spotify" {
         if let Some(p) = spotify {
-            out.push(Handoff { label: crate::i18n::tr("Ouvrir dans l'application Spotify").into(), name: "Spotify".into(), program: p.clone(), app: true });
+            out.push(Handoff { label: crate::i18n::tr("Ouvrir dans l’app Spotify").into(), name: "Spotify".into(), program: p.clone(), app: true });
         }
     }
     for (p, name) in browsers {

@@ -579,7 +579,7 @@ fn read_lines(reader: impl std::io::Read, stop: &AtomicBool, mut line: impl FnMu
 /// it is written.
 fn one_turn(provider: &Provider, system: &str, tools: &[Tool], entries: &mut [Entry], stop: &AtomicBool, on: &mut dyn FnMut(Event)) -> Result<Turn, String> {
     match provider {
-        Provider::Local => Err(crate::i18n::tr("Choisissez un modèle d'IA dans Paramètres › Intelligence.").into()),
+        Provider::Local => Err(crate::i18n::tr("Choisissez un modèle d’IA dans Réglages › Intelligence.").into()),
         Provider::Cli { tool, model } => {
             let answer = crate::ai_cli::ask_stoppable(*tool, model, system, &flat_prompt(entries), Some(stop))?;
             on(Event::Text(&answer));
@@ -596,7 +596,7 @@ fn one_turn(provider: &Provider, system: &str, tools: &[Tool], entries: &mut [En
             let r = match send(tools) {
                 // a model that has no tools: asked again without them, and said
                 Err(e) if !tools.is_empty() && e.to_lowercase().contains("does not support tools") => {
-                    on(Event::Note(crate::i18n::tf("{} ne sait pas utiliser d'outils : il répond avec ce que vous lui avez joint.", &[&model.as_str()])));
+                    on(Event::Note(crate::i18n::tf("{} ne sait pas utiliser d’outils : il répond avec ce que vous lui avez joint.", &[&model.as_str()])));
                     on(Event::NoTools);
                     send(&[])?
                 }
@@ -624,7 +624,7 @@ fn one_turn(provider: &Provider, system: &str, tools: &[Tool], entries: &mut [En
                 Some(_) => "test".to_string(),
                 None => crate::keyring::lookup(profile, crate::ai::KEY_SITE, "claude")
                     .filter(|k| !k.is_empty())
-                    .ok_or_else(|| crate::i18n::tr("Clé d'API refusée : vérifiez-la dans Paramètres › Intelligence.").to_string())?,
+                    .ok_or_else(|| crate::i18n::tr("Clé d’API refusée : vérifiez-la dans Réglages › Intelligence.").to_string())?,
             };
             let send = |entries: &[Entry]| {
                 // (the stand-in is on this computer: never through a proxy)
@@ -729,7 +729,7 @@ pub fn converse(
             return Err(crate::ai::STOPPED.to_string());
         }
         if round >= MAX_ROUNDS {
-            return Err(crate::i18n::tr("Le modèle a demandé trop d'outils sans répondre.").into());
+            return Err(crate::i18n::tr("Le modèle a demandé trop d’outils sans répondre.").into());
         }
     }
     Ok(())
@@ -828,7 +828,7 @@ pub fn read_file(path: &std::path::Path) -> Result<FileRead, String> {
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let meta = std::fs::metadata(path).map_err(|e| e.to_string())?;
     if !meta.is_file() {
-        return Err(tr("Ce n'est pas un fichier.").into());
+        return Err(tr("Ce n’est pas un fichier.").into());
     }
     let mut file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut head = [0u8; 16];
@@ -840,7 +840,7 @@ pub fn read_file(path: &std::path::Path) -> Result<FileRead, String> {
         None => MAX_TEXT,
     };
     if meta.len() > limit {
-        return Err(tf("« {} » est trop gros ({} Mo au plus pour ce type de fichier).", &[&name, &(limit >> 20)]));
+        return Err(tf("« {} » est trop gros ({} Mo au plus pour ce type de fichier).", &[&name, &(limit >> 20)]));
     }
     let mut bytes = head[..n].to_vec();
     // (never more than the limit, even for a file that grows meanwhile)
@@ -849,7 +849,7 @@ pub fn read_file(path: &std::path::Path) -> Result<FileRead, String> {
         Some(media) => Ok(FileRead::Binary(Attachment { name, media: media.to_string(), data: base64(&bytes) })),
         None => match String::from_utf8(bytes) {
             Ok(text) if !text.contains('\0') => Ok(FileRead::Text(Source { kind: SourceKind::File, title: name, address: String::new(), text, cut: None })),
-            _ => Err(tf("Sanaga ne sait pas lire « {} » : joignez un texte, une image ou un PDF (un document Word ou Excel peut être enregistré en PDF).", &[&name])),
+            _ => Err(tf("Sanaga ne sait pas lire « {} » : joignez un texte, une image ou un PDF (un document Word ou Excel peut être enregistré en PDF).", &[&name])),
         },
     }
 }
@@ -873,9 +873,9 @@ pub fn files_ok(provider: &Provider, files: &[Attachment]) -> Result<(), String>
     }
     match provider {
         Provider::Claude { .. } => Ok(()),
-        Provider::Ollama { .. } if files.iter().any(|f| f.is_pdf()) => Err(tr("Un modèle sur cet ordinateur ne lit pas les PDF : seul Claude les lit.").into()),
+        Provider::Ollama { .. } if files.iter().any(|f| f.is_pdf()) => Err(tr("Un modèle sur cet ordinateur ne lit pas les PDF : seul Claude les lit.").into()),
         Provider::Ollama { .. } => Ok(()),
-        _ => Err(tr("Ce modèle ne lit ni les images ni les PDF : retirez-les, ou choisissez Claude ou Ollama dans Paramètres › Intelligence.").into()),
+        _ => Err(tr("Ce modèle ne lit ni les images ni les PDF : retirez-les, ou choisissez Claude ou Ollama dans Réglages › Intelligence.").into()),
     }
 }
 

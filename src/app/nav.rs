@@ -313,7 +313,7 @@ impl Sanaga {
             return;
         }
         if !is_web_url {
-            tab.view = View::Error(tf("Sanaga ne sait pas ouvrir ce type d'adresse : {}", &[&url]));
+            tab.view = View::Error(tf("Sanaga ne sait pas ouvrir ce type d’adresse : {}", &[&url]));
             return;
         }
         tab.loading = true;

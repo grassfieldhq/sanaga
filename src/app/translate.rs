@@ -266,7 +266,7 @@ impl Sanaga {
             let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
             crate::icons::paint(ui.painter(), r, crate::icons::Icon::Translate, th.accent);
             ui.add_space(6.0);
-            ui.add(egui::Label::new(egui::RichText::new(tf("Cette page n'est pas en {}.", &[&lang])).size(13.0).color(th.text)).truncate());
+            ui.add(egui::Label::new(egui::RichText::new(tf("Cette page n’est pas en {}.", &[&lang])).size(13.0).color(th.text)).truncate());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
                 if super::chrome::icon_button_small(ui, crate::icons::Icon::Close, th).tip(tr("Pas maintenant")).clicked() {
@@ -345,7 +345,7 @@ impl Sanaga {
                         }
                     }
                     _ => {
-                        if ui.button(tr("Afficher l'original")).clicked() {
+                        if ui.button(tr("Afficher l’original")).clicked() {
                             act = Some("original");
                         }
                     }
@@ -388,7 +388,7 @@ impl Sanaga {
     fn translate_with_google(&mut self) {
         // (a private tab's address is not handed to a translation service)
         if self.tabs.get(self.active).is_some_and(|t| t.private) {
-            self.notice = Some((tr("Onglet privé : la page n'est pas envoyée à un service en ligne.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Onglet privé : la page n’est pas envoyée à un service en ligne.").into(), self.ctx.input(|i| i.time)));
             return;
         }
         if let Some((u, _)) = self.current_page() {
@@ -402,12 +402,12 @@ impl Sanaga {
         let tab = self.tabs.get(self.active).map(|t| t.id).unwrap_or(0);
         // (a private tab's text only goes to a model on this computer)
         if self.ai_provider() != Provider::Local && self.page_text_provider(tab) == Provider::Local {
-            self.notice = Some((tr("Onglet privé : la page n'est pas envoyée à un service en ligne.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Onglet privé : la page n’est pas envoyée à un service en ligne.").into(), self.ctx.input(|i| i.time)));
             return;
         }
         let provider = self.ai_provider();
         if provider == Provider::Local {
-            self.notice = Some((tr("Choisissez d'abord une IA dans Paramètres › Intelligence.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Choisissez d’abord une IA dans Réglages › Intelligence.").into(), self.ctx.input(|i| i.time)));
             return;
         }
         // the page's text only goes to a model with no tools and no files
@@ -453,12 +453,12 @@ impl Sanaga {
             // (a batch that cannot be read ends the translation with a
             // word, instead of leaving it "in progress" for ever)
             self.stop_translation(tab);
-            self.translation_state(tab, TrState::Stopped(tr("La traduction s'arrête ici : la page est très longue.").into()));
+            self.translation_state(tab, TrState::Stopped(tr("La traduction s’arrête ici : la page est très longue.").into()));
             return;
         };
         if self.translate_batches >= MAX_BATCHES {
             self.stop_translation(tab);
-            self.translation_state(tab, TrState::Stopped(tr("La traduction s'arrête ici : la page est très longue.").into()));
+            self.translation_state(tab, TrState::Stopped(tr("La traduction s’arrête ici : la page est très longue.").into()));
             return;
         }
         self.translate_batches += 1;
@@ -565,7 +565,7 @@ impl Sanaga {
                             act = Some(key);
                         }
                     };
-                    row(ui, crate::icons::Icon::Search, tr("Poser une question"), tr("Sur cette page, à côté d'elle"), tr("Ctrl+E"), "ask");
+                    row(ui, crate::icons::Icon::Search, tr("Poser une question"), tr("Sur cette page, à côté d’elle"), tr("Ctrl+E"), "ask");
                     row(ui, crate::icons::Icon::Sparkle, tr("Résumer la page"), tr("Les points essentiels, à côté de la page"), tr("Ctrl+Maj+Y"), "summary");
                     let name = lang_in_sentence(lang.0);
                     let sub = if engine.is_empty() { tf("En {}", &[&name]) } else { tf("En {} · avec {}", &[&name, &engine]) };
@@ -631,7 +631,7 @@ impl Sanaga {
         // instead of being kept and failing each time
         let no_ai = self.ai_provider() == Provider::Local;
         let (ai_label, ai_sub) = match self.ai_provider() {
-            Provider::Local => (tr("Choisir une IA…").to_string(), tr("Claude, Ollama ou un assistant installé : dans Paramètres › Intelligence")),
+            Provider::Local => (tr("Choisir une IA…").to_string(), tr("Claude, Ollama ou un assistant installé : dans Réglages › Intelligence")),
             p => (tf("Avec {} — la page est traduite sur place", &[&p.label()]), tr("Seul le texte de la page est envoyé à cette IA")),
         };
         egui::Area::new(egui::Id::new("translate-ask")).order(egui::Order::Foreground).fixed_pos(pos2(screen.center().x - 210.0, screen.top() + 120.0)).show(ctx, |ui| {
@@ -658,8 +658,8 @@ impl Sanaga {
                         ui.add_space(8.0);
                     };
                     option(ui, if no_ai { "choose" } else { "ai" }, &ai_label, ai_sub);
-                    option(ui, "google", "Google Traduction", tr("L'adresse de la page est envoyée à Google"));
-                    ui.label(egui::RichText::new(tr("Votre choix est gardé ; il se change dans Paramètres › Intelligence.")).size(11.5).color(th.sub));
+                    option(ui, "google", "Google Traduction", tr("L’adresse de la page est envoyée à Google"));
+                    ui.label(egui::RichText::new(tr("Votre choix est gardé ; il se change dans Réglages › Intelligence.")).size(11.5).color(th.sub));
                     ui.add_space(6.0);
                     if ui.button(tr("Annuler")).clicked() {
                         close = true;

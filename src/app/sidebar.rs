@@ -81,7 +81,7 @@ impl Sanaga {
         ScrollArea::vertical().id_salt("sidebar-scroll").auto_shrink(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             // ---------------- tab groups ----------------
-            if q.is_empty() && self.section_header(ui, th, "sb-groups", tr("Groupes d'onglets"), Some((tr("Nouveau groupe d'onglets"), &mut acts))) {
+            if q.is_empty() && self.section_header(ui, th, "sb-groups", tr("Groupes d’onglets"), Some((tr("Nouveau groupe d’onglets"), &mut acts))) {
                 for g in 0..self.groups.len() {
                     let n = self.tabs.iter().filter(|t| t.group == g && !t.pinned).count();
                     let current = g == self.current_group;
@@ -202,7 +202,7 @@ impl Sanaga {
             favs.truncate(SHOWN);
             if self.section_header(ui, th, "sb-favs", tr("Favoris"), None) {
                 if favs.is_empty() {
-                    hint(ui, th, if q.is_empty() { tr("Cliquez sur l'étoile de la barre d'adresse pour ajouter une page.") } else { tr("Aucun résultat") });
+                    hint(ui, th, if q.is_empty() { tr("Cliquez sur l’étoile de la barre d’adresse pour ajouter une page.") } else { tr("Aucun résultat") });
                 }
                 for (i, url, title) in favs {
                     if self.bm_editing == Some(i) {
@@ -247,7 +247,7 @@ impl Sanaga {
             let reading: Vec<(String, String)> = self.store.reading.iter().filter(|b| matches(&b.url, &b.title)).map(|b| (b.url.clone(), b.title.clone())).collect();
             if self.section_header(ui, th, "sb-reading", tr("Liste de lecture"), None) {
                 if reading.is_empty() {
-                    hint(ui, th, if q.is_empty() { tr("Gardez une page pour plus tard : menu principal › Ajouter à la liste de lecture (Ctrl+Maj+D).") } else { tr("Aucun résultat") });
+                    hint(ui, th, if q.is_empty() { tr("Gardez une page pour plus tard : menu principal › Ajouter à la liste de lecture (Ctrl+Maj+D).") } else { tr("Aucun résultat") });
                 }
                 for (url, title) in reading {
                     let resp = page_row(ui, th, dark, &url, &title, &site_label(&url));
@@ -293,7 +293,7 @@ impl Sanaga {
                         link_menu(ui, &url, &mut acts);
                     });
                 }
-                if q.is_empty() && link_row(ui, th, dark, Icon::Rotate, tr("Tout l'historique")) {
+                if q.is_empty() && link_row(ui, th, dark, Icon::Rotate, tr("Tout l’historique")) {
                     acts.push(Do::Page("sanaga://history"));
                 }
             }
@@ -477,7 +477,7 @@ impl Sanaga {
                     ui.set_width(348.0);
                     ui.horizontal(|ui| {
                         let short: String = title.chars().take(34).collect();
-                        ui.label(RichText::new(tf("« {} » retiré des favoris", &[&short])).color(Color32::WHITE));
+                        ui.label(RichText::new(tf("« {} » retiré des favoris", &[&short])).color(Color32::WHITE));
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if ui.add(egui::Button::new(RichText::new(tr("Annuler")).color(th.accent.gamma_multiply(1.0)).strong()).frame(false)).clicked() {
                                 undo = true;
@@ -567,7 +567,7 @@ fn link_menu(ui: &mut Ui, url: &str, acts: &mut Vec<Do>) {
     if menu_item(ui, Icon::Share, tr("Ouvrir dans une nouvelle fenêtre")) {
         acts.push(Do::OpenWindow(url.to_string()));
     }
-    if menu_item(ui, Icon::Copy, tr("Copier l'adresse")) {
+    if menu_item(ui, Icon::Copy, tr("Copier l’adresse")) {
         acts.push(Do::Copy(url.to_string()));
     }
 }

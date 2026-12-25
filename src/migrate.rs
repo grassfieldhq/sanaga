@@ -179,7 +179,7 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
     if bookmarks {
         match std::fs::read_to_string(profile.join("Bookmarks")) {
             Ok(t) => out.bookmarks = crate::import::parse_chrome(&t),
-            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
         }
     }
     if history {
@@ -206,12 +206,12 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
                             }
                         }
                     }
-                    Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+                    Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
                 }
                 drop(db);
                 drop(tmp);
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
         }
     }
     if passwords {
@@ -232,15 +232,15 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
                             }
                         }
                         if failed > 0 {
-                            out.problems.push(crate::i18n::tf("Mots de passe illisibles : {}", &[&failed]));
+                            out.problems.push(crate::i18n::tf("Mots de passe illisibles : {}", &[&failed]));
                         }
                     }
-                    Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
+                    Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
                 }
                 drop(db);
                 drop(tmp);
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
         }
     }
 }
@@ -251,7 +251,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
     let (db, tmp) = match open_copy(&profile.join("places.sqlite")) {
         Ok(x) => x,
         Err(e) => {
-            out.problems.push(crate::i18n::tf("Firefox : {}", &[&e]));
+            out.problems.push(crate::i18n::tf("Firefox : {}", &[&e]));
             return;
         }
     };
@@ -274,7 +274,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
                     }
                 }
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
         }
     }
     if bookmarks {
@@ -283,7 +283,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
             .and_then(|mut st| st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).map(|it| it.flatten().collect::<Vec<_>>()));
         match rows {
             Ok(rows) => out.bookmarks = rows,
-            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
         }
     }
     drop(db);

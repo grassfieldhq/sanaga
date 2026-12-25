@@ -430,12 +430,12 @@ impl Sanaga {
             return true;
         }
         if self.groups.len() <= 1 {
-            if menu_item(ui, Icon::Grid, tr("Ajouter l'onglet à un nouveau groupe")) {
+            if menu_item(ui, Icon::Grid, tr("Ajouter l’onglet à un nouveau groupe")) {
                 self.tab_to_new_group(i);
                 return true;
             }
         } else {
-            menu_sub(ui, Icon::Grid, tr("Ajouter l'onglet au groupe"), |ui| {
+            menu_sub(ui, Icon::Grid, tr("Ajouter l’onglet au groupe"), |ui| {
                 if menu_item(ui, Icon::Plus, tr("Nouveau groupe")) {
                     self.tab_to_new_group(i);
                     done = true;
@@ -509,7 +509,7 @@ impl Sanaga {
         }
         if !self.closed.is_empty() {
             ui.separator();
-            if menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l'onglet fermé"), tr("Ctrl+Maj+T")) {
+            if menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l’onglet fermé"), tr("Ctrl+Maj+T")) {
                 self.run_shortcut("reopen");
                 done = true;
             }

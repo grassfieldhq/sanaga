@@ -33,7 +33,7 @@ impl Sanaga {
     /// Keep the assistant's last answer as a note (on a thread).
     pub(super) fn keep_note(&mut self) {
         let Some(dir) = self.notes_dir() else {
-            self.say(tr("Une fenêtre d'invité ne garde pas de notes."));
+            self.say(tr("Une fenêtre d’invité ne garde pas de notes."));
             return;
         };
         let Some((asked, answer, sources, by)) = self.assistant.as_ref().and_then(|a| a.last_exchange()) else { return };
@@ -60,7 +60,7 @@ impl Sanaga {
         let Some(dir) = self.notes_dir() else {
             super::pages::centered_column(ui, |ui| {
                 super::pages::page_title(ui, th, tr("Notes"));
-                ui.label(RichText::new(tr("Une fenêtre d'invité ne garde pas de notes.")).color(th.sub));
+                ui.label(RichText::new(tr("Une fenêtre d’invité ne garde pas de notes.")).color(th.sub));
             });
             return;
         };
@@ -97,17 +97,17 @@ impl Sanaga {
                         ui.spinner();
                     }
                     Some("") => {
-                        ui.label(RichText::new(tr("Cette note n'existe plus.")).color(th.sub));
+                        ui.label(RichText::new(tr("Cette note n’existe plus.")).color(th.sub));
                     }
                     Some(text) => {
                         ui.horizontal(|ui| {
                             if ui.button(tr("Copier")).clicked() {
                                 copy = Some(text.to_string());
                             }
-                            if ui.button(tr("Poursuivre avec l'assistant")).clicked() {
+                            if ui.button(tr("Poursuivre avec l’assistant")).clicked() {
                                 go_on = Some((name.clone(), text.to_string()));
                             }
-                            if ui.button(tr("Ouvrir comme page à imprimer")).on_hover_text(tr("La note devient une page : Ctrl+P l'imprime ou l'enregistre en PDF.")).clicked() {
+                            if ui.button(tr("Ouvrir comme page à imprimer")).on_hover_text(tr("La note devient une page : Ctrl+P l’imprime ou l’enregistre en PDF.")).clicked() {
                                 print = Some((name.clone(), text.to_string()));
                             }
                             if super::chrome::confirm_button(ui, ("note", name), tr("Supprimer")) {
@@ -136,7 +136,7 @@ impl Sanaga {
                 super::pages::page_title(ui, th, tr("Notes"));
                 ui.add(
                     egui::Label::new(
-                        RichText::new(tr("Les réponses de l'assistant que vous avez gardées. Ce sont des fichiers texte dans le dossier du profil : ils restent lisibles sans Sanaga."))
+                        RichText::new(tr("Les réponses de l’assistant que vous avez gardées. Ce sont des fichiers texte dans le dossier du profil : ils restent lisibles sans Sanaga."))
                             .size(14.0)
                             .color(th.sub),
                     )
@@ -148,7 +148,7 @@ impl Sanaga {
                         ui.spinner();
                     }
                     Some(list) if list.is_empty() => {
-                        ui.label(RichText::new(tr("Aucune note. Sous une réponse de l'assistant : « Garder comme note ».")).size(13.5).color(th.sub));
+                        ui.label(RichText::new(tr("Aucune note. Sous une réponse de l’assistant : « Garder comme note ».")).size(13.5).color(th.sub));
                     }
                     Some(list) => {
                         // (only the rows in view are laid out)
