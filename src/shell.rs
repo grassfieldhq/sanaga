@@ -277,6 +277,60 @@ fn host() -> Option<Rc<Host>> {
     HOST.with(|h| h.borrow().clone())
 }
 
+/// The mark password managers put on what they copy: clipboard histories
+/// (Grassfield's, KDE's Klipper…) keep nothing that carries it.
+const SECRET_MARK: &str = "x-kde-passwordManagerHint";
+
+/// The tab in front is a private one: what is copied from it carries the
+/// secret mark.
+static PRIVATE_FRONT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_private_front(on: bool) {
+    PRIVATE_FRONT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn private_front() -> bool {
+    PRIVATE_FRONT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `content` with the secret mark beside it.
+fn with_secret_mark(content: &gdk::ContentProvider) -> gdk::ContentProvider {
+    let mark = gdk::ContentProvider::for_bytes(SECRET_MARK, &gtk::glib::Bytes::from_static(b"secret"));
+    gdk::ContentProvider::new_union(&[content.clone(), mark])
+}
+
+/// How long a password stays in the clipboard.
+const SECRET_LASTS: Duration = Duration::from_secs(60);
+
+/// Copy a password: marked as a secret, so that no clipboard history keeps
+/// it, and gone from the clipboard after a minute (unless something else
+/// was copied meanwhile).
+pub fn copy_secret(text: &str) {
+    let Some(clipboard) = gdk::Display::default().map(|d| d.clipboard()) else { return };
+    let content = with_secret_mark(&gdk::ContentProvider::for_value(&text.to_value()));
+    if clipboard.set_content(Some(&content)).is_err() {
+        return;
+    }
+    gtk::glib::timeout_add_local_once(SECRET_LASTS, move || {
+        if clipboard.content().as_ref() == Some(&content) {
+            let _ = clipboard.set_content(None::<&gdk::ContentProvider>);
+        }
+    });
+}
+
+/// What a private tab's page puts in the clipboard gets the secret mark too
+/// (the engine copies by itself: the mark is added as soon as it has).
+fn mark_private_copies(clipboard: &gdk::Clipboard) {
+    clipboard.connect_changed(|c| {
+        if !private_front() || !c.is_local() || c.formats().contain_mime_type(SECRET_MARK) {
+            return;
+        }
+        if let Some(content) = c.content() {
+            let _ = c.set_content(Some(&with_secret_mark(&content)));
+        }
+    });
+}
+
 /// Is Sanaga running in its GTK window (so web pages can be shown)?
 pub fn active() -> bool {
     host().is_some()
@@ -1752,6 +1806,9 @@ fn open_window(urls: Vec<String>) -> Option<Rc<RefCell<Gui>>> {
     {
         let (gui, w) = (gui.clone(), waker.clone());
         area.connect_realize(move |area| {
+            // (the clipboard is the display's: one for all the windows)
+            static MARKED: std::sync::Once = std::sync::Once::new();
+            MARKED.call_once(|| mark_private_copies(&area.clipboard()));
             if std::env::var_os("SANAGA_DEBUG_GL").is_some() {
                 eprintln!("GL area realize");
             }
@@ -2266,6 +2323,9 @@ fn update(g: &mut Gui, area: &gtk::GLArea, input: &Rc<RefCell<Input>>, host: &Rc
     }
     for c in &out.commands {
         match c {
+            egui::OutputCommand::CopyText(t) if private_front() => {
+                let _ = area.clipboard().set_content(Some(&with_secret_mark(&gdk::ContentProvider::for_value(&t.to_value()))));
+            }
             egui::OutputCommand::CopyText(t) => area.clipboard().set_text(t),
             egui::OutputCommand::OpenUrl(u) => {
                 let _ = std::process::Command::new("xdg-open").arg(&u.url).spawn();

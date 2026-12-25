@@ -260,8 +260,8 @@ impl Sanaga {
             move || keyring::lookup(&profile, &site, &user),
             |app, pass| {
                 if let Some(p) = pass {
-                    app.ctx.copy_text(p);
-                    app.say(tr("Mot de passe copié."));
+                    crate::shell::copy_secret(&p);
+                    app.say(tr("Mot de passe copié : il quittera le presse-papiers dans une minute."));
                 }
             },
         );
