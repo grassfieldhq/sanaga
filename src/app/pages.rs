@@ -72,6 +72,17 @@ fn list_row(ui: &mut Ui, th: &Theme, url: &str, title: &str, meta: &str, go: &mu
     }
 }
 
+/// The name of a finished download: a link that opens it.
+pub(super) fn download_name(ui: &mut Ui, th: &Theme, name: &str, size: f32) -> egui::Response {
+    let r = ui.add(egui::Label::new(RichText::new(name).size(size).color(th.text)).selectable(false).sense(Sense::click()));
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Link, true, tf("Ouvrir {}", &[&name])));
+    if r.hovered() || r.has_focus() {
+        let y = r.rect.bottom() - 1.0;
+        ui.painter().hline(r.rect.x_range(), y, Stroke::new(1.0, th.text));
+    }
+    r.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 impl Sanaga {
     /// The history page: every visit, newest first, in groups of days.
     ///
@@ -226,6 +237,7 @@ impl Sanaga {
 
     pub(super) fn page_downloads(&mut self, ui: &mut Ui, th: &Theme) {
         let store = &self.store;
+        let mut open: Option<std::path::PathBuf> = None;
         centered_column(ui, |ui| {
             page_title(ui, th, tr("Téléchargements"));
             // the downloads under way: how far each one is, and a way to
@@ -271,15 +283,19 @@ impl Sanaga {
                         let (r, _) = ui.allocate_exact_size(vec2(22.0, 22.0), Sense::hover());
                         icons::paint(ui.painter(), r, Icon::Download, th.accent);
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(&d.name).size(14.0).color(th.text));
+                            if d.ok {
+                                if download_name(ui, th, &d.name, 14.0).clicked() {
+                                    open = Some(d.path.clone());
+                                }
+                            } else {
+                                ui.label(RichText::new(&d.name).size(14.0).color(th.text));
+                            }
                             let s = if d.ok { format!("{} · {} · {}", net::human_bytes(d.bytes), store::relative_time(d.time), d.path.display()) } else { tf("Échec : {}", &[&d.error]) };
                             ui.label(RichText::new(s).size(12.0).color(th.sub));
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if d.ok && ui.button(tr("Afficher dans le dossier")).clicked() {
-                                if let Some(dir) = d.path.parent() {
-                                    let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
-                                }
+                                crate::desktop::show_file(&d.path);
                             }
                         });
                     });
@@ -287,6 +303,23 @@ impl Sanaga {
                 ui.add_space(6.0);
             }
         });
+        if let Some(path) = open {
+            self.open_download(&path);
+        }
+    }
+
+    /// A finished download was clicked: it opens, in the app for its kind (a
+    /// program is shown in its folder instead: nothing downloaded runs at a
+    /// click).
+    pub(super) fn open_download(&mut self, path: &std::path::Path) {
+        if !path.exists() {
+            let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            self.say(&tf("« {} » n’est plus à sa place : le fichier a été déplacé ou supprimé.", &[&name]));
+        } else if crate::guard::opens_on_click(path) {
+            crate::desktop::open_file(path);
+        } else {
+            crate::desktop::show_file(path);
+        }
     }
 
     /// `sanaga://activity`: what Sanaga uses right now, process by process,

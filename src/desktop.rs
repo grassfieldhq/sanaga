@@ -6,7 +6,7 @@ use eframe::egui::{self, pos2, Rect};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -301,6 +301,48 @@ pub fn toggle_maximize(ctx: &egui::Context) {
         }
     }
     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(now));
+}
+
+/// Open a file with the app chosen for its kind.
+pub fn open_file(path: &std::path::Path) {
+    let _ = Command::new("xdg-open").arg(path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+}
+
+/// Show a file in the file manager, chosen in its folder (the freedesktop
+/// FileManager1 service: Files, Nautilus, Dolphin…); where none answers, its
+/// folder opens.
+pub fn show_file(path: &std::path::Path) {
+    use gtk::glib::prelude::*;
+    let folder = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| path.to_path_buf());
+    let uri = gtk::gio::prelude::FileExt::uri(&gtk::gio::File::for_path(path)).to_string();
+    gtk::gio::bus_get(gtk::gio::BusType::Session, None::<&gtk::gio::Cancellable>, move |bus| {
+        let Ok(bus) = bus else { return open_file(&folder) };
+        bus.call(
+            Some("org.freedesktop.FileManager1"),
+            "/org/freedesktop/FileManager1",
+            "org.freedesktop.FileManager1",
+            "ShowItems",
+            Some(&(vec![uri], "").to_variant()),
+            None,
+            gtk::gio::DBusCallFlags::NONE,
+            20_000,
+            None::<&gtk::gio::Cancellable>,
+            move |answer| {
+                if answer.is_err() {
+                    open_file(&folder);
+                }
+            },
+        );
+    });
+}
+
+/// The system's settings, where the date and the time are set.
+pub fn open_date_settings() {
+    for (program, args) in [("grassfield-settings", &["--section=datetime"][..]), ("gnome-control-center", &["datetime"]), ("systemsettings", &["kcm_clock"]), ("cinnamon-settings", &["calendar"])] {
+        if Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok() {
+            return;
+        }
+    }
 }
 
 /// Minimise button: put the window away.

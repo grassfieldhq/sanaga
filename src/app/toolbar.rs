@@ -453,7 +453,7 @@ impl Sanaga {
                 self.open_tab("sanaga://newtab", false);
             }
         }
-        if self.tb("downloads") && !self.store.downloads.is_empty() {
+        if self.tb("downloads") && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0) {
             let dl = slot_r(&mut rx, 36.0);
             if tool(ui, dl, Icon::Download, true, false, th, tr("Téléchargements (Ctrl+J)")).clicked() {
                 self.open_tab("sanaga://downloads", false);

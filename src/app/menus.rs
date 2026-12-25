@@ -193,15 +193,41 @@ impl Sanaga {
     pub(super) fn downloads_panel(&mut self, ui: &mut Ui, th: &Theme) {
         let mut close = false;
         let mut show_all = false;
+        let mut open: Option<std::path::PathBuf> = None;
+        let running = crate::page::running_downloads();
+        if !running.is_empty() {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+        }
         ui.horizontal_centered(|ui| {
             ui.add_space(10.0);
-            for d in self.store.downloads.iter().rev().take(4) {
+            // the ones under way first: how far each is
+            for d in running.iter().rev().take(2) {
+                Frame::new().fill(th.card).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
+                        icons::paint(ui.painter(), r, Icon::Download, th.accent);
+                        ui.vertical(|ui| {
+                            let name = d.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                            ui.label(RichText::new(name).size(12.5).color(th.text));
+                            let s = if d.total > 0 { tf("{} sur {}", &[&net::human_bytes(d.received), &net::human_bytes(d.total)]) } else { net::human_bytes(d.received) };
+                            ui.label(RichText::new(s).size(11.0).color(th.sub));
+                        });
+                    });
+                });
+            }
+            for d in self.store.downloads.iter().rev().take(4 - running.len().min(2)) {
                 Frame::new().fill(th.card).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
                         icons::paint(ui.painter(), r, Icon::Download, if d.ok { th.accent } else { Color32::from_rgb(0xD0, 0x40, 0x30) });
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(&d.name).size(12.5).color(th.text));
+                            if d.ok {
+                                if super::pages::download_name(ui, th, &d.name, 12.5).clicked() {
+                                    open = Some(d.path.clone());
+                                }
+                            } else {
+                                ui.label(RichText::new(&d.name).size(12.5).color(th.text));
+                            }
                             let s = if d.ok { net::human_bytes(d.bytes) } else { tf("Échec : {}", &[&d.error]) };
                             ui.label(RichText::new(s).size(11.0).color(th.sub));
                         });
@@ -218,6 +244,9 @@ impl Sanaga {
                 }
             });
         });
+        if let Some(path) = open {
+            self.open_download(&path);
+        }
         if close {
             self.downloads_bar = false;
         }

@@ -1932,11 +1932,14 @@ impl Sanaga {
         if self.guest {
             return;
         }
-        let downloads = std::mem::take(&mut self.store.downloads);
+        // (a private tab's downloads are in this window's memory only)
+        let mut private = std::mem::take(&mut self.store.downloads);
+        private.retain(|d| d.private);
         let profile = self.store.profile.clone();
         self.store.settle_history(true);
         self.store = Store::load_profile(&profile);
-        self.store.downloads = downloads;
+        self.store.downloads.append(&mut private);
+        self.store.downloads.sort_by_key(|d| d.time);
         self.store.first_run = false;
         crate::i18n::set_language(&self.store.settings.language);
         self.applied_dark = None;
@@ -2394,7 +2397,7 @@ impl Sanaga {
                 self.find_bar(ui, &th);
             });
         }
-        if self.downloads_bar && !self.store.downloads.is_empty() {
+        if self.downloads_bar && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0) {
             egui::Panel::bottom("downloads").exact_size(50.0).frame(Frame::NONE.fill(th.toolbar).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.downloads_panel(ui, &th);
             });
