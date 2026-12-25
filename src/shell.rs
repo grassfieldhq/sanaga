@@ -343,13 +343,27 @@ fn apply_insets(w: &impl IsA<gtk::Widget>, [l, t, r, b]: [i32; 4]) {
     w.set_margin_bottom(b);
 }
 
-/// Put a web page into the window, over the page area.
+/// The name of the box each page is in.
+const PLACE: &str = "page-place";
+
+/// Put a web page into the window, over the page area: in a box of its own,
+/// which holds its distances from the window's edges. (The engine tells the
+/// input method where the caret is by adding the view's place in its
+/// parent, and GTK adds it too: with the distances on the view itself, the
+/// Japanese or Chinese suggestions opened too low by the height of the bars.
+/// In its box, the view is at 0, 0.)
 pub fn attach(view: &webkit6::WebView) {
     let Some(h) = host() else { return };
     view.set_halign(gtk::Align::Fill);
     view.set_valign(gtk::Align::Fill);
-    apply_insets(view, h.insets.get());
-    h.overlay.add_overlay(view);
+    view.set_hexpand(true);
+    view.set_vexpand(true);
+    let place = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    place.set_widget_name(PLACE);
+    place.append(view);
+    view.bind_property("visible", &place, "visible").sync_create().build();
+    apply_insets(&place, h.insets.get());
+    h.overlay.add_overlay(&place);
     raise_overlays(&h);
     watch_gestures(view, Rc::downgrade(&h));
 }
@@ -361,7 +375,7 @@ pub fn attach(view: &webkit6::WebView) {
 fn raise_overlays(h: &Host) {
     let first_above = h.device_frame.upcast_ref::<gtk::Widget>();
     for c in children(&h.overlay) {
-        if c.is::<webkit6::WebView>() && c.prev_sibling().is_some_and(|p| !p.is::<webkit6::WebView>() && p != *h.area.upcast_ref::<gtk::Widget>()) {
+        if c.widget_name() == PLACE && c.prev_sibling().is_some_and(|p| p.widget_name() != PLACE && p != *h.area.upcast_ref::<gtk::Widget>()) {
             c.insert_before(&h.overlay, Some(first_above));
         }
     }
@@ -585,8 +599,21 @@ fn show_swipe(h: &Host, dir: i32, progress: f64) {
 /// One page's own place (split view: two pages side by side), as
 /// distances from the window's edges.
 pub fn place_view(view: &webkit6::WebView, insets: [i32; 4]) {
-    if [view.margin_start(), view.margin_top(), view.margin_end(), view.margin_bottom()] != insets {
-        apply_insets(view, insets);
+    let Some(place) = view.parent().filter(|p| p.widget_name() == PLACE) else { return };
+    if [place.margin_start(), place.margin_top(), place.margin_end(), place.margin_bottom()] != insets {
+        apply_insets(&place, insets);
+    }
+}
+
+/// The page leaves the window.
+pub fn detach(view: &webkit6::WebView) {
+    let Some(parent) = view.parent() else { return };
+    match (parent.downcast_ref::<gtk::Box>(), parent.parent().and_downcast::<gtk::Overlay>()) {
+        (Some(place), Some(overlay)) if place.widget_name() == PLACE => {
+            overlay.remove_overlay(place);
+            place.remove(view);
+        }
+        _ => view.unparent(),
     }
 }
 

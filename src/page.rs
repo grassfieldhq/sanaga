@@ -2591,11 +2591,7 @@ impl PageView {
 impl Drop for PageView {
     fn drop(&mut self) {
         // the page leaves the window (and its engine process ends)
-        if let Some(o) = self.view.parent().and_then(|p| p.downcast::<gtk::Overlay>().ok()) {
-            o.remove_overlay(&self.view);
-        } else if self.view.parent().is_some() {
-            self.view.unparent();
-        }
+        crate::shell::detach(&self.view);
         // (the engine keeps a closed page's process around: ending it
         // gives the memory back at once — unless another page lives in it)
         if alone_in_its_process(&self.view) {
