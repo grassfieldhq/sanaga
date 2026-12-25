@@ -288,6 +288,15 @@ pub fn toggle_fullscreen(ctx: &egui::Context, on: bool) {
 }
 
 pub fn toggle_maximize(ctx: &egui::Context) {
+    // (a Grassfield session has a zoom of its own, with its margins: the
+    // ordinary request of a window asks for it, as every app's does —
+    // Hyprland's own mode filled the screen to its edges, and hid the
+    // windows behind from the Overview)
+    if crate::system_look::grassfield() {
+        let on = ctx.input(|i| i.viewport().maximized == Some(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!on));
+        return;
+    }
     let now = !MAXIMIZED.load(Ordering::SeqCst);
     MAXIMIZED.store(now, Ordering::SeqCst);
     if let Some(sock) = hypr_socket() {

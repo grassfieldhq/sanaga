@@ -131,6 +131,12 @@ fn local_hour() -> u32 {
     gtk::glib::DateTime::now_local().map(|d| d.hour() as u32).unwrap_or(12)
 }
 
+/// Is this a Grassfield session?
+pub fn grassfield() -> bool {
+    static IS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *IS.get_or_init(|| std::env::var("GRASSFIELD_SESSION").as_deref() == Ok("1"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
