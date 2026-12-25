@@ -21,7 +21,6 @@ Aucun mot de passe enregistré pour l’instant.⟂No saved passwords yet.⟂Aú
 Supprimer⟂Delete⟂Eliminar⟂Eliminar⟂Löschen
 Copier⟂Copy⟂Copiar⟂Copiar⟂Kopieren
 Afficher⟂Show⟂Mostrar⟂Mostrar⟂Anzeigen
-Mot de passe copié.⟂Password copied.⟂Contraseña copiada.⟂Palavra-passe copiada.⟂Passwort kopiert.
 Extensions⟂Extensions⟂Extensiones⟂Extensões⟂Erweiterungen
 Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent aux nouveaux onglets.⟂Extensions add features to web pages. Changes apply to new tabs.⟂Las extensiones añaden funciones a las páginas web. Los cambios se aplican a las pestañas nuevas.⟂As extensões acrescentam funções às páginas web. As alterações aplicam-se aos novos separadores.⟂Erweiterungen fügen Webseiten Funktionen hinzu. Änderungen gelten für neue Tabs.
 Tous les sites⟂All sites⟂Todos los sitios⟂Todos os sites⟂Alle Websites
@@ -165,7 +164,7 @@ Gérer les profils⟂Manage profiles⟂Gestionar perfiles⟂Gerir perfis⟂Profi
 Gérer les extensions (bloqueur de publicités, mode sombre…)⟂Manage extensions (ad blocker, dark mode…)⟂Gestionar extensiones (bloqueador de anuncios, modo oscuro…)⟂Gerir extensões (bloqueador de anúncios, modo escuro…)⟂Erweiterungen verwalten (Werbeblocker, Dunkelmodus…)
 Confidentialité⟂Privacy⟂Privacidad⟂Privacidade⟂Datenschutz
 Empêcher le suivi intersites⟂Prevent cross-site tracking⟂Evitar el rastreo entre sitios⟂Impedir o rastreio entre sites⟂Websiteübergreifendes Tracking verhindern
-Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre (comme dans Safari). Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.⟂Ad trackers can no longer follow you from site to site (as in Safari). The Privacy Report on the start page shows the ones kept away. Applies to new tabs.⟂Los rastreadores publicitarios ya no pueden seguirte de un sitio a otro (como en Safari). El Informe de privacidad de la página de inicio muestra los que se mantuvieron alejados. Se aplica a las pestañas nuevas.⟂Os rastreadores publicitários deixam de o seguir de site em site (como no Safari). O Relatório de privacidade da página inicial mostra os que foram afastados. Aplica-se aos novos separadores.⟂Werbetracker können Ihnen nicht mehr von Website zu Website folgen (wie in Safari). Der Datenschutzbericht auf der Startseite zeigt die ferngehaltenen. Gilt für neue Tabs.
+Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre. Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.⟂Ad trackers can no longer follow you from site to site. The Privacy Report on the start page shows the ones kept away. Applies to new tabs.⟂Los rastreadores publicitarios ya no pueden seguirte de un sitio a otro. El Informe de privacidad de la página de inicio muestra los que se mantuvieron alejados. Se aplica a las pestañas nuevas.⟂Os rastreadores publicitários deixam de o seguir de site em site. O Relatório de privacidade da página inicial mostra os que foram afastados. Aplica-se aos novos separadores.⟂Werbetracker können Ihnen nicht mehr von Website zu Website folgen. Der Datenschutzbericht auf der Startseite zeigt die ferngehaltenen. Gilt für neue Tabs.
 Avec le moteur Sanaga Léger, aucun script n’est exécuté : pas de publicités, pas de traceurs.⟂With the Sanaga Light engine, no scripts run: no ads, no trackers.⟂Con el motor Sanaga Ligero no se ejecuta ningún script: sin anuncios ni rastreadores.⟂Com o motor Sanaga Leve, nenhum script é executado: sem anúncios, sem rastreadores.⟂Mit der Engine Sanaga Leicht laufen keine Skripte: keine Werbung, keine Tracker.
 Effacer l’historique de navigation⟂Clear browsing history⟂Borrar historial de navegación⟂Limpar histórico de navegação⟂Browserverlauf löschen
 Mémoire utilisée⟂Memory used⟂Memoria usada⟂Memória usada⟂Belegter Speicher
@@ -175,7 +174,7 @@ Images en mémoire⟂Images in memory⟂Imágenes en memoria⟂Imagens em memór
 Pages chargées depuis le démarrage⟂Pages loaded since start⟂Páginas cargadas desde el inicio⟂Páginas carregadas desde o arranque⟂Seit dem Start geladene Seiten
 Données téléchargées⟂Data downloaded⟂Datos descargados⟂Dados transferidos⟂Heruntergeladene Daten
 Version {} · navigateur léger⟂Version {} · light browser⟂Versión {} · navegador ligero⟂Versão {} · navegador leve⟂Version {} · leichter Browser
-Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.⟂Sanaga shows sites with WebKit, a mature web engine (the one in Safari and GNOME Web). To save even more, the Sanaga Light engine (in Settings) shows the essentials of pages without JavaScript, using very little memory. The memory shown includes the engine's processes.⟂Sanaga muestra los sitios con WebKit, un motor web maduro (el de Safari y GNOME Web). Para ahorrar más, el motor Sanaga Ligero (en Ajustes) muestra lo esencial de las páginas sin JavaScript y con muy poca memoria. La memoria indicada incluye los procesos del motor.⟂O Sanaga mostra os sites com o WebKit, um motor web maduro (o do Safari e do GNOME Web). Para poupar mais, o motor Sanaga Leve (nas Definições) mostra o essencial das páginas sem JavaScript, com muito pouca memória. A memória indicada inclui os processos do motor.⟂Sanaga zeigt Websites mit WebKit an, einer ausgereiften Web-Engine (der von Safari und GNOME Web). Um noch mehr zu sparen, zeigt die Engine Sanaga Leicht (in den Einstellungen) das Wesentliche der Seiten ohne JavaScript und mit sehr wenig Speicher. Der angezeigte Speicher umfasst die Prozesse der Engine.
+Sanaga affiche les sites avec WebKit, un moteur web mature. Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.⟂Sanaga shows sites with WebKit, a mature web engine. To save even more, the Sanaga Light engine (in Settings) shows the essentials of pages without JavaScript, using very little memory. The memory shown includes the engine's processes.⟂Sanaga muestra los sitios con WebKit, un motor web maduro. Para ahorrar más, el motor Sanaga Ligero (en Ajustes) muestra lo esencial de las páginas sin JavaScript y con muy poca memoria. La memoria indicada incluye los procesos del motor.⟂O Sanaga mostra os sites com o WebKit, um motor web maduro. Para poupar mais, o motor Sanaga Leve (nas Definições) mostra o essencial das páginas sem JavaScript, com muito pouca memória. A memória indicada inclui os processos do motor.⟂Sanaga zeigt Websites mit WebKit an, einer ausgereiften Web-Engine. Um noch mehr zu sparen, zeigt die Engine Sanaga Leicht (in den Einstellungen) das Wesentliche der Seiten ohne JavaScript und mit sehr wenig Speicher. Der angezeigte Speicher umfasst die Prozesse der Engine.
 Revoir la page de bienvenue⟂See the welcome page again⟂Ver de nuevo la página de bienvenida⟂Rever a página de boas-vindas⟂Willkommensseite erneut anzeigen
 Page non chargée⟂Page not loaded⟂Página no cargada⟂Página não carregada⟂Seite nicht geladen
 Impossible d’accéder à ce site⟂This site can't be reached⟂No se puede acceder a este sitio⟂Não é possível aceder a este site⟂Diese Website ist nicht erreichbar
@@ -240,7 +239,7 @@ Sanaga empêche les traceurs de vous suivre⟂Sanaga stops trackers from followi
 d’un site à l’autre. Aucun repéré pour l’instant.⟂from site to site. None spotted so far.⟂de un sitio a otro. Ninguno detectado por ahora.⟂de site em site. Nenhum detetado até agora.⟂von Website zu Website zu folgen. Bisher keine entdeckt.
 Traceurs empêchés de vous profiler : {}⟂Trackers prevented from profiling you: {}⟂Rastreadores que no pudieron perfilarte: {}⟂Rastreadores impedidos de traçar o seu perfil: {}⟂Am Profiling gehinderte Tracker: {}
 Le plus présent : {} (sites : {})⟂Most seen: {} (sites: {})⟂El más presente: {} (sitios: {})⟂O mais presente: {} (sites: {})⟂Am häufigsten: {} (Websites: {})
-Rapport de sobriété⟂Sobriety Report⟂Informe de sobriedad⟂Relatório de sobriedade⟂Sparsamkeitsbericht
+Rapport de sobriété⟂Savings Report⟂Informe de sobriedad⟂Relatório de sobriedade⟂Sparsamkeitsbericht
 Terminer⟂Done⟂Listo⟂Concluir⟂Fertig
 Personnaliser la page d’accueil⟂Customise start page⟂Personalizar la página de inicio⟂Personalizar a página inicial⟂Startseite anpassen
 Barre des favoris⟂Favourites bar⟂Barra de favoritos⟂Barra de favoritos⟂Favoritenleiste
@@ -374,7 +373,7 @@ Quitter le mode taille d’écran (Ctrl+Maj+M)⟂Leave screen size mode (Ctrl+Sh
 Ctrl+Maj+I⟂Ctrl+Shift+I⟂Ctrl+Mayús+I⟂Ctrl+Shift+I⟂Strg+Umschalt+I
 Taille d’écran (téléphone, tablette…)⟂Screen size (phone, tablet…)⟂Tamaño de pantalla (teléfono, tableta…)⟂Tamanho do ecrã (telemóvel, tablet…)⟂Bildschirmgröße (Telefon, Tablet…)
 Ctrl+Maj+M⟂Ctrl+Shift+M⟂Ctrl+Mayús+M⟂Ctrl+Shift+M⟂Strg+Umschalt+M
-Personnaliser la barre d’outils…⟂Customize toolbar…⟂Personalizar la barra de herramientas…⟂Personalizar a barra de ferramentas…⟂Symbolleiste anpassen…
+Personnaliser la barre d’outils…⟂Customise toolbar…⟂Personalizar la barra de herramientas…⟂Personalizar a barra de ferramentas…⟂Symbolleiste anpassen…
 Source de {}⟂Source of {}⟂Código fuente de {}⟂Código-fonte de {}⟂Quelltext von {}
 Boutons de la barre d’outils (aussi : clic droit sur la barre d’outils)⟂Toolbar buttons (also: right-click the toolbar)⟂Botones de la barra de herramientas (también: clic derecho en la barra)⟂Botões da barra de ferramentas (também: clique direito na barra)⟂Symbolleisten-Schaltflächen (auch: Rechtsklick auf die Symbolleiste)
 Retour à la ligne⟂Line wrap⟂Ajuste de línea⟂Quebra de linha⟂Zeilenumbruch
@@ -399,7 +398,7 @@ Précédent⟂Back⟂Atrás⟂Retroceder⟂Zurück
 Suivant⟂Forward⟂Adelante⟂Avançar⟂Vorwärts
 Actualiser, à côté de Suivant (comme Chrome)⟂Reload, next to Forward (like Chrome)⟂Recargar, junto a Adelante (como Chrome)⟂Recarregar, junto a Avançar (como o Chrome)⟂Neu laden, neben Vorwärts (wie Chrome)
 Accueil⟂Home⟂Inicio⟂Página inicial⟂Startseite
-Étoile des favoris, dans la barre d’adresse⟂Bookmark star, in the address bar⟂Estrella de marcadores, en la barra de direcciones⟂Estrela de favoritos, na barra de endereço⟂Lesezeichen-Stern, in der Adressleiste
+Étoile des favoris, dans la barre d’adresse⟂Favourites star, in the address bar⟂Estrella de marcadores, en la barra de direcciones⟂Estrela de favoritos, na barra de endereço⟂Lesezeichen-Stern, in der Adressleiste
 Lecteur, dans la barre d’adresse⟂Reader, in the address bar⟂Lector, en la barra de direcciones⟂Leitor, na barra de endereço⟂Leser, in der Adressleiste
 Actualiser, dans la barre d’adresse⟂Reload, in the address bar⟂Recargar, en la barra de direcciones⟂Recarregar, na barra de endereço⟂Neu laden, in der Adressleiste
 Imprimer⟂Print⟂Imprimir⟂Imprimir⟂Drucken
@@ -708,7 +707,6 @@ Un navigateur rapide, léger et respectueux. Quelques choix et c’est parti.⟂
 Votre style⟂Your style⟂Tu estilo⟂O seu estilo⟂Ihr Stil
 Clair, sombre, ou comme le reste de l’ordinateur — et votre couleur.⟂Light, dark, or like the rest of the computer — and your colour.⟂Claro, oscuro o como el resto del ordenador, y tu color.⟂Claro, escuro ou como o resto do computador — e a sua cor.⟂Hell, dunkel oder wie der Rest des Computers — und Ihre Farbe.
 Où mettre les onglets ?⟂Where should the tabs go?⟂¿Dónde van las pestañas?⟂Onde ficam os separadores?⟂Wo sollen die Tabs hin?
-En haut comme Safari, ou sur le côté pour en garder beaucoup.⟂On top like Safari, or on the side to keep many.⟂Arriba como Safari, o al lado para tener muchas.⟂Em cima como o Safari, ou de lado para ter muitos.⟂Oben wie bei Safari oder seitlich für viele Tabs.
 Votre vie privée⟂Your privacy⟂Tu privacidad⟂A sua privacidade⟂Ihre Privatsphäre
 Sanaga n’envoie rien à personne. Choisissez vos protections.⟂Sanaga sends nothing to anyone. Choose your protections.⟂Sanaga no envía nada a nadie. Elige tus protecciones.⟂O Sanaga não envia nada a ninguém. Escolha as suas proteções.⟂Sanaga sendet niemandem etwas. Wählen Sie Ihren Schutz.
 Retrouvez vos affaires⟂Bring your things⟂Recupera tus cosas⟂Recupere as suas coisas⟂Holen Sie Ihre Daten
@@ -859,7 +857,6 @@ sans ses polices⟂without its fonts⟂sin sus fuentes⟂sem os seus tipos de le
 sombre⟂dark⟂oscuro⟂escuro⟂dunkel
 sans bandeaux collants⟂no sticky bars⟂sin barras fijas⟂sem barras fixas⟂ohne fixierte Leisten
 copie débloquée⟂copy unlocked⟂copia desbloqueada⟂cópia desbloqueada⟂Kopieren freigegeben
-{} élément(s) retiré(s)⟂{} element(s) removed⟂{} elemento(s) quitado(s)⟂{} elemento(s) removido(s)⟂{} Element(e) entfernt
 Remettre les réglages par défaut⟂Reset to default settings⟂Restablecer los ajustes predeterminados⟂Repor as definições predefinidas⟂Auf Standardeinstellungen zurücksetzen
 JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…⟂JavaScript, fonts, blocker, dark mode, font, removed elements: site by site. Right-click in a page › Settings for this website…⟂JavaScript, fuentes, bloqueador, modo oscuro, tipo de letra, elementos quitados: sitio por sitio. Clic derecho en una página › Ajustes de este sitio…⟂JavaScript, tipos de letra, bloqueador, modo escuro, fonte, elementos removidos: site a site. Clique direito numa página › Definições deste site…⟂JavaScript, Schriften, Blocker, Dunkelmodus, Schriftart, entfernte Elemente: Website für Website. Rechtsklick in einer Seite › Einstellungen für diese Website…
 Installer une extension⟂Install an extension⟂Instalar una extensión⟂Instalar uma extensão⟂Erweiterung installieren
@@ -1092,7 +1089,6 @@ Activité⟂Activity⟂Actividad⟂Atividade⟂Aktivität
 L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.⟂The side-by-side mobile preview shows a web page: open one first.⟂La vista previa móvil lado a lado muestra una página web: abra una primero.⟂A pré-visualização móvel lado a lado mostra uma página web: abra uma primeiro.⟂Die mobile Vorschau nebeneinander zeigt eine Webseite: Öffnen Sie zuerst eine.
 La vue partagée montre deux pages web : ouvrez-en une d’abord.⟂Split view shows two web pages: open one first.⟂La vista dividida muestra dos páginas web: abra una primero.⟂A vista dividida mostra duas páginas web: abra uma primeiro.⟂Die geteilte Ansicht zeigt zwei Webseiten: Öffnen Sie zuerst eine.
 Ouvrez une deuxième page web pour la vue partagée.⟂Open a second web page for the split view.⟂Abra una segunda página web para la vista dividida.⟂Abra uma segunda página web para a vista dividida.⟂Öffnen Sie eine zweite Webseite für die geteilte Ansicht.
-{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)⟂{} of memory · {} % of one core · {} page(s) running out of {} tab(s)⟂{} de memoria · {} % de un núcleo · {} página(s) en curso de {} pestaña(s)⟂{} de memória · {} % de um núcleo · {} página(s) em curso em {} separador(es)⟂{} Speicher · {} % eines Kerns · {} laufende Seite(n) bei {} Tab(s)
 Processus⟂Processes⟂Procesos⟂Processos⟂Prozesse
 Interface de Sanaga⟂Sanaga's interface⟂Interfaz de Sanaga⟂Interface do Sanaga⟂Sanagas Oberfläche
 Réseau⟂Network⟂Red⟂Rede⟂Netzwerk
@@ -1104,7 +1100,6 @@ affiché⟂shown⟂mostrada⟂mostrado⟂angezeigt
 en cours · son⟂running · sound⟂en curso · sonido⟂em curso · som⟂läuft · Ton
 en cours⟂running⟂en curso⟂em curso⟂läuft
 Mettre en veille⟂Put to sleep⟂Poner en reposo⟂Pôr em repouso⟂In den Ruhezustand
-Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.⟂Sanaga stopped unexpectedly. {} tab(s) can be reopened.⟂Sanaga se detuvo de forma inesperada. Se pueden reabrir {} pestaña(s).⟂O Sanaga parou inesperadamente. {} separador(es) podem ser reabertos.⟂Sanaga wurde unerwartet beendet. {} Tab(s) können wieder geöffnet werden.
 Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.⟂Sanaga stopped unexpectedly. Your tabs are back.⟂Sanaga se detuvo de forma inesperada. Sus pestañas han vuelto.⟂O Sanaga parou inesperadamente. Os seus separadores voltaram.⟂Sanaga wurde unerwartet beendet. Ihre Tabs sind wieder da.
 Voir le rapport⟂View the report⟂Ver el informe⟂Ver o relatório⟂Bericht ansehen
 Rouvrir les onglets⟂Reopen the tabs⟂Reabrir las pestañas⟂Reabrir os separadores⟂Tabs wieder öffnen
@@ -1452,8 +1447,8 @@ Résultat suivant⟂Next match⟂Resultado siguiente⟂Resultado seguinte⟂Näc
 Résultat précédent⟂Previous match⟂Resultado anterior⟂Resultado anterior⟂Vorheriger Treffer
 Présentation⟂View⟂Ver⟂Ver⟂Darstellung
 Taille réelle⟂Actual size⟂Tamaño real⟂Tamanho real⟂Originalgröße
-Ajouter cette page aux favoris⟂Add this page to bookmarks⟂Añadir esta página a favoritos⟂Adicionar esta página aos favoritos⟂Diese Seite zu den Lesezeichen hinzufügen
-Tous les favoris⟂All bookmarks⟂Todos los favoritos⟂Todos os favoritos⟂Alle Lesezeichen
+Ajouter cette page aux favoris⟂Add this page to favourites⟂Añadir esta página a favoritos⟂Adicionar esta página aos favoritos⟂Diese Seite zu den Lesezeichen hinzufügen
+Tous les favoris⟂All favourites⟂Todos los favoritos⟂Todos os favoritos⟂Alle Lesezeichen
 Onglet suivant⟂Next tab⟂Pestaña siguiente⟂Separador seguinte⟂Nächster Tab
 Onglet précédent⟂Previous tab⟂Pestaña anterior⟂Separador anterior⟂Vorheriger Tab
 Dupliquer l’onglet⟂Duplicate tab⟂Duplicar pestaña⟂Duplicar separador⟂Tab duplizieren
@@ -1462,3 +1457,42 @@ Outils⟂Tools⟂Herramientas⟂Ferramentas⟂Werkzeuge
 Annuler la modification⟂Undo⟂Deshacer⟂Anular⟂Widerrufen
 Rétablir la modification⟂Redo⟂Rehacer⟂Refazer⟂Wiederholen
 Fleuve⟂River⟂Río⟂Rio⟂Fluss
+Mot de passe copié : il quittera le presse-papiers dans une minute.⟂Password copied: it leaves the clipboard in a minute.⟂Contraseña copiada: saldrá del portapapeles en un minuto.⟂Palavra-passe copiada: sai da área de transferência dentro de um minuto.⟂Passwort kopiert: Es verlässt die Zwischenablage in einer Minute.
+« {} » n’est plus à sa place : le fichier a été déplacé ou supprimé.⟂“{}” is no longer there: the file was moved or deleted.⟂«{}» ya no está en su sitio: el archivo se movió o se eliminó.⟂«{}» já não está no seu lugar: o ficheiro foi movido ou apagado.⟂„{}“ ist nicht mehr da: Die Datei wurde verschoben oder gelöscht.
+La date de cet ordinateur est fausse⟂This computer's date is wrong⟂La fecha de este ordenador es incorrecta⟂A data deste computador está errada⟂Das Datum dieses Computers ist falsch
+Cet ordinateur croit être le {}. Tant que sa date n’est pas juste, aucun site ne peut prouver qui il est : ce n’est pas {} qui est en cause.⟂This computer believes it is {}. Until its date is right, no site can prove who it is: {} is not to blame.⟂Este ordenador cree que hoy es {}. Mientras su fecha no sea correcta, ningún sitio puede demostrar quién es: el problema no es {}.⟂Este computador julga que hoje é {}. Enquanto a sua data não estiver certa, nenhum site pode provar quem é: o problema não é {}.⟂Dieser Computer glaubt, es sei der {}. Solange sein Datum falsch ist, kann keine Website beweisen, wer sie ist: Es liegt nicht an {}.
+Réglez la date et l’heure, ou reliez l’ordinateur à Internet pour qu’il les règle tout seul.⟂Set the date and time, or connect the computer to the Internet so that it sets them by itself.⟂Ajusta la fecha y la hora, o conecta el ordenador a Internet para que las ajuste solo.⟂Acerte a data e a hora, ou ligue o computador à Internet para que as acerte sozinho.⟂Stelle Datum und Uhrzeit ein, oder verbinde den Computer mit dem Internet, damit er sie selbst einstellt.
+Si la date redevient fausse à chaque démarrage, la petite pile de la carte mère est usée.⟂If the date is wrong again at each start, the small battery on the motherboard is worn out.⟂Si la fecha vuelve a ser incorrecta en cada arranque, la pequeña pila de la placa base está gastada.⟂Se a data voltar a estar errada em cada arranque, a pequena pilha da placa-mãe está gasta.⟂Ist das Datum nach jedem Start wieder falsch, ist die kleine Batterie der Hauptplatine leer.
+Régler la date…⟂Set the Date…⟂Ajustar la fecha…⟂Acertar a data…⟂Datum einstellen…
+Celle de l’ordinateur ({})⟂The computer's ({})⟂El del ordenador ({})⟂O do computador ({})⟂Die des Computers ({})
+vos réglages⟂your settings⟂tus ajustes⟂as suas definições⟂deine Einstellungen
+vos favoris⟂your favourites⟂tus favoritos⟂os seus favoritos⟂deine Favoriten
+votre liste de lecture⟂your reading list⟂tu lista de lectura⟂a sua lista de leitura⟂deine Leseliste
+la liste de vos comptes⟂the list of your accounts⟂la lista de tus cuentas⟂a lista das suas contas⟂die Liste deiner Konten
+la liste de vos extensions⟂the list of your extensions⟂la lista de tus extensiones⟂a lista das suas extensões⟂die Liste deiner Erweiterungen
+la liste de vos téléchargements⟂the list of your downloads⟂la lista de tus descargas⟂a lista das suas transferências⟂die Liste deiner Downloads
+vos conteneurs⟂your containers⟂tus contenedores⟂os seus contentores⟂deine Container
+vos boutons⟂your buttons⟂tus botones⟂os seus botões⟂deine Schaltflächen
+vos choix pour certains sites⟂your choices for some sites⟂tus elecciones para algunos sitios⟂as suas escolhas para alguns sites⟂deine Auswahl für manche Websites
+Sanaga n’a pas pu lire {}. Rien n’est effacé, mais ce que vous y changez maintenant ne sera pas gardé.⟂Sanaga could not read {}. Nothing is erased, but what you change there now will not be kept.⟂Sanaga no pudo leer {}. No se ha borrado nada, pero lo que cambies ahí ahora no se guardará.⟂O Sanaga não conseguiu ler {}. Nada foi apagado, mas o que mudar aí agora não será guardado.⟂Sanaga konnte {} nicht lesen. Nichts ist gelöscht, aber was du dort jetzt änderst, wird nicht behalten.
+Ouvrir le dossier⟂Open the Folder⟂Abrir la carpeta⟂Abrir a pasta⟂Ordner öffnen
+{} To⟂{} TB⟂{} TB⟂{} TB⟂{} TB
+{} % d’un cœur⟂{}% of a core⟂{} % de un núcleo⟂{} % de um núcleo⟂{} % eines Kerns
+{} page en cours sur {}⟂{} page running out of {}⟂{} página en marcha de {}⟂{} página em curso de {}⟂{} von {} Seiten läuft
+{} pages en cours sur {}⟂{} pages running out of {}⟂{} páginas en marcha de {}⟂{} páginas em curso de {}⟂{} von {} Seiten laufen
+{} élément retiré⟂{} element removed⟂{} elemento quitado⟂{} elemento removido⟂{} Element entfernt
+{} éléments retirés⟂{} elements removed⟂{} elementos quitados⟂{} elementos removidos⟂{} Elemente entfernt
+Sanaga s’est arrêté de façon inattendue. {} onglet peut être rouvert.⟂Sanaga stopped unexpectedly. {} tab can be reopened.⟂Sanaga se detuvo de forma inesperada. Se puede reabrir {} pestaña.⟂O Sanaga parou inesperadamente. É possível reabrir {} separador.⟂Sanaga wurde unerwartet beendet. {} Tab kann wieder geöffnet werden.
+Sanaga s’est arrêté de façon inattendue. {} onglets peuvent être rouverts.⟂Sanaga stopped unexpectedly. {} tabs can be reopened.⟂Sanaga se detuvo de forma inesperada. Se pueden reabrir {} pestañas.⟂O Sanaga parou inesperadamente. É possível reabrir {} separadores.⟂Sanaga wurde unerwartet beendet. {} Tabs können wieder geöffnet werden.
+En haut, sur une ligne, ou sur le côté pour en garder beaucoup.⟂On top, in one row, or on the side to keep many.⟂Arriba, en una fila, o al lado para tener muchas.⟂Em cima, numa linha, ou de lado para ter muitos.⟂Oben in einer Reihe oder seitlich für viele Tabs.
+archive illisible⟂unreadable archive⟂archivo comprimido ilegible⟂arquivo comprimido ilegível⟂unlesbares Archiv
+archive incomplète⟂incomplete archive⟂archivo comprimido incompleto⟂arquivo comprimido incompleto⟂unvollständiges Archiv
+archive chiffrée⟂encrypted archive⟂archivo comprimido cifrado⟂arquivo comprimido cifrado⟂verschlüsseltes Archiv
+archive trop volumineuse⟂archive too large⟂archivo comprimido demasiado grande⟂arquivo comprimido demasiado grande⟂Archiv zu groß
+archive abîmée (somme de contrôle)⟂damaged archive (checksum)⟂archivo comprimido dañado (suma de comprobación)⟂arquivo comprimido danificado (soma de verificação)⟂beschädigtes Archiv (Prüfsumme)
+manifest.json introuvable⟂manifest.json not found⟂no se encontró manifest.json⟂manifest.json não encontrado⟂manifest.json nicht gefunden
+dossier introuvable⟂folder not found⟂carpeta no encontrada⟂pasta não encontrada⟂Ordner nicht gefunden
+fichier vide⟂empty file⟂archivo vacío⟂ficheiro vazio⟂leere Datei
+colonne « url » introuvable⟂column “url” not found⟂no se encontró la columna «url»⟂coluna «url» não encontrada⟂Spalte „url“ nicht gefunden
+colonne « username » introuvable⟂column “username” not found⟂no se encontró la columna «username»⟂coluna «username» não encontrada⟂Spalte „username“ nicht gefunden
+colonne « password » introuvable⟂column “password” not found⟂no se encontró la columna «password»⟂coluna «password» não encontrada⟂Spalte „password“ nicht gefunden

@@ -18,7 +18,6 @@ Aucun mot de passe enregistré pour l’instant.	No saved passwords yet.
 Supprimer	Delete
 Copier	Copy
 Afficher	Show
-Mot de passe copié.	Password copied.
 Extensions	Extensions
 Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent aux nouveaux onglets.	Extensions add features to web pages. Changes apply to new tabs.
 Tous les sites	All sites
@@ -162,7 +161,7 @@ Gérer les profils	Manage profiles
 Gérer les extensions (bloqueur de publicités, mode sombre…)	Manage extensions (ad blocker, dark mode…)
 Confidentialité	Privacy
 Empêcher le suivi intersites	Prevent cross-site tracking
-Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre (comme dans Safari). Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.	Ad trackers can no longer follow you from site to site (as in Safari). The Privacy Report on the start page shows the ones kept away. Applies to new tabs.
+Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre. Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.	Ad trackers can no longer follow you from site to site. The Privacy Report on the start page shows the ones kept away. Applies to new tabs.
 Avec le moteur Sanaga Léger, aucun script n’est exécuté : pas de publicités, pas de traceurs.	With the Sanaga Light engine, no scripts run: no ads, no trackers.
 Effacer l’historique de navigation	Clear browsing history
 Mémoire utilisée	Memory used
@@ -172,7 +171,7 @@ Images en mémoire	Images in memory
 Pages chargées depuis le démarrage	Pages loaded since start
 Données téléchargées	Data downloaded
 Version {} · navigateur léger	Version {} · light browser
-Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga shows sites with WebKit, a mature web engine (the one in Safari and GNOME Web). To save even more, the Sanaga Light engine (in Settings) shows the essentials of pages without JavaScript, using very little memory. The memory shown includes the engine's processes.
+Sanaga affiche les sites avec WebKit, un moteur web mature. Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga shows sites with WebKit, a mature web engine. To save even more, the Sanaga Light engine (in Settings) shows the essentials of pages without JavaScript, using very little memory. The memory shown includes the engine's processes.
 Revoir la page de bienvenue	See the welcome page again
 Page non chargée	Page not loaded
 Impossible d’accéder à ce site	This site can't be reached
@@ -237,7 +236,7 @@ Sanaga empêche les traceurs de vous suivre	Sanaga stops trackers from following
 d’un site à l’autre. Aucun repéré pour l’instant.	from site to site. None spotted so far.
 Traceurs empêchés de vous profiler : {}	Trackers prevented from profiling you: {}
 Le plus présent : {} (sites : {})	Most seen: {} (sites: {})
-Rapport de sobriété	Sobriety Report
+Rapport de sobriété	Savings Report
 Terminer	Done
 Personnaliser la page d’accueil	Customise start page
 Barre des favoris	Favourites bar
@@ -371,7 +370,7 @@ Quitter le mode taille d’écran (Ctrl+Maj+M)	Leave screen size mode (Ctrl+Shif
 Ctrl+Maj+I	Ctrl+Shift+I
 Taille d’écran (téléphone, tablette…)	Screen size (phone, tablet…)
 Ctrl+Maj+M	Ctrl+Shift+M
-Personnaliser la barre d’outils…	Customize toolbar…
+Personnaliser la barre d’outils…	Customise toolbar…
 Source de {}	Source of {}
 Boutons de la barre d’outils (aussi : clic droit sur la barre d’outils)	Toolbar buttons (also: right-click the toolbar)
 Retour à la ligne	Line wrap
@@ -396,7 +395,7 @@ Précédent	Back
 Suivant	Forward
 Actualiser, à côté de Suivant (comme Chrome)	Reload, next to Forward (like Chrome)
 Accueil	Home
-Étoile des favoris, dans la barre d’adresse	Bookmark star, in the address bar
+Étoile des favoris, dans la barre d’adresse	Favourites star, in the address bar
 Lecteur, dans la barre d’adresse	Reader, in the address bar
 Actualiser, dans la barre d’adresse	Reload, in the address bar
 Imprimer	Print
@@ -705,7 +704,6 @@ Un navigateur rapide, léger et respectueux. Quelques choix et c’est parti.	A 
 Votre style	Your style
 Clair, sombre, ou comme le reste de l’ordinateur — et votre couleur.	Light, dark, or like the rest of the computer — and your colour.
 Où mettre les onglets ?	Where should the tabs go?
-En haut comme Safari, ou sur le côté pour en garder beaucoup.	On top like Safari, or on the side to keep many.
 Votre vie privée	Your privacy
 Sanaga n’envoie rien à personne. Choisissez vos protections.	Sanaga sends nothing to anyone. Choose your protections.
 Retrouvez vos affaires	Bring your things
@@ -856,7 +854,6 @@ sans ses polices	without its fonts
 sombre	dark
 sans bandeaux collants	no sticky bars
 copie débloquée	copy unlocked
-{} élément(s) retiré(s)	{} element(s) removed
 Remettre les réglages par défaut	Reset to default settings
 JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…	JavaScript, fonts, blocker, dark mode, font, removed elements: site by site. Right-click in a page › Settings for this website…
 Installer une extension	Install an extension
@@ -1089,7 +1086,6 @@ Activité	Activity
 L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.	The side-by-side mobile preview shows a web page: open one first.
 La vue partagée montre deux pages web : ouvrez-en une d’abord.	Split view shows two web pages: open one first.
 Ouvrez une deuxième page web pour la vue partagée.	Open a second web page for the split view.
-{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)	{} of memory · {} % of one core · {} page(s) running out of {} tab(s)
 Processus	Processes
 Interface de Sanaga	Sanaga's interface
 Réseau	Network
@@ -1101,7 +1097,6 @@ affiché	shown
 en cours · son	running · sound
 en cours	running
 Mettre en veille	Put to sleep
-Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.	Sanaga stopped unexpectedly. {} tab(s) can be reopened.
 Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.	Sanaga stopped unexpectedly. Your tabs are back.
 Voir le rapport	View the report
 Rouvrir les onglets	Reopen the tabs
@@ -1447,8 +1442,8 @@ Résultat suivant	Next match
 Résultat précédent	Previous match
 Présentation	View
 Taille réelle	Actual size
-Ajouter cette page aux favoris	Add this page to bookmarks
-Tous les favoris	All bookmarks
+Ajouter cette page aux favoris	Add this page to favourites
+Tous les favoris	All favourites
 Onglet suivant	Next tab
 Onglet précédent	Previous tab
 Dupliquer l’onglet	Duplicate tab
@@ -1457,3 +1452,42 @@ Outils	Tools
 Annuler la modification	Undo
 Rétablir la modification	Redo
 Fleuve	River
+Mot de passe copié : il quittera le presse-papiers dans une minute.	Password copied: it leaves the clipboard in a minute.
+« {} » n’est plus à sa place : le fichier a été déplacé ou supprimé.	“{}” is no longer there: the file was moved or deleted.
+La date de cet ordinateur est fausse	This computer's date is wrong
+Cet ordinateur croit être le {}. Tant que sa date n’est pas juste, aucun site ne peut prouver qui il est : ce n’est pas {} qui est en cause.	This computer believes it is {}. Until its date is right, no site can prove who it is: {} is not to blame.
+Réglez la date et l’heure, ou reliez l’ordinateur à Internet pour qu’il les règle tout seul.	Set the date and time, or connect the computer to the Internet so that it sets them by itself.
+Si la date redevient fausse à chaque démarrage, la petite pile de la carte mère est usée.	If the date is wrong again at each start, the small battery on the motherboard is worn out.
+Régler la date…	Set the Date…
+Celle de l’ordinateur ({})	The computer's ({})
+vos réglages	your settings
+vos favoris	your favourites
+votre liste de lecture	your reading list
+la liste de vos comptes	the list of your accounts
+la liste de vos extensions	the list of your extensions
+la liste de vos téléchargements	the list of your downloads
+vos conteneurs	your containers
+vos boutons	your buttons
+vos choix pour certains sites	your choices for some sites
+Sanaga n’a pas pu lire {}. Rien n’est effacé, mais ce que vous y changez maintenant ne sera pas gardé.	Sanaga could not read {}. Nothing is erased, but what you change there now will not be kept.
+Ouvrir le dossier	Open the Folder
+{} To	{} TB
+{} % d’un cœur	{}% of a core
+{} page en cours sur {}	{} page running out of {}
+{} pages en cours sur {}	{} pages running out of {}
+{} élément retiré	{} element removed
+{} éléments retirés	{} elements removed
+Sanaga s’est arrêté de façon inattendue. {} onglet peut être rouvert.	Sanaga stopped unexpectedly. {} tab can be reopened.
+Sanaga s’est arrêté de façon inattendue. {} onglets peuvent être rouverts.	Sanaga stopped unexpectedly. {} tabs can be reopened.
+En haut, sur une ligne, ou sur le côté pour en garder beaucoup.	On top, in one row, or on the side to keep many.
+archive illisible	unreadable archive
+archive incomplète	incomplete archive
+archive chiffrée	encrypted archive
+archive trop volumineuse	archive too large
+archive abîmée (somme de contrôle)	damaged archive (checksum)
+manifest.json introuvable	manifest.json not found
+dossier introuvable	folder not found
+fichier vide	empty file
+colonne « url » introuvable	column “url” not found
+colonne « username » introuvable	column “username” not found
+colonne « password » introuvable	column “password” not found

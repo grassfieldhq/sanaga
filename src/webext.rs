@@ -24,11 +24,11 @@ const MAX_FOLDER_FILE: u64 = 8 << 20;
 /// and the whole is refused past `MAX_UNPACKED`.
 fn unzip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     // a .crx starts with its own header: the zip begins at the first "PK\3\4"
-    let start = data.windows(4).position(|w| w == b"PK\x03\x04").ok_or("archive illisible")?;
+    let start = data.windows(4).position(|w| w == b"PK\x03\x04").ok_or(crate::i18n::tr("archive illisible"))?;
     let zip = &data[start..];
     let u16_at = |i: usize| -> Option<usize> { zip.get(i..i.checked_add(2)?).map(|x| u16::from_le_bytes([x[0], x[1]]) as usize) };
     let u32_at = |i: usize| -> Option<usize> { zip.get(i..i.checked_add(4)?).map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]) as usize) };
-    let broken = || "archive incomplète".to_string();
+    let broken = || crate::i18n::tr("archive incomplète").to_string();
     // the central directory, found from its end record (22 bytes at least)
     let end = (0..=zip.len().saturating_sub(22)).rev().find(|&i| zip.get(i..i + 4) == Some(b"PK\x05\x06")).ok_or_else(broken)?;
     let count = u16_at(end + 10).ok_or_else(broken)?;
@@ -50,10 +50,10 @@ fn unzip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
         }
         // encrypted files can't be read; a file too big is not an extension's
         if flags & 1 != 0 {
-            return Err("archive chiffrée".into());
+            return Err(crate::i18n::tr("archive chiffrée").into());
         }
         if usize_ > MAX_FILE {
-            return Err("archive trop volumineuse".into());
+            return Err(crate::i18n::tr("archive trop volumineuse").into());
         }
         if zip.get(local..local.saturating_add(4)) != Some(b"PK\x03\x04") {
             return Err(broken());
@@ -73,12 +73,12 @@ fn unzip(data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
         };
         total += content.len();
         if content.len() > MAX_FILE || total > MAX_UNPACKED {
-            return Err("archive trop volumineuse".into());
+            return Err(crate::i18n::tr("archive trop volumineuse").into());
         }
         let mut sum = flate2::Crc::new();
         sum.update(&content);
         if sum.sum() as usize != crc {
-            return Err("archive abîmée (somme de contrôle)".into());
+            return Err(crate::i18n::tr("archive abîmée (somme de contrôle)").into());
         }
         files.push((name.trim_start_matches("./").to_string(), content));
     }
@@ -299,7 +299,7 @@ fn js_lit(s: &str) -> String {
 /// Turn an extension (its files) into one Sanaga extension file. Returns its
 /// name, or why it can't be used.
 fn convert(files: &[(String, Vec<u8>)]) -> Result<(String, String), String> {
-    let manifest = files.iter().find(|(n, _)| n == "manifest.json").map(|(_, d)| String::from_utf8_lossy(d).to_string()).ok_or("manifest.json introuvable")?;
+    let manifest = files.iter().find(|(n, _)| n == "manifest.json").map(|(_, d)| String::from_utf8_lossy(d).to_string()).ok_or(crate::i18n::tr("manifest.json introuvable"))?;
     let manifest = parse_json(&manifest)?;
     let text_of = |key: &str| manifest.get(key).and_then(|v| v.as_str()).unwrap_or_default().to_string();
     let name = localize(&Some(text_of("name")).filter(|n| !n.is_empty()).unwrap_or_else(|| "Extension".into()), files, &manifest);
@@ -365,7 +365,7 @@ pub fn install(path: &Path) -> Result<(String, String), String> {
         (name, text, ext)
     } else if lower == "manifest.json" {
         // an unpacked extension: its folder's files
-        let dir = path.parent().ok_or("dossier introuvable")?;
+        let dir = path.parent().ok_or(crate::i18n::tr("dossier introuvable"))?;
         let files = read_folder(dir, MAX_FOLDER_FILES, MAX_UNPACKED as u64)?;
         let (n, t) = convert(&files)?;
         (n, t, "js")
@@ -432,7 +432,7 @@ fn read_folder(root: &Path, max_files: usize, max_total: u64) -> Result<Vec<(Str
             }
             total += meta.len();
             if out.len() >= max_files || total > max_total {
-                return Err("archive trop volumineuse".into());
+                return Err(crate::i18n::tr("archive trop volumineuse").into());
             }
             let Ok(rel) = p.strip_prefix(root) else { continue };
             let mut data = Vec::with_capacity(meta.len() as usize);

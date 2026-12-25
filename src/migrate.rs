@@ -340,11 +340,11 @@ fn csv_rows(text: &str) -> Vec<Vec<String>> {
 /// (site, user, password) from a CSV export with a header line.
 pub fn parse_password_csv(text: &str) -> Result<Vec<(String, String, String)>, String> {
     let rows = csv_rows(text.trim_start_matches('\u{feff}'));
-    let header: Vec<String> = rows.first().ok_or("fichier vide")?.iter().map(|h| h.trim().to_ascii_lowercase()).collect();
+    let header: Vec<String> = rows.first().ok_or(crate::i18n::tr("fichier vide"))?.iter().map(|h| h.trim().to_ascii_lowercase()).collect();
     let col = |names: &[&str]| header.iter().position(|h| names.contains(&h.as_str()));
-    let url_c = col(&["url", "origin", "website", "login_uri", "web site"]).ok_or("colonne « url » introuvable")?;
-    let user_c = col(&["username", "login", "user", "login_username", "user name"]).ok_or("colonne « username » introuvable")?;
-    let pass_c = col(&["password", "login_password"]).ok_or("colonne « password » introuvable")?;
+    let url_c = col(&["url", "origin", "website", "login_uri", "web site"]).ok_or(crate::i18n::tr("colonne « url » introuvable"))?;
+    let user_c = col(&["username", "login", "user", "login_username", "user name"]).ok_or(crate::i18n::tr("colonne « username » introuvable"))?;
+    let pass_c = col(&["password", "login_password"]).ok_or(crate::i18n::tr("colonne « password » introuvable"))?;
     let mut out = Vec::new();
     for r in rows.iter().skip(1) {
         let (Some(u), Some(name), Some(p)) = (r.get(url_c), r.get(user_c), r.get(pass_c)) else { continue };

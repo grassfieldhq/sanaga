@@ -544,8 +544,8 @@ mod tests {
         // (the words around depend on the interface's language: what is
         // checked is what the call itself holds)
         let said = line(&call("search_history", json!({"words": "douala", "from": "2026-11-10"})), &titles);
-        assert!(said.contains("« douala »") && said.ends_with("(2026-11-10 → …)"), "{said}");
-        assert!(line(&call("read_tab", json!({"tab": 7})), &titles).contains("« Wikipédia »"));
+        assert!(said.contains("« douala »") && said.ends_with("(2026-11-10 → …)"), "{said}");
+        assert!(line(&call("read_tab", json!({"tab": 7})), &titles).contains("« Wikipédia »"));
         assert!(line(&call("close_tabs", json!({"tabs": [7, 9]})), &titles).ends_with("Wikipédia, n° 9"));
         assert!(line(&call("open_tab", json!({"address": "https://example.org/"})), &titles).ends_with("https://example.org/"));
         assert!(!line(&call("run_command", json!({"command": "reader"})), &titles).contains("reader"), "a command is said by its name in the menus");

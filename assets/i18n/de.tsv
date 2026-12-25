@@ -18,7 +18,6 @@ Aucun mot de passe enregistré pour l’instant.	Noch keine gespeicherten Passw�
 Supprimer	Löschen
 Copier	Kopieren
 Afficher	Anzeigen
-Mot de passe copié.	Passwort kopiert.
 Extensions	Erweiterungen
 Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent aux nouveaux onglets.	Erweiterungen fügen Webseiten Funktionen hinzu. Änderungen gelten für neue Tabs.
 Tous les sites	Alle Websites
@@ -162,7 +161,7 @@ Gérer les profils	Profile verwalten
 Gérer les extensions (bloqueur de publicités, mode sombre…)	Erweiterungen verwalten (Werbeblocker, Dunkelmodus…)
 Confidentialité	Datenschutz
 Empêcher le suivi intersites	Websiteübergreifendes Tracking verhindern
-Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre (comme dans Safari). Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.	Werbetracker können Ihnen nicht mehr von Website zu Website folgen (wie in Safari). Der Datenschutzbericht auf der Startseite zeigt die ferngehaltenen. Gilt für neue Tabs.
+Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre. Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets.	Werbetracker können Ihnen nicht mehr von Website zu Website folgen. Der Datenschutzbericht auf der Startseite zeigt die ferngehaltenen. Gilt für neue Tabs.
 Avec le moteur Sanaga Léger, aucun script n’est exécuté : pas de publicités, pas de traceurs.	Mit der Engine Sanaga Leicht laufen keine Skripte: keine Werbung, keine Tracker.
 Effacer l’historique de navigation	Browserverlauf löschen
 Mémoire utilisée	Belegter Speicher
@@ -172,7 +171,7 @@ Images en mémoire	Bilder im Speicher
 Pages chargées depuis le démarrage	Seit dem Start geladene Seiten
 Données téléchargées	Heruntergeladene Daten
 Version {} · navigateur léger	Version {} · leichter Browser
-Sanaga affiche les sites avec WebKit, un moteur web mature (celui de Safari et de GNOME Web). Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga zeigt Websites mit WebKit an, einer ausgereiften Web-Engine (der von Safari und GNOME Web). Um noch mehr zu sparen, zeigt die Engine Sanaga Leicht (in den Einstellungen) das Wesentliche der Seiten ohne JavaScript und mit sehr wenig Speicher. Der angezeigte Speicher umfasst die Prozesse der Engine.
+Sanaga affiche les sites avec WebKit, un moteur web mature. Pour économiser davantage, le moteur Sanaga Léger (dans les Réglages) affiche l’essentiel des pages sans JavaScript, avec très peu de mémoire. La mémoire indiquée comprend les processus du moteur.	Sanaga zeigt Websites mit WebKit an, einer ausgereiften Web-Engine. Um noch mehr zu sparen, zeigt die Engine Sanaga Leicht (in den Einstellungen) das Wesentliche der Seiten ohne JavaScript und mit sehr wenig Speicher. Der angezeigte Speicher umfasst die Prozesse der Engine.
 Revoir la page de bienvenue	Willkommensseite erneut anzeigen
 Page non chargée	Seite nicht geladen
 Impossible d’accéder à ce site	Diese Website ist nicht erreichbar
@@ -705,7 +704,6 @@ Un navigateur rapide, léger et respectueux. Quelques choix et c’est parti.	Ei
 Votre style	Ihr Stil
 Clair, sombre, ou comme le reste de l’ordinateur — et votre couleur.	Hell, dunkel oder wie der Rest des Computers — und Ihre Farbe.
 Où mettre les onglets ?	Wo sollen die Tabs hin?
-En haut comme Safari, ou sur le côté pour en garder beaucoup.	Oben wie bei Safari oder seitlich für viele Tabs.
 Votre vie privée	Ihre Privatsphäre
 Sanaga n’envoie rien à personne. Choisissez vos protections.	Sanaga sendet niemandem etwas. Wählen Sie Ihren Schutz.
 Retrouvez vos affaires	Holen Sie Ihre Daten
@@ -856,7 +854,6 @@ sans ses polices	ohne eigene Schriften
 sombre	dunkel
 sans bandeaux collants	ohne fixierte Leisten
 copie débloquée	Kopieren freigegeben
-{} élément(s) retiré(s)	{} Element(e) entfernt
 Remettre les réglages par défaut	Auf Standardeinstellungen zurücksetzen
 JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…	JavaScript, Schriften, Blocker, Dunkelmodus, Schriftart, entfernte Elemente: Website für Website. Rechtsklick in einer Seite › Einstellungen für diese Website…
 Installer une extension	Erweiterung installieren
@@ -1089,7 +1086,6 @@ Activité	Aktivität
 L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.	Die mobile Vorschau nebeneinander zeigt eine Webseite: Öffnen Sie zuerst eine.
 La vue partagée montre deux pages web : ouvrez-en une d’abord.	Die geteilte Ansicht zeigt zwei Webseiten: Öffnen Sie zuerst eine.
 Ouvrez une deuxième page web pour la vue partagée.	Öffnen Sie eine zweite Webseite für die geteilte Ansicht.
-{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)	{} Speicher · {} % eines Kerns · {} laufende Seite(n) bei {} Tab(s)
 Processus	Prozesse
 Interface de Sanaga	Sanagas Oberfläche
 Réseau	Netzwerk
@@ -1101,7 +1097,6 @@ affiché	angezeigt
 en cours · son	läuft · Ton
 en cours	läuft
 Mettre en veille	In den Ruhezustand
-Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.	Sanaga wurde unerwartet beendet. {} Tab(s) können wieder geöffnet werden.
 Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.	Sanaga wurde unerwartet beendet. Ihre Tabs sind wieder da.
 Voir le rapport	Bericht ansehen
 Rouvrir les onglets	Tabs wieder öffnen
@@ -1457,3 +1452,42 @@ Outils	Werkzeuge
 Annuler la modification	Widerrufen
 Rétablir la modification	Wiederholen
 Fleuve	Fluss
+Mot de passe copié : il quittera le presse-papiers dans une minute.	Passwort kopiert: Es verlässt die Zwischenablage in einer Minute.
+« {} » n’est plus à sa place : le fichier a été déplacé ou supprimé.	„{}“ ist nicht mehr da: Die Datei wurde verschoben oder gelöscht.
+La date de cet ordinateur est fausse	Das Datum dieses Computers ist falsch
+Cet ordinateur croit être le {}. Tant que sa date n’est pas juste, aucun site ne peut prouver qui il est : ce n’est pas {} qui est en cause.	Dieser Computer glaubt, es sei der {}. Solange sein Datum falsch ist, kann keine Website beweisen, wer sie ist: Es liegt nicht an {}.
+Réglez la date et l’heure, ou reliez l’ordinateur à Internet pour qu’il les règle tout seul.	Stelle Datum und Uhrzeit ein, oder verbinde den Computer mit dem Internet, damit er sie selbst einstellt.
+Si la date redevient fausse à chaque démarrage, la petite pile de la carte mère est usée.	Ist das Datum nach jedem Start wieder falsch, ist die kleine Batterie der Hauptplatine leer.
+Régler la date…	Datum einstellen…
+Celle de l’ordinateur ({})	Die des Computers ({})
+vos réglages	deine Einstellungen
+vos favoris	deine Favoriten
+votre liste de lecture	deine Leseliste
+la liste de vos comptes	die Liste deiner Konten
+la liste de vos extensions	die Liste deiner Erweiterungen
+la liste de vos téléchargements	die Liste deiner Downloads
+vos conteneurs	deine Container
+vos boutons	deine Schaltflächen
+vos choix pour certains sites	deine Auswahl für manche Websites
+Sanaga n’a pas pu lire {}. Rien n’est effacé, mais ce que vous y changez maintenant ne sera pas gardé.	Sanaga konnte {} nicht lesen. Nichts ist gelöscht, aber was du dort jetzt änderst, wird nicht behalten.
+Ouvrir le dossier	Ordner öffnen
+{} To	{} TB
+{} % d’un cœur	{} % eines Kerns
+{} page en cours sur {}	{} von {} Seiten läuft
+{} pages en cours sur {}	{} von {} Seiten laufen
+{} élément retiré	{} Element entfernt
+{} éléments retirés	{} Elemente entfernt
+Sanaga s’est arrêté de façon inattendue. {} onglet peut être rouvert.	Sanaga wurde unerwartet beendet. {} Tab kann wieder geöffnet werden.
+Sanaga s’est arrêté de façon inattendue. {} onglets peuvent être rouverts.	Sanaga wurde unerwartet beendet. {} Tabs können wieder geöffnet werden.
+En haut, sur une ligne, ou sur le côté pour en garder beaucoup.	Oben in einer Reihe oder seitlich für viele Tabs.
+archive illisible	unlesbares Archiv
+archive incomplète	unvollständiges Archiv
+archive chiffrée	verschlüsseltes Archiv
+archive trop volumineuse	Archiv zu groß
+archive abîmée (somme de contrôle)	beschädigtes Archiv (Prüfsumme)
+manifest.json introuvable	manifest.json nicht gefunden
+dossier introuvable	Ordner nicht gefunden
+fichier vide	leere Datei
+colonne « url » introuvable	Spalte „url“ nicht gefunden
+colonne « username » introuvable	Spalte „username“ nicht gefunden
+colonne « password » introuvable	Spalte „password“ nicht gefunden

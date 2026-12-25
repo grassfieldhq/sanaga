@@ -352,7 +352,13 @@ impl Sanaga {
             ui.add_space(26.0);
             ui.label(RichText::new(tr("Activité")).size(26.0).family(bold()).color(th.text));
             ui.label(
-                RichText::new(tf("{} de mémoire · {} % d’un cœur · {} page(s) en cours sur {} onglet(s)", &[&net::human_bytes(total), &format!("{cpu:.0}"), &running, &self.tabs.len()])).color(th.sub),
+                RichText::new(format!(
+                    "{} · {} · {}",
+                    tf("{} de mémoire", &[&net::human_bytes(total)]),
+                    tf("{} % d’un cœur", &[&format!("{cpu:.0}")]),
+                    tn(running, "{} page en cours sur {}", "{} pages en cours sur {}", &[&running, &self.tabs.len()])
+                ))
+                .color(th.sub),
             );
             ui.add_space(16.0);
             let card = |ui: &mut Ui, body: &mut dyn FnMut(&mut Ui)| {

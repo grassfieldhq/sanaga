@@ -31,7 +31,7 @@ pub(super) fn summary(p: &SitePrefs) -> String {
         what.push(p.font.clone());
     }
     if !p.hidden.is_empty() {
-        what.push(tf("{} élément(s) retiré(s)", &[&p.hidden.len()]));
+        what.push(tn(p.hidden.len(), "{} élément retiré", "{} éléments retirés", &[&p.hidden.len()]));
     }
     what.join(" · ")
 }
@@ -161,7 +161,7 @@ impl Sanaga {
                         });
                         card(ui, &mut |ui| {
                             let n = p.hidden.len();
-                            let text = if n == 0 { tr("Aucun élément retiré").to_string() } else { tf("{} élément(s) retiré(s)", &[&n]) };
+                            let text = if n == 0 { tr("Aucun élément retiré").to_string() } else { tn(n, "{} élément retiré", "{} éléments retirés", &[&n]) };
                             line(ui, true, &text, "", if n > 0 { 250.0 } else { 150.0 }, &mut |ui| {
                                 if ui.button(tr("Retirer un élément…")).clicked() {
                                     zap = true;

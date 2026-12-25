@@ -59,7 +59,7 @@ impl Sanaga {
             icons::paint(ui.painter(), r, Icon::Info, th.accent);
             ui.add_space(6.0);
             let text = if lost > 0 {
-                tf("Sanaga s’est arrêté de façon inattendue. {} onglet(s) peuvent être rouverts.", &[&lost])
+                tn(lost, "Sanaga s’est arrêté de façon inattendue. {} onglet peut être rouvert.", "Sanaga s’est arrêté de façon inattendue. {} onglets peuvent être rouverts.", &[&lost])
             } else {
                 tr("Sanaga s’est arrêté de façon inattendue. Vos onglets sont revenus.").to_string()
             };

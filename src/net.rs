@@ -899,16 +899,28 @@ fn family_of(root: u32) -> Vec<u32> {
     family
 }
 
+/// A size as the system's file manager writes it: units of a thousand, whole
+/// kilobytes, and three figures at most above ("1,53 Mo", "84,2 Mo").
 pub fn human_bytes(b: u64) -> String {
-    if b >= 1024 * 1024 * 1024 {
-        tf("{} Go", &[&format!("{:.1}", b as f64 / 1073741824.0)])
-    } else if b >= 1024 * 1024 {
-        tf("{} Mo", &[&format!("{:.1}", b as f64 / 1048576.0)])
-    } else if b >= 1024 {
-        tf("{} Ko", &[&(b / 1024)])
-    } else {
-        tf("{} o", &[&b])
+    if b < 1000 {
+        return tf("{} o", &[&b]);
     }
+    let units = ["{} Ko", "{} Mo", "{} Go", "{} To"];
+    let (mut value, mut unit) = (b as f64 / 1000.0, 0);
+    let digits = |v: f64, unit: usize| {
+        if unit == 0 || v >= 99.95 {
+            0
+        } else if v >= 9.995 {
+            1
+        } else {
+            2
+        }
+    };
+    while unit + 1 < units.len() && value >= 999.5 {
+        value /= 1000.0;
+        unit += 1;
+    }
+    tf(units[unit], &[&crate::i18n::decimal(value, digits(value, unit))])
 }
 
 #[cfg(test)]
@@ -921,6 +933,15 @@ mod tests {
         for distribution in ["grassfield", "arch", "fedora"] {
             assert!(!own_updates(Some(distribution)), "{distribution}: its updates bring them");
         }
+    }
+
+    #[test]
+    fn sizes_are_written_as_in_the_file_manager() {
+        // (the tests share one language: only the figures are looked at)
+        let f = |b: u64| human_bytes(b).chars().filter(|c| c.is_ascii_digit() || matches!(c, ',' | '.')).collect::<String>().replace(',', ".");
+        assert_eq!([f(0), f(999), f(1000), f(153_600), f(999_499)], ["0", "999", "1", "154", "999"]);
+        assert_eq!([f(999_600), f(1_530_000), f(84_210_000), f(758_000_000)], ["1.00", "1.53", "84.2", "758"]);
+        assert_eq!([f(1_500_000_000), f(2_000_000_000_000)], ["1.50", "2.00"]);
     }
 
     #[test]
