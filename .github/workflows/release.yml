@@ -93,7 +93,7 @@ jobs:
           mkdir -p "$name/target/release" "$name/packaging"
           cp target/release/sanaga target/release/libsanaga_page_helper.so "$name/target/release/"
           cp packaging/install.sh packaging/sanaga.desktop packaging/sanaga.svg "$name/packaging/"
-          cp README.md LICENSE CHANGELOG.md "$name/"
+          cp README.md LICENSE CHANGELOG.md assets/FONTS-LICENSE.md "$name/"
           printf '#!/bin/sh\nexec "$(dirname "$0")/packaging/install.sh" "$@"\n' > "$name/install.sh"
           chmod +x "$name/install.sh" "$name/packaging/install.sh"
           tar czf "dist/$name.tar.gz" "$name"

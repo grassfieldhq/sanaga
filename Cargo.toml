@@ -45,6 +45,9 @@ assets = [
     ["packaging/sanaga.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
     ["packaging/site.grassfield.Sanaga.metainfo.xml", "usr/share/metainfo/", "644"],
     ["README.md", "usr/share/doc/sanaga/", "644"],
+    ["LICENSE", "usr/share/doc/sanaga/", "644"],
+    # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
+    ["assets/FONTS-LICENSE.md", "usr/share/doc/sanaga/", "644"],
 ]
 
 # Fedora package (`cargo generate-rpm`, after `cargo build --release`): the
@@ -58,6 +61,7 @@ assets = [
     { source = "packaging/sanaga.svg", dest = "/usr/share/icons/hicolor/scalable/apps/sanaga.svg", mode = "644" },
     { source = "packaging/site.grassfield.Sanaga.metainfo.xml", dest = "/usr/share/metainfo/site.grassfield.Sanaga.metainfo.xml", mode = "644" },
     { source = "LICENSE", dest = "/usr/share/licenses/sanaga/LICENSE", mode = "644", doc = true },
+    { source = "assets/FONTS-LICENSE.md", dest = "/usr/share/licenses/sanaga/FONTS-LICENSE.md", mode = "644", doc = true },
     { source = "README.md", dest = "/usr/share/doc/sanaga/README.md", mode = "644", doc = true },
 ]
 
