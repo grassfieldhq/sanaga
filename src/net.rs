@@ -129,6 +129,8 @@ pub enum NetMsg {
         name: String,
         path: PathBuf,
         bytes: u64,
+        /// From a private tab (see `store::Download`).
+        private: bool,
         result: Result<(), String>,
     },
     /// A fetch no action of the person's started (a restored tab) turned out
@@ -433,6 +435,9 @@ pub struct Request {
     /// download, it goes straight to the Downloads folder. Otherwise (a
     /// restored tab) the person is asked first, as for WebKit's downloads.
     pub allow_download: bool,
+    /// Asked in a private tab: a file saved does not say which site it came
+    /// from.
+    pub private: bool,
 }
 
 /// The folder chosen for downloads in the settings ("" = the system's), and
@@ -551,7 +556,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
     std::thread::Builder::new()
         .name("sanaga-page".into())
         .spawn(move || {
-            let Request { tab, nav, url, post_body, full, source, referrer, allow_download } = req;
+            let Request { tab, nav, url, post_body, full, source, referrer, allow_download, private } = req;
             let send = |result| {
                 let _ = tx.send(NetMsg::Page { tab, nav, result });
                 ctx.request_repaint();
@@ -601,7 +606,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 // no action of the person's behind this fetch: asked first
                 if !allow_download {
                     let site = crate::guard::download_site(&referrer, &final_url);
-                    let req = Request { tab, nav, url, post_body, full, source, referrer, allow_download: true };
+                    let req = Request { tab, nav, url, post_body, full, source, referrer, allow_download: true, private };
                     let _ = tx.send(NetMsg::DownloadAsk { tab, nav, site, req });
                     ctx.request_repaint();
                     return;
@@ -621,12 +626,13 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 // where it came from, as for WebKit's downloads (the file
                 // manager asks before running a downloaded program)
                 if result.is_ok() {
-                    if let Err(e) = mark_download(&path, &final_url, &referrer) {
+                    let marked = if private { crate::guard::mark_download_unnamed(&path) } else { mark_download(&path, &final_url, &referrer) };
+                    if let Err(e) = marked {
                         eprintln!("download mark: {e}");
                     }
                 }
                 let bytes = *result.as_ref().unwrap_or(&0);
-                let _ = tx.send(NetMsg::Download { tab, nav, name, path, bytes, result: result.map(|_| ()) });
+                let _ = tx.send(NetMsg::Download { tab, nav, name, path, bytes, private, result: result.map(|_| ()) });
                 ctx.request_repaint();
                 return;
             }

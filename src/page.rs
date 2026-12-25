@@ -48,6 +48,10 @@ pub enum PageSignal {
     /// The page asked to fill the screen (a video's full-screen button),
     /// or left it.
     Fullscreen(bool),
+    /// A site starts a download by itself: the question's number, the site.
+    DownloadAsk(u64, String),
+    /// A download of this page has its place and is on its way.
+    DownloadStarted,
     /// Find in page: how many times the words are in the page (0: nowhere).
     Found(u32),
     /// Find in page: which match is shown (1 is the first of the page), and
@@ -424,8 +428,6 @@ thread_local! {
     static ENGINES: RefCell<Vec<(PathBuf, Engine)>> = const { RefCell::new(Vec::new()) };
     /// The session of private tabs: nothing kept on disk.
     static PRIVATE: RefCell<Option<NetworkSession>> = const { RefCell::new(None) };
-    /// Sessions whose downloads are already followed.
-    static WATCHED: RefCell<Vec<NetworkSession>> = const { RefCell::new(Vec::new()) };
     /// Where finished downloads are reported: one receiver per window.
     static DOWNLOAD_SINKS: RefCell<Vec<(usize, DownloadSink)>> = const { RefCell::new(Vec::new()) };
     /// The ad and tracker blocker, and the rule that stops web fonts, once
@@ -536,9 +538,14 @@ fn apply_proxy(session: &NetworkSession) {
     }
 }
 
-/// A session Sanaga has just made: it follows the settings' proxy.
+/// A session Sanaga has just made: it follows the settings' proxy, and its
+/// downloads go by Sanaga's rules (a safe and free name, a question when a
+/// site starts one by itself). Done here, for every session there is — a
+/// profile's, a container's, a guest window's, each new private one: a
+/// session left out would be under WebKit's own rules.
 fn new_session(session: &NetworkSession) {
     SESSIONS.with(|s| s.borrow_mut().push(session.downgrade()));
+    watch_downloads(session, report_download);
     if !PROXY.with(|p| p.borrow().is_empty()) || DNS_RELAY.with(|r| r.borrow().is_some()) {
         apply_proxy(session);
     }
@@ -609,6 +616,7 @@ fn http_instead(v: &WebView, st: &ViewState, failed: &str) -> bool {
     }
     let Some((_, http)) = st.https_try.take() else { return false };
     http_only(&host_of_uri(&http));
+    st.asked.borrow_mut().sent_on(&http);
     v.load_uri(&http);
     true
 }
@@ -638,6 +646,12 @@ struct ViewState {
     /// a favourite…; never a restored tab): only a download that this very
     /// navigation turns into may use it (it ends when a page is shown).
     typed: Cell<Option<Instant>>,
+    /// The address the person asked this view for (typed, or a link they
+    /// clicked), until a page answers: when a file does, however long the
+    /// site takes, it is the file they asked for (see `guard::Asked`).
+    asked: RefCell<crate::guard::Asked>,
+    /// The download about to start is that file.
+    asked_file: Cell<bool>,
     /// When a key was last pressed in the page (seen by GTK).
     key_at: Cell<Option<Instant>>,
     /// This page was opened by another one, or opened one itself: they
@@ -684,6 +698,9 @@ pub use crate::guard::{download_needs_ask, download_site, is_shortcut_message, m
 
 /// A download waiting for the person's answer.
 struct PendingDownload {
+    /// Its number: the question shown in a tab answers for the downloads it
+    /// names, never for another tab's.
+    ask: u64,
     download: webkit6::Download,
     /// The network session it belongs to (its allowance is kept there).
     session: Option<NetworkSession>,
@@ -694,33 +711,41 @@ struct PendingDownload {
     denied: Rc<Cell<bool>>,
 }
 
-type AskSink = Rc<dyn Fn(String)>;
+type AskSink = Rc<dyn Fn(u64, String)>;
 
-/// Window `slot` shows the "Allow downloads on …?" bar.
-pub fn add_download_ask_sink(slot: usize, ask: impl Fn(String) + 'static) {
+/// Window `slot` shows the "Allow downloads on …?" bar (for a view that is
+/// no tab: a link preview — a tab hears of its own, `PageSignal::DownloadAsk`).
+pub fn add_download_ask_sink(slot: usize, ask: impl Fn(u64, String) + 'static) {
     DOWNLOAD_ASK_SINKS.with(|s| s.borrow_mut().push((slot, Rc::new(ask))));
 }
 
-fn ask_downloads(site: String) {
+/// Ask the person about a download a site started by itself, in the tab it
+/// comes from.
+fn ask_downloads(waiting: PendingDownload, state: Option<&Rc<ViewState>>) {
+    let (ask, site) = (waiting.ask, waiting.site.clone());
+    PENDING_DOWNLOADS.with(|q| q.borrow_mut().push(waiting));
+    if let Some(tell) = state.and_then(|s| s.tell.borrow().clone()) {
+        return tell(PageSignal::DownloadAsk(ask, site));
+    }
     let active = ACTIVE_WINDOW.load(std::sync::atomic::Ordering::Relaxed);
     let sink = DOWNLOAD_ASK_SINKS.with(|s| {
         let s = s.borrow();
         s.iter().find(|(n, _)| *n == active).or_else(|| s.first()).map(|(_, f)| f.clone())
     });
     match sink {
-        Some(f) => f(site),
+        Some(f) => f(ask, site),
         // no window to ask in: the download does not happen
-        None => answer_downloads(&site, false),
+        None => answer_downloads(&[ask], false),
     }
 }
 
-/// The person's answer for a site's waiting downloads: they go to the
+/// The person's answer for the waiting downloads `asks`: they go to the
 /// Downloads folder (and the site may download until Sanaga quits, in that
 /// profile, container or private session only), or they are cancelled.
-pub fn answer_downloads(site: &str, allow: bool) {
+pub fn answer_downloads(asks: &[u64], allow: bool) {
     let mine: Vec<PendingDownload> = PENDING_DOWNLOADS.with(|q| {
         let mut q = q.borrow_mut();
-        let (mine, rest): (Vec<PendingDownload>, Vec<PendingDownload>) = q.drain(..).partition(|p| p.site == site);
+        let (mine, rest): (Vec<PendingDownload>, Vec<PendingDownload>) = q.drain(..).partition(|p| asks.contains(&p.ask));
         *q = rest;
         mine
     });
@@ -1182,13 +1207,15 @@ fn host_of_uri(uri: &str) -> String {
     url::Url::parse(uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())).unwrap_or_default()
 }
 
-type DownloadSink = Rc<dyn Fn(String, Option<PathBuf>, bool)>;
+/// A finished download: its address, its file, whether it went well, and
+/// whether it is a private tab's.
+type DownloadSink = Rc<dyn Fn(String, Option<PathBuf>, bool, bool)>;
 
 /// The window used last (its number): downloads are shown there.
 pub static ACTIVE_WINDOW: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Window `slot` wants to hear about finished downloads.
-pub fn add_download_sink(slot: usize, done: impl Fn(String, Option<PathBuf>, bool) + 'static) {
+pub fn add_download_sink(slot: usize, done: impl Fn(String, Option<PathBuf>, bool, bool) + 'static) {
     DOWNLOAD_SINKS.with(|s| s.borrow_mut().push((slot, Rc::new(done))));
 }
 
@@ -1198,26 +1225,14 @@ pub fn remove_download_sink(slot: usize) {
     DOWNLOAD_ASK_SINKS.with(|s| s.borrow_mut().retain(|(n, _)| *n != slot));
 }
 
-fn report_download(url: String, path: Option<PathBuf>, ok: bool) {
+fn report_download(url: String, path: Option<PathBuf>, ok: bool, private: bool) {
     let active = ACTIVE_WINDOW.load(std::sync::atomic::Ordering::Relaxed);
     let sink = DOWNLOAD_SINKS.with(|s| {
         let s = s.borrow();
         s.iter().find(|(n, _)| *n == active).or_else(|| s.first()).map(|(_, f)| f.clone())
     });
     if let Some(f) = sink {
-        f(url, path, ok);
-    }
-}
-
-/// Follow the downloads of this engine (once, whatever the number of windows),
-/// and of private tabs.
-pub fn follow_downloads(engine: &Engine) {
-    for session in [engine.session.clone(), private_session()] {
-        let known = WATCHED.with(|w| w.borrow().contains(&session));
-        if !known {
-            WATCHED.with(|w| w.borrow_mut().push(session.clone()));
-            watch_downloads(&session, report_download);
-        }
+        f(url, path, ok, private);
     }
 }
 
@@ -1271,7 +1286,13 @@ fn start_writing(download: &webkit6::Download, path: &Path, replace: bool) {
     RUNNING.with(|r| r.borrow_mut().push(Running { download: download.clone(), path: path.to_path_buf(), stopped: false }));
     download.set_allow_overwrite(replace);
     download.set_destination(&path.to_string_lossy());
+    if let Some(tell) = download.web_view().as_ref().and_then(view_state).and_then(|s| s.tell.borrow().clone()) {
+        tell(PageSignal::DownloadStarted);
+    }
 }
+
+/// The number of the next question about a download.
+static NEXT_ASK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 /// The most a page's kept state may weigh.
 pub const MAX_STATE: usize = 1 << 20;
@@ -1514,7 +1535,12 @@ pub fn note_private_tabs(window: usize, count: usize) {
         t.is_empty()
     });
     if none_left {
-        PRIVATE.with(|p| p.borrow_mut().take());
+        if let Some(ended) = PRIVATE.with(|p| p.borrow_mut().take()) {
+            // (and what was allowed in it: the next one starts afresh)
+            DOWNLOAD_SITES.with(|d| d.borrow_mut().retain(|(s, _)| s.as_ref() != Some(&ended)));
+            crate::site_prefs::end_private();
+            crate::identity::end_private();
+        }
     }
 }
 
@@ -1555,7 +1581,7 @@ pub fn enable_spell_checking(ctx: &WebContext) {
 }
 
 /// Where downloads go, and who is told when one ends.
-pub fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBuf>, bool) + 'static) {
+fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBuf>, bool, bool) + 'static) {
     let done = Rc::new(done);
     session.connect_download_started(move |session, download| {
         // (a private tab's, or a guest window's: nothing says where its
@@ -1568,48 +1594,46 @@ pub fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<Pa
         let dest: Rc<RefCell<Option<PathBuf>>> = Rc::new(RefCell::new(None));
         let view = download.web_view();
         let referrer = referrer_of(view.as_ref());
+        // (the page it comes from is noted now: a page that closes itself
+        // meanwhile does not become a download nobody is asked about)
+        let state = view.as_ref().and_then(view_state);
+        let from_page = view.is_some();
         let denied = Rc::new(Cell::new(false));
-        let (d2, denied2, site_ref) = (dest.clone(), denied.clone(), referrer.clone());
+        let (d2, denied2, site_ref, state2) = (dest.clone(), denied.clone(), referrer.clone(), state);
+        let kept = session.downgrade();
         download.connect_decide_destination(move |download, suggested| {
             let uri = download.request().and_then(|r| r.uri()).map(|u| u.to_string()).unwrap_or_default();
             // (a download Sanaga started itself has no page: never asked; a
             // page Sanaga doesn't follow is always asked)
-            let view = download.web_view();
-            let session = view.as_ref().and_then(|v| v.network_session());
-            if view.is_some() && view.as_ref().and_then(view_state).is_none() {
-                let site = download_site(&site_ref, &uri);
-                PENDING_DOWNLOADS.with(|q| {
-                    q.borrow_mut().push(PendingDownload { download: download.clone(), session, suggested: suggested.to_string(), uri, site: site.clone(), dest: d2.clone(), denied: denied2.clone() })
-                });
-                ask_downloads(site);
-                return true;
-            }
-            if let Some(state) = view.as_ref().and_then(view_state) {
+            if from_page {
+                let session = kept.upgrade();
                 let site = download_site(&site_ref, &uri);
                 // a real action of the person's in that page, not used yet;
                 // or the address the person opened turning into a download
-                let recent = |t: Option<Instant>| t.is_some_and(|t| t.elapsed() <= GESTURE_WINDOW);
-                let in_page = recent(state.gesture.get()) && !state.gesture_used.get();
-                let fresh = in_page || recent(state.typed.get());
+                let fresh = state2.as_ref().is_some_and(|state| {
+                    let recent = |t: Option<Instant>| t.is_some_and(|t| t.elapsed() <= GESTURE_WINDOW);
+                    let in_page = recent(state.gesture.get()) && !state.gesture_used.get();
+                    let asked = state.asked_file.take() || state.asked.borrow_mut().take_file(&uri);
+                    asked || in_page || recent(state.typed.get())
+                });
                 let allowed = DOWNLOAD_SITES.with(|d| d.borrow().iter().any(|(s, x)| *s == session && *x == site));
                 if download_needs_ask(fresh, false, allowed) {
+                    if download.web_view().is_none() {
+                        // (its page is gone: nobody to ask, no file)
+                        denied2.set(true);
+                        download.cancel();
+                        return true;
+                    }
                     // the download waits (WebKit 2.40+) until the person answers
-                    PENDING_DOWNLOADS.with(|q| {
-                        q.borrow_mut().push(PendingDownload {
-                            download: download.clone(),
-                            session,
-                            suggested: suggested.to_string(),
-                            uri,
-                            site: site.clone(),
-                            dest: d2.clone(),
-                            denied: denied2.clone(),
-                        })
-                    });
-                    ask_downloads(site);
+                    let ask = NEXT_ASK.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    ask_downloads(
+                        PendingDownload { ask, download: download.clone(), session, suggested: suggested.to_string(), uri, site, dest: d2.clone(), denied: denied2.clone() },
+                        state2.as_ref(),
+                    );
                     return true;
                 }
                 // (one download per action)
-                if fresh {
+                if let Some(state) = state2.as_ref().filter(|_| fresh) {
                     state.gesture_used.set(true);
                     state.typed.set(None);
                 }
@@ -1625,7 +1649,11 @@ pub fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<Pa
             *f2.borrow_mut() = true;
         });
         let done = done.clone();
+        // (a private session that ends with its last tab lets the downloads
+        // under way come to their end)
+        let session = session.clone();
         download.connect_finished(move |download| {
+            let _until_here = &session;
             let uri = download.request().and_then(|r| r.uri()).map(|u| u.to_string()).unwrap_or_default();
             let path = dest.borrow().clone();
             if let Some(p) = &path {
@@ -1642,6 +1670,9 @@ pub fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<Pa
                 return; // the person said no: nothing to show
             }
             let ok = !*failed.borrow();
+            if let (true, Some(p), true) = (ok, &path, keeps_nothing) {
+                forget_origin(p);
+            }
             if let (true, Some(p), false) = (ok, &path, keeps_nothing) {
                 // where it came from (after redirections), for the file manager
                 let from = download.response().and_then(|r| r.uri()).map(|u| u.to_string()).unwrap_or_else(|| uri.clone());
@@ -1649,7 +1680,7 @@ pub fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<Pa
                     eprintln!("download mark: {e}");
                 }
             }
-            done(uri, path, ok);
+            done(uri, path, ok, keeps_nothing);
         });
     });
 }
@@ -1708,6 +1739,12 @@ impl PageView {
     /// estimates it.
     pub fn load_progress(&self) -> f32 {
         self.view.estimated_load_progress() as f32
+    }
+
+    /// No page was ever shown in this view (it was opened for an address
+    /// that turned out to be a file).
+    pub fn shows_nothing(&self) -> bool {
+        self.state.committed.borrow().is_empty()
     }
 
     /// Leave the full screen a page asked for (the page is asked to: the
@@ -1887,6 +1924,8 @@ impl PageView {
                     // a new page: its downloads need its own actions
                     st.gesture.set(None);
                     st.typed.set(None);
+                    st.asked.borrow_mut().answered();
+                    st.asked_file.set(false);
                     let js = crate::site_prefs::for_host(&host_of_uri(&uri)).script();
                     if !js.is_empty() {
                         v.evaluate_javascript(&js, None, None, None::<&gtk::gio::Cancellable>, |_| {});
@@ -2084,6 +2123,7 @@ impl PageView {
                                 if https != uri {
                                     decision.ignore();
                                     let weak = v.downgrade();
+                                    st.asked.borrow_mut().sent_on(&https);
                                     gtk::glib::idle_add_local_once(move || {
                                         if let Some(v) = weak.upgrade() {
                                             v.load_uri(&https);
@@ -2097,6 +2137,9 @@ impl PageView {
                     if r.is_main_frame_main_resource() && !r.is_mime_type_supported() {
                         let status = r.response().map(|x| x.status_code()).unwrap_or(200);
                         if (200..300).contains(&status) {
+                            if let Some(st) = view_state(v) {
+                                st.asked_file.set(st.asked.borrow_mut().take());
+                            }
                             decision.download();
                             return true;
                         }
@@ -2127,6 +2170,7 @@ impl PageView {
                                     // load: asked at once, the new one
                                     // started under the old page's address)
                                     let v = v.clone();
+                                    st.asked.borrow_mut().sent_on(&uri);
                                     gtk::glib::idle_add_local_once(move || v.load_uri(&uri));
                                     return true;
                                 }
@@ -2138,9 +2182,14 @@ impl PageView {
             }
             // a click on the page (for its downloads: see download_needs_ask)
             if kind == webkit6::PolicyDecisionType::NavigationAction || kind == webkit6::PolicyDecisionType::NewWindowAction {
-                if let Some(nav) = decision.downcast_ref::<webkit6::NavigationPolicyDecision>() {
-                    if nav.navigation_action().is_some_and(|a| a.is_user_gesture()) {
+                if let Some(a) = decision.downcast_ref::<webkit6::NavigationPolicyDecision>().and_then(|n| n.navigation_action()) {
+                    if a.is_user_gesture() {
                         mark_gesture(v);
+                    }
+                    if kind == webkit6::PolicyDecisionType::NavigationAction {
+                        if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
+                            st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
+                        }
                     }
                 }
             }
@@ -2172,6 +2221,9 @@ impl PageView {
             // ask again with the new identity, or over https (a form being
             // sent goes on as it is)
             if get {
+                if let Some(st) = view_state(v) {
+                    st.asked.borrow_mut().sent_on(&target);
+                }
                 decision.ignore();
                 v.load_uri(&target);
                 return true;
@@ -2393,6 +2445,8 @@ impl PageView {
     pub fn load_url(&self, url: &str, by_person: bool) -> R<()> {
         if let Some(s) = view_state(&self.view) {
             s.typed.set(by_person.then(Instant::now));
+            s.asked_file.set(false);
+            *s.asked.borrow_mut() = if by_person { crate::guard::Asked::by_person(url) } else { Default::default() };
         }
         // (a site reported as dangerous is not even asked: the warning
         // comes as for a page that failed)
@@ -2403,6 +2457,7 @@ impl PageView {
             }
         }
         let url = https_first(&self.view, &self.state, url);
+        self.state.asked.borrow_mut().sent_on(&url);
         set_identity(&self.view, &host_of_uri(&url), &self.default_ua);
         self.view.load_uri(&url);
         Ok(())
@@ -2595,13 +2650,19 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
             *state.committed.borrow_mut() = v.uri().map(|u| u.to_string()).unwrap_or_default();
             state.gesture.set(None);
             state.typed.set(None);
+            state.asked.borrow_mut().answered();
         }
     });
     view.connect_decide_policy(|v, decision, kind| {
         if kind == webkit6::PolicyDecisionType::NavigationAction || kind == webkit6::PolicyDecisionType::NewWindowAction {
             if let Some(nav) = decision.downcast_ref::<webkit6::NavigationPolicyDecision>() {
-                if nav.navigation_action().is_some_and(|a| a.is_user_gesture()) {
-                    mark_gesture(v);
+                if let Some(a) = nav.navigation_action() {
+                    if a.is_user_gesture() {
+                        mark_gesture(v);
+                    }
+                    if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
+                        st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
+                    }
                 }
             }
         }
@@ -2615,6 +2676,7 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
 pub fn load_by_person(view: &WebView, url: &str) {
     if let Some(s) = view_state(view) {
         s.typed.set(Some(Instant::now()));
+        *s.asked.borrow_mut() = crate::guard::Asked::by_person(url);
     }
     view.load_uri(url);
 }

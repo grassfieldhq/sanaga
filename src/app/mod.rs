@@ -708,7 +708,10 @@ pub struct Sanaga {
     sync_status: crate::sync::SyncStatus,
     sync_at: f64,
     perm_queue: plus::PermQueue,
-    perm_current: Option<plus::PermAsk>,
+    /// The bar about a file that could not be read was closed.
+    unread_dismissed: bool,
+    /// The pages' questions waiting for the person, each shown on its tab.
+    perm_asks: Vec<plus::PermAsk>,
     tab_search_open: bool,
     tab_search_q: String,
     clear_period: u64,
@@ -761,7 +764,7 @@ pub struct Sanaga {
     /// Sites waiting for "Allow downloads on …?" (Safari's question); for
     /// the light engine, the sites allowed in this window (private or not)
     /// and the downloads waiting (site, private, request).
-    download_asks: Vec<String>,
+    download_asks: Vec<plus::DownloadAsk>,
     light_download_sites: Vec<(bool, String)>,
     light_download_pending: Vec<(String, bool, net::Request)>,
     /// The tab where the person started the element remover, or asked for
@@ -1093,7 +1096,8 @@ impl Sanaga {
             sync_status: Default::default(),
             sync_at: -100.0,
             perm_queue: Default::default(),
-            perm_current: None,
+            unread_dismissed: false,
+            perm_asks: Vec::new(),
             tab_search_open: false,
             tab_search_q: String::new(),
             clear_period: 3600,
@@ -1375,14 +1379,13 @@ impl Sanaga {
         };
         crate::stage("engine made");
         let (t, r) = (self.web_tx.clone(), self.ctx.clone());
-        crate::page::follow_downloads(&c);
-        crate::page::add_download_sink(self.slot, move |url, path, ok| {
-            let _ = t.send(web::WebEvent::DownloadDone { url, path, ok });
+        crate::page::add_download_sink(self.slot, move |url, path, ok, private| {
+            let _ = t.send(web::WebEvent::DownloadDone { url, path, ok, private });
             r.request_repaint();
         });
         let (t, r) = (self.web_tx.clone(), self.ctx.clone());
-        crate::page::add_download_ask_sink(self.slot, move |site| {
-            let _ = t.send(web::WebEvent::DownloadAsk { site });
+        crate::page::add_download_ask_sink(self.slot, move |ask, site| {
+            let _ = t.send(web::WebEvent::DownloadAsk { tab: 0, site, ask });
             r.request_repaint();
         });
         // which video formats the system can play (for YouTube & co.)
@@ -1702,6 +1705,10 @@ impl Sanaga {
         for (_, key) in self.dialogs.drain(..) {
             crate::page::answer_dialog(key, false, "", "");
         }
+        for t in &self.tabs {
+            plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, t.id, None);
+        }
+        plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, 0, None);
         for t in &mut self.tabs {
             t.web = None;
             t.web_shown = false;
@@ -2237,7 +2244,15 @@ impl Sanaga {
             }
         }
         // (the private session ends with the last private tab)
-        crate::page::note_private_tabs(self.slot, self.tabs.iter().filter(|t| t.private).count());
+        if crate::page::ACTIVE_WINDOW.load(Ordering::Relaxed) == self.slot {
+            crate::shell::set_private_front(self.tabs.get(self.active).is_some_and(|t| t.private));
+        }
+        let private_tabs = self.tabs.iter().filter(|t| t.private).count();
+        crate::page::note_private_tabs(self.slot, private_tabs);
+        if private_tabs == 0 && !self.guest {
+            // (what was downloaded in it leaves the list; the files stay)
+            self.store.downloads.retain(|d| !d.private);
+        }
         if self.frame == 1 {
             crate::stage("f: before steps");
         }
@@ -2350,7 +2365,7 @@ impl Sanaga {
                 self.crash_bar(ui, &th);
             });
         }
-        if !self.download_asks.is_empty() {
+        if self.download_ask_shown().is_some() {
             egui::Panel::top("downloadaskbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.download_ask_bar(ui, &th);
             });

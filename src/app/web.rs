@@ -63,10 +63,19 @@ pub(super) enum WebEvent {
         url: String,
         path: Option<std::path::PathBuf>,
         ok: bool,
+        /// From a private tab: listed while one is open, written nowhere.
+        private: bool,
     },
     /// A site started a download by itself, or several at once: ask first.
+    /// (`tab`: 0 for a view that is no tab, a link preview.)
     DownloadAsk {
+        tab: u64,
         site: String,
+        ask: u64,
+    },
+    /// A download of this tab is on its way.
+    DownloadStarted {
+        tab: u64,
     },
     /// Privacy report: trackers kept from following the person.
     Privacy(Vec<(String, usize)>),
@@ -273,7 +282,6 @@ impl PageMaker {
         let base = self.base.as_ref()?;
         let safe = super::containers::folder_name(name);
         let e = crate::page::profile_context(&base.join("containers").join(safe));
-        crate::page::follow_downloads(&e);
         Some(e)
     }
 
@@ -315,6 +323,8 @@ impl PageMaker {
                 PageSignal::Protected(url) => WebEvent::Protected { tab: id, url },
                 PageSignal::Hover(url) => WebEvent::Hover { tab: id, url },
                 PageSignal::Fullscreen(on) => WebEvent::PageFullscreen { tab: id, on },
+                PageSignal::DownloadAsk(ask, site) => WebEvent::DownloadAsk { tab: id, site, ask },
+                PageSignal::DownloadStarted => WebEvent::DownloadStarted { tab: id },
                 PageSignal::Found(count) => WebEvent::Found { tab: id, count },
                 PageSignal::FoundAt(at, of) => WebEvent::FoundAt { tab: id, at, of },
                 PageSignal::Message(body) => {
@@ -416,6 +426,7 @@ impl Sanaga {
                 }
                 if !finished {
                     self.shown_tabs.insert(tab);
+                    super::plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, tab, Some(&url));
                     // another page: the title of the one before is not its
                     // title (a picture, a PDF or a text file has none, and
                     // was listed in the history under the last page's)
@@ -670,18 +681,35 @@ impl Sanaga {
                 }
             }
             WebEvent::Privacy(list) => self.privacy = list,
-            WebEvent::DownloadAsk { site } => {
-                if !self.download_asks.contains(&site) {
-                    self.download_asks.push(site);
+            WebEvent::DownloadAsk { tab, site, ask } => {
+                if tab != 0 && !self.tabs.iter().any(|t| t.id == tab) {
+                    // (its tab closed meanwhile: nobody to ask)
+                    crate::page::answer_downloads(&[ask], false);
+                } else if let Some(q) = self.download_asks.iter_mut().find(|q| q.tab == tab && q.site == site) {
+                    q.asks.push(ask);
+                } else {
+                    self.download_asks.push(plus::DownloadAsk { tab, site, asks: vec![ask] });
                 }
             }
-            WebEvent::DownloadDone { url, path, ok } => {
+            WebEvent::DownloadStarted { tab } => {
+                // seen from its start: the bar says how far it is
+                self.downloads_bar = true;
+                // (a tab opened for the file alone has no page to show: it
+                // shows the downloads, not an empty page)
+                if let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) {
+                    if t.web.as_ref().is_some_and(|w| w.shows_nothing()) {
+                        t.loading = false;
+                        t.view = View::Internal(Internal::Downloads);
+                    }
+                }
+            }
+            WebEvent::DownloadDone { url, path, ok, private } => {
                 // (a download that never got a place: only its address is known)
                 let path = path.unwrap_or_else(|| net::download_dir().join(net::safe_download_name(url.split(['?', '#']).next().and_then(|u| u.rsplit('/').next()).unwrap_or(""))));
                 let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
                 let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| tr("téléchargement").into());
                 let error = if ok { String::new() } else { tr("le téléchargement n’a pas abouti").into() };
-                self.store.downloads.push(store::Download { name, path, bytes, ok, time: store::now(), error });
+                self.store.add_download(store::Download { name, path, bytes, ok, time: store::now(), error, private });
                 self.downloads_bar = true;
             }
         }

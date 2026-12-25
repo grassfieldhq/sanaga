@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// "https://www.site.com/x" → "www.site.com" (empty when there is none).
-fn host_of(uri: &str) -> String {
+pub fn host_of(uri: &str) -> String {
     url::Url::parse(uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())).unwrap_or_default()
 }
 
@@ -17,6 +17,23 @@ fn host_of(uri: &str) -> String {
 /// The extensions the desktop treats as programs or services: a download
 /// with one of them gets ".download" added, so opening it never runs it.
 const INERT_EXTENSIONS: [&str; 9] = ["desktop", "service", "socket", "timer", "path", "mount", "automount", "target", "directory"];
+
+/// Files that are programs or install some: a click on such a download shows
+/// it in its folder, where the file manager asks before anything runs.
+const PROGRAM_EXTENSIONS: [&str; 22] =
+    ["appimage", "bash", "bin", "bundle", "deb", "download", "exe", "flatpak", "flatpakref", "jar", "msi", "pl", "pkg", "ps1", "py", "rpm", "run", "sh", "snap", "tar", "zsh", "zst"];
+
+/// May a click on a finished download open it? (Documents, pictures,
+/// archives; not a program.)
+pub fn opens_on_click(path: &Path) -> bool {
+    let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    !ext.is_empty() && !PROGRAM_EXTENSIONS.contains(&ext.as_str()) && !is_executable(path)
+}
+
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
 
 /// Longest file name kept (in bytes; file systems allow 255).
 const MAX_NAME: usize = 200;
@@ -149,12 +166,117 @@ pub fn mark_download(_path: &Path, _origin: &str, _referrer: &str) -> std::io::R
     Ok(())
 }
 
-/// Safari's rule for downloads: they go straight to the Downloads folder
+/// What a file downloaded in a private tab says of where it comes from: the
+/// Internet, and nothing more.
+pub const UNNAMED_ORIGIN: &str = "about:internet";
+
+/// Give a file downloaded in a private tab that neutral mark, in place of
+/// the address the engine wrote in it. (Nothing is written when it is there
+/// already.)
+#[cfg(target_os = "linux")]
+pub fn mark_download_unnamed(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::os::unix::io::AsRawFd;
+    let file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(std::io::Error::other("not a regular file"));
+    }
+    let (origin, referrer, neutral) = (c"user.xdg.origin.url", c"user.xdg.referrer.url", UNNAMED_ORIGIN.as_bytes());
+    let mut now = [0u8; 32];
+    // SAFETY: a valid open descriptor, NUL-terminated names, and buffers of
+    // the lengths given that live through the calls.
+    unsafe {
+        libc::fremovexattr(file.as_raw_fd(), referrer.as_ptr());
+        let n = libc::fgetxattr(file.as_raw_fd(), origin.as_ptr(), now.as_mut_ptr().cast(), now.len());
+        if n == neutral.len() as isize && now[..neutral.len()] == *neutral {
+            return Ok(());
+        }
+        if libc::fsetxattr(file.as_raw_fd(), origin.as_ptr(), neutral.as_ptr().cast(), neutral.len(), 0) != 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn mark_download_unnamed(_path: &Path) -> std::io::Result<()> {
+    Ok(())
+}
+
+/// The rule for downloads: they go straight to the Downloads folder
 /// when the person just acted on the page and no other download used that
 /// action; a site that starts a download by itself, or several at once,
 /// must be allowed first (unless the person already allowed that site).
 pub fn download_needs_ask(gesture_fresh: bool, gesture_used: bool, site_allowed: bool) -> bool {
     !site_allowed && (!gesture_fresh || gesture_used)
+}
+
+/// The address the person asked a tab for (typed, a favourite, a link they
+/// clicked), from the moment they asked until a page answers. When a file
+/// answers instead, it is the file they asked for: downloaded without a
+/// question, however long the site took. A page that goes elsewhere by
+/// itself meanwhile ends it: what comes then is not what the person asked.
+#[derive(Default, Debug, Clone, PartialEq)]
+pub struct Asked {
+    address: Option<String>,
+}
+
+impl Asked {
+    /// The person opens `address`.
+    pub fn by_person(address: &str) -> Self {
+        Self { address: Some(same_form(address)) }
+    }
+
+    /// The tab (or a frame in it) goes to `address`: a click of the person's
+    /// (`gesture`), the site sending on what was asked (`redirect`), or the
+    /// page by itself.
+    pub fn goes_to(&mut self, address: &str, gesture: bool, redirect: bool) {
+        let address = same_form(address);
+        if gesture || (redirect && self.address.is_some()) {
+            self.address = Some(address);
+        } else if self.address.as_ref() != Some(&address) {
+            self.address = None;
+        }
+    }
+
+    /// Sanaga itself asks for `address` in place of the one asked (https
+    /// first, another identity): still what the person asked.
+    pub fn sent_on(&mut self, address: &str) {
+        if self.address.is_some() {
+            self.address = Some(same_form(address));
+        }
+    }
+
+    /// A page answered.
+    pub fn answered(&mut self) {
+        self.address = None;
+    }
+
+    /// What the tab was going to is a file: was it asked by the person?
+    /// (Once.)
+    pub fn take(&mut self) -> bool {
+        self.address.take().is_some()
+    }
+
+    /// The file at `address` starts to download (a link that says so): was
+    /// it asked by the person? (Once.)
+    pub fn take_file(&mut self, address: &str) -> bool {
+        self.address.as_ref() == Some(&same_form(address)) && self.take()
+    }
+}
+
+/// An address as the engine writes it, without its #fragment.
+fn same_form(address: &str) -> String {
+    let full = url::Url::parse(address).map(|u| u.to_string()).unwrap_or_else(|_| address.to_string());
+    without_fragment(&full).to_string()
+}
+
+/// Can `now` be the date, for a Sanaga built at `built` (seconds since
+/// 1970)? Not before that day (a day is left for the time zones), nor
+/// twenty years after.
+pub fn clock_is_wrong(now: u64, built: u64) -> bool {
+    const DAY: u64 = 86_400;
+    now + DAY < built || now > built + 20 * 365 * DAY
 }
 
 /// The site named in "Allow downloads on …?": the page's, else the file's.
@@ -761,10 +883,20 @@ mod tests {
             // (a file system without user extended attributes)
             Err(e) => assert_eq!(e.raw_os_error(), Some(libc::EOPNOTSUPP), "{e}"),
         }
+        // a private tab's file: from the Internet, and nothing more
+        match mark_download_unnamed(&f) {
+            Ok(()) => {
+                assert_eq!(read(c"user.xdg.origin.url").as_deref(), Some(UNNAMED_ORIGIN));
+                assert_eq!(read(c"user.xdg.referrer.url"), None);
+                mark_download_unnamed(&f).unwrap();
+            }
+            Err(e) => assert_eq!(e.raw_os_error(), Some(libc::EOPNOTSUPP), "{e}"),
+        }
         // never through a link
         let link = dir.join("link.sh");
         std::os::unix::fs::symlink(&f, &link).unwrap();
         assert!(mark_download(&link, "https://dl.example/x", "").is_err());
+        assert!(mark_download_unnamed(&link).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -786,7 +918,58 @@ mod tests {
     }
 
     #[test]
-    fn downloads_follow_safaris_rule() {
+    fn a_date_before_sanaga_was_built_is_wrong() {
+        let built = 1_798_000_000; // December 2026
+        assert!(clock_is_wrong(90_000, built) && clock_is_wrong(built - 3 * 86_400, built));
+        assert!(!clock_is_wrong(built - 3600, built) && !clock_is_wrong(built + 5 * 365 * 86_400, built));
+        assert!(clock_is_wrong(built + 30 * 365 * 86_400, built));
+    }
+
+    #[test]
+    fn a_click_on_a_download_never_runs_a_program() {
+        for name in ["rapport.pdf", "photo.JPG", "archive.zip", "notes (2).odt"] {
+            assert!(opens_on_click(Path::new(name)), "{name}");
+        }
+        for name in ["setup.sh", "Jeu.AppImage", "paquet.deb", "x.pkg.tar.zst", "AUTO.desktop.download", "sans-extension", "outil.py"] {
+            assert!(!opens_on_click(Path::new(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_file_asked_for_is_not_asked_about() {
+        // an address typed: however long the site takes, its file is asked for
+        let mut a = Asked::by_person("https://dl.example/setup.zip#top");
+        a.goes_to("https://dl.example/setup.zip", false, false);
+        a.goes_to("https://cdn.example/7/setup.zip", false, true);
+        assert!(a.take());
+        // (once)
+        assert!(!a.take());
+        // a link clicked, that says it is a file
+        let mut a = Asked::default();
+        a.goes_to("https://dl.example/a.pdf", true, false);
+        assert!(!a.take_file("https://dl.example/other.pdf") && a.take_file("https://dl.example/a.pdf"));
+        // https tried in place of what was typed
+        let mut a = Asked::by_person("http://dl.example");
+        a.sent_on("https://dl.example/");
+        a.goes_to("https://dl.example", false, false);
+        assert!(a.take());
+        // the page went elsewhere by itself meanwhile, or a page answered
+        let mut a = Asked::by_person("https://dl.example/slow");
+        a.goes_to("https://evil.example/x.deb", false, false);
+        assert!(!a.take());
+        let mut a = Asked::by_person("https://dl.example/");
+        a.answered();
+        a.goes_to("https://dl.example/x.deb", false, false);
+        assert!(!a.take());
+        // nothing was asked: being sent on gives no right
+        let mut a = Asked::default();
+        a.goes_to("https://a.example/", false, true);
+        a.sent_on("https://a.example/x");
+        assert!(!a.take());
+    }
+
+    #[test]
+    fn downloads_follow_the_persons_actions() {
         // a click, one download: no question
         assert!(!download_needs_ask(true, false, false));
         // no click: asked

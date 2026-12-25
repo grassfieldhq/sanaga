@@ -135,6 +135,8 @@ impl Sanaga {
         let opener = self.tabs[i].parent.filter(|p| order.iter().any(|&x| self.tabs[x].id == *p));
         let neighbour = opener.or_else(|| order.iter().position(|&x| x == i).and_then(|p| order.get(p + 1).or(if p > 0 { order.get(p - 1) } else { None })).map(|&x| self.tabs[x].id));
         let t = self.tabs.remove(i);
+        super::plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, t.id, None);
+        self.light_download_pending.retain(|(_, _, req)| req.tab != t.id);
         if !t.private && !t.entries.is_empty() {
             self.closed.push(t.url().to_string());
             self.keep_closed_state(&t);
@@ -300,7 +302,8 @@ impl Sanaga {
             }
             let Some(tab) = self.tabs.get_mut(ti) else { return };
             let agent = if tab.private { &self.private_agent } else { &self.agent }.for_address(inner);
-            let req = net::Request { tab: tab.id, nav: tab.nav, url: inner.to_string(), post_body: None, full: true, source: true, referrer: String::new(), allow_download: false };
+            let req =
+                net::Request { tab: tab.id, nav: tab.nav, url: inner.to_string(), post_body: None, full: true, source: true, referrer: String::new(), allow_download: false, private: tab.private };
             net::fetch_page(agent, req, self.tx.clone(), self.ctx.clone());
             return;
         }
@@ -323,7 +326,7 @@ impl Sanaga {
         let agent = if tab.private { &self.private_agent } else { &self.agent }.for_address(&url);
         // (a restored tab: nobody asked for it now, a download from it is asked first)
         let allow_download = !self.restoring;
-        let req = net::Request { tab: tab.id, nav: tab.nav, url, post_body: post, full: tab.full && !tab.reader, source: false, referrer, allow_download };
+        let req = net::Request { tab: tab.id, nav: tab.nav, url, post_body: post, full: tab.full && !tab.reader, source: false, referrer, allow_download, private: tab.private };
         if ti != self.active || self.restoring {
             // background tab: the page is fetched when the tab is shown
             tab.loading = false;
@@ -536,13 +539,13 @@ impl Sanaga {
                         let agent = if private { &self.private_agent } else { &self.agent }.for_address(&req.url);
                         net::fetch_page(agent, req, self.tx.clone(), self.ctx.clone());
                     } else {
-                        if !self.download_asks.contains(&site) {
-                            self.download_asks.push(site.clone());
+                        if !self.download_asks.iter().any(|q| q.tab == tab && q.site == site) {
+                            self.download_asks.push(plus::DownloadAsk { tab, site: site.clone(), asks: Vec::new() });
                         }
                         self.light_download_pending.push((site, private, req));
                     }
                 }
-                NetMsg::Download { tab, nav, name, path, bytes, result } => {
+                NetMsg::Download { tab, nav, name, path, bytes, private, result } => {
                     if let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) {
                         if t.nav == nav {
                             t.loading = false;
@@ -565,7 +568,7 @@ impl Sanaga {
                         Ok(()) => (true, String::new()),
                         Err(e) => (false, e),
                     };
-                    self.store.downloads.push(store::Download { name, path, bytes, ok, time: store::now(), error });
+                    self.store.add_download(store::Download { name, path, bytes, ok, time: store::now(), error, private });
                     self.downloads_bar = true;
                 }
             }

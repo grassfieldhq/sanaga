@@ -23,6 +23,38 @@ pub(super) struct PermAsk {
     pub asking: String,
 }
 
+/// A site that wants to start downloads by itself, waiting for the answer.
+pub(super) struct DownloadAsk {
+    /// The tab it asks in: the question is shown there only (0: a view that
+    /// is no tab, asked wherever the person is).
+    pub tab: u64,
+    pub site: String,
+    /// The downloads waiting (see `page::answer_downloads`; none for the
+    /// light engine's, which wait in `light_download_pending`).
+    pub asks: Vec<u64>,
+}
+
+/// The page of tab `tab` is no longer there — the tab closed (`now` is None)
+/// or shows the page `now` of another site: the questions it asked are over,
+/// answered no.
+pub(super) fn leave_questions(perms: &mut Vec<PermAsk>, downloads: &mut Vec<DownloadAsk>, tab: u64, now: Option<&str>) {
+    let host = now.map(crate::guard::host_of);
+    perms.retain(|a| {
+        let over = a.tab == tab && host.as_ref().is_none_or(|h| *h != crate::guard::host_of(&a.site));
+        if over {
+            a.req.deny();
+        }
+        !over
+    });
+    downloads.retain(|q| {
+        let over = q.tab == tab && host.as_ref().is_none_or(|h| *h != q.site);
+        if over {
+            crate::page::answer_downloads(&q.asks, false);
+        }
+        !over
+    });
+}
+
 pub(super) type PermQueue = Rc<RefCell<VecDeque<PermAsk>>>;
 
 impl PermAsk {
@@ -322,18 +354,15 @@ impl Sanaga {
         }
     }
 
-    /// Answer queued permission requests from remembered choices; keep the
-    /// first unknown one for the prompt bar.
+    /// Answer queued permission requests from remembered choices; the others
+    /// wait for the person, each in its own tab.
     pub(super) fn permission_step(&mut self) {
-        if self.perm_current.is_some() {
-            return;
-        }
         loop {
-            let Some(ask) = self.perm_queue.borrow_mut().pop_front() else { return };
-            if !self.tabs.iter().any(|t| t.id == ask.tab) {
+            let Some(ask) = self.perm_queue.borrow_mut().pop_front() else { break };
+            let Some(private) = self.tabs.iter().find(|t| t.id == ask.tab).map(|t| t.private) else {
                 ask.req.deny();
                 continue;
-            }
+            };
             // (sharing the screen is never answered from memory)
             let remembered = if ask.kind == "screen" { None } else { self.store.permission(&ask.site, &ask.remembered_kind()) };
             match remembered {
@@ -343,22 +372,43 @@ impl Sanaga {
                 // lets sites ask (Settings › Privacy)
                 None if ask.kind == "notifications" && !self.store.settings.notif_prompts => {
                     ask.req.deny();
-                    self.notice = Some((tf("Notifications de {} bloquées (Réglages › Confidentialité).", &[&host_of(&ask.site)]), self.ctx.input(|i| i.time)));
+                    // (a private tab's site is not named over another tab)
+                    if !private || self.tabs[self.active].id == ask.tab {
+                        self.notice = Some((tf("Notifications de {} bloquées (Réglages › Confidentialité).", &[&host_of(&ask.site)]), self.ctx.input(|i| i.time)));
+                    }
                 }
-                None => {
-                    self.perm_current = Some(ask);
-                    return;
-                }
+                None => self.perm_asks.push(ask),
             }
         }
+        // (a page that ended — its tab asleep, or showing something else —
+        // no longer waits for an answer)
+        let tabs = &self.tabs;
+        self.perm_asks.retain(|a| {
+            let there = tabs.iter().any(|t| t.id == a.tab && t.web.is_some());
+            if !there {
+                a.req.deny();
+            }
+            there
+        });
+    }
+
+    /// The question of the page in front, when it asks one: a question is
+    /// shown on its own tab only, never over another site's page.
+    fn permission_shown(&self) -> Option<usize> {
+        let t = self.tabs.get(self.active).filter(|t| matches!(t.view, View::Web))?;
+        self.perm_asks.iter().position(|a| a.tab == t.id)
     }
 
     pub(super) fn permission_bar_visible(&self) -> bool {
-        self.perm_current.is_some()
+        self.permission_shown().is_some()
     }
 
     pub(super) fn permission_bar(&mut self, ui: &mut Ui, th: &Theme) {
-        let Some(ask) = &self.perm_current else { return };
+        let Some(at) = self.permission_shown() else { return };
+        let ask = &self.perm_asks[at];
+        // (a private tab's answers are for this time only — the site's name
+        // would stay on the disk —, so no other answer is offered)
+        let private = self.tabs.get(self.active).is_some_and(|t| t.private);
         let mut answer: Option<(bool, bool)> = None; // (allow, remember)
         let text = if ask.kind == "storage" {
             tf("{} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).", &[&ask.asking, &host_of(&ask.site)])
@@ -382,33 +432,36 @@ impl Sanaga {
                     answer = Some((true, false));
                 }
                 let b = egui::Button::new(RichText::new(tr("Toujours autoriser")).color(th.on_accent)).fill(th.accent);
-                if ask.kind != "screen" && ui.add(b).clicked() {
+                if ask.kind != "screen" && !private && ui.add(b).clicked() {
                     answer = Some((true, true));
                 }
             });
         });
         if let Some((allow, remember)) = answer {
-            if let Some(ask) = self.perm_current.take() {
-                if allow {
-                    ask.req.allow();
-                } else {
-                    ask.req.deny();
-                }
-                // (a private tab's answers are for this time only: the
-                // site's name would stay on the disk)
-                let private = self.tabs.iter().any(|t| t.id == ask.tab && t.private);
-                if remember && !private && ask.kind != "screen" {
-                    self.store.set_permission(&ask.site, &ask.remembered_kind(), Some(allow));
-                }
+            let ask = self.perm_asks.remove(at);
+            if allow {
+                ask.req.allow();
+            } else {
+                ask.req.deny();
+            }
+            if remember && !private && ask.kind != "screen" {
+                self.store.set_permission(&ask.site, &ask.remembered_kind(), Some(allow));
             }
         }
     }
 
-    /// Safari's question when a site starts a download by itself, or
+    /// The question about downloads to show now: the page's in front.
+    pub(super) fn download_ask_shown(&self) -> Option<usize> {
+        let shown = self.tabs.get(self.active).map(|t| t.id)?;
+        self.download_asks.iter().position(|q| q.tab == shown || q.tab == 0)
+    }
+
+    /// The question when a site starts a download by itself, or
     /// several at once: allowed, its downloads go on (and the site may
     /// download until Sanaga quits); refused, they are cancelled.
     pub(super) fn download_ask_bar(&mut self, ui: &mut Ui, th: &Theme) {
-        let Some(site) = self.download_asks.first().cloned() else { return };
+        let Some(at) = self.download_ask_shown() else { return };
+        let site = self.download_asks[at].site.clone();
         let mut answer: Option<bool> = None;
         let text = tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&site]);
         ui.horizontal_centered(|ui| {
@@ -429,10 +482,10 @@ impl Sanaga {
             });
         });
         if let Some(allow) = answer {
-            self.download_asks.retain(|s| *s != site);
-            crate::page::answer_downloads(&site, allow);
+            let asked = self.download_asks.remove(at);
+            crate::page::answer_downloads(&asked.asks, allow);
             // the light engine's: fetched again, now allowed (or dropped)
-            let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.light_download_pending).into_iter().partition(|(s, _, _)| *s == site);
+            let (mine, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.light_download_pending).into_iter().partition(|(s, _, req)| *s == site && req.tab == asked.tab);
             self.light_download_pending = rest;
             for (site, private, req) in mine {
                 if allow {
@@ -457,9 +510,9 @@ impl Sanaga {
         let name = if name.trim().is_empty() { "page".to_string() } else { name.trim().chars().take(80).collect() };
         let path = net::download_path_named(&format!("{name}.mhtml"));
         let tx = self.web_tx.clone();
-        let p2 = path.clone();
+        let (p2, private) = (path.clone(), t.private);
         w.webview().save_to_file(&webkit6::gio::File::for_path(&path), webkit6::SaveMode::Mhtml, None::<&webkit6::gio::Cancellable>, move |res| {
-            let _ = tx.send(web::WebEvent::DownloadDone { url: String::new(), path: Some(p2), ok: res.is_ok() });
+            let _ = tx.send(web::WebEvent::DownloadDone { url: String::new(), path: Some(p2), ok: res.is_ok(), private });
         });
         self.notice = Some((tf("Page enregistrée dans {}", &[&path.display()]), self.ctx.input(|i| i.time)));
     }
@@ -479,6 +532,7 @@ impl Sanaga {
             // (the links coloured as visited follow the history: see `follow_visited`)
             self.visited.clear();
             self.store.downloads.retain(|d| d.time < since);
+            self.store.save_downloads();
         }
         // The sites visited in that period are asked of the history before
         // their visits are forgotten: their cookies are the ones to remove
