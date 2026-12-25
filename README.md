@@ -1,7 +1,7 @@
 # Sanaga
 
 **A fast, light web browser for Linux** — built in Rust on GTK 4 and
-WebKitGTK 6, with a Safari-inspired window, Chrome-style tabs and groups,
+WebKitGTK 6, with one bar, tabs and tab groups,
 containers, a network ad blocker, per-site settings, page tools and a built-in
 mobile simulator for web developers.
 
@@ -54,9 +54,9 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
   search shortcuts), arrow-key navigation, site info and zoom per site.
 - Reader mode, find in page, print, save page, full screen, page source view
   with colours, line numbers and line wrapping (Ctrl+U).
-- Built-in PDF reader (search, zoom, print, annotations).
+- Built-in PDF reader (search in the whole document, zoom, print, annotations).
 - Files the browser can't show (archives, installers…) are downloaded; a
-  downloads bar and page.
+  downloads bar and page, where a click on a finished one opens it.
 - The ✦ button: the assistant (below), and the page translated into the
   language you choose (20 languages; Google, or in place with the AI of your
   choice: Claude Code run with no tools, Claude, a local Ollama model —
@@ -360,6 +360,11 @@ engine bridge and a few system services.
   General › Video and music, or the bar shown on the site). A distribution
   that ships the codecs with Sanaga builds it with `SANAGA_DISTRO=<name>`
   (e.g. `SANAGA_DISTRO=grassfield`): then Sanaga never offers to install them.
+- An accent typed with two keys (`^` then `e`) in the very instant after a
+  click in a page's field may come out without its accent on a slow or busy
+  computer: WebKitGTK turns the input method on only once the page's process
+  has answered, and hands the keys over meanwhile. Nothing is lost a moment
+  later.
 - DRM video (Netflix, Disney+, Prime Video, Spotify web…) needs Widevine,
   which no WebKitGTK browser has. Sanaga opens these sites in the Spotify app
   or in an installed browser that has Widevine (Chrome, Chromium with

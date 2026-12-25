@@ -9,6 +9,20 @@ All notable changes to Sanaga are listed here. The format follows
 The security review and the functional review of 0.6.0.
 
 ### Security
+- **A download never replaces a file, in a private tab either**: each private
+  session now follows the same rules as the others — a safe and free name, a
+  question when a site starts a download by itself, the list of downloads.
+  (Only the first private session of a run did.) A file saved from a private
+  tab no longer carries the address it came from.
+- **A page's question stays on its tab** (location, camera, downloads…): it is
+  no longer shown over another tab's page, nor left behind by a tab that
+  closed. In a private tab, "Always allow" is not offered.
+- **What is chosen in a private tab about a site is never written**: site
+  settings, removed elements and the identity shown to it are kept apart and
+  forgotten with the last private tab.
+- **A copied password is marked as a secret** for clipboard histories and
+  leaves the clipboard after a minute; so is what is copied in a private tab.
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4.
 - **An outside tool's call is shown whole before it is accepted**: what is
   sent is shown in full, in a box of its own (monospace, wrapped), with the
   characters that draw nothing written out; "Accept" waits until the box
@@ -49,7 +63,38 @@ The security review and the functional review of 0.6.0.
   nested `blob:` prefixes overflowed the stack when its origin was read
   (saving a password reads it), stopping the whole browser.
 
+### Changed
+- **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
+  names in a Grassfield session: *Coffre*, *Vault*), typographic apostrophes
+  and spaces, "1 onglet" and "3 onglets". Sizes are written as the system's
+  file manager writes them ("1,53 Mo", units of a thousand).
+- Sanaga says what its options do, not which browser does the same.
+- **The language is the computer's until you choose one**: it follows when the
+  computer's changes. (The first start wrote it as if you had chosen it.)
+  Settings › General has "The computer's".
+
+### Added
+- A finished download opens with a click on its name; "Show in folder" shows
+  the file itself, chosen in the file manager. The bar shows downloads under
+  way, and the list is kept for the next sessions (not a private tab's).
+- **A wrong clock is said**: when the computer's date is before Sanaga was
+  made, the page about certificates names that cause, with "Set the Date…".
+- A bar says when a file of the profile could not be read (it was only left
+  alone).
+
 ### Fixed
+- **The first start's buttons are always in the window**: on a 14-inch laptop
+  they were below its edge.
+- A file you ask for yourself (an address, a link) downloads without a
+  question, however long the site takes to answer; its tab shows the
+  downloads instead of an empty page.
+- **Find in a PDF searches the whole document**, not only the pages drawn, and
+  no longer covers the words it finds.
+- Japanese and Chinese suggestions open next to the text in a page (they were
+  too low by the height of the bars).
+- In a Grassfield session, the zoom button and a double click on the bar give
+  the system's zoom, with its margins.
+- The packages carry the licence of the fonts built into Sanaga (Inter, Noto).
 - Clearing the history no longer opens the conversations' database on the
   window's thread when the assistant had not opened it yet.
 - A Sanaga packaged by a distribution (`SANAGA_DISTRO`) no longer offers to
