@@ -130,6 +130,27 @@ var n=0;var t=setInterval(function(){free();if(++n>8)clearInterval(t);},1500);})
 /// The person's choices (host → prefs), kept by the store.
 static PREFS: Mutex<Vec<(String, SitePrefs)>> = Mutex::new(Vec::new());
 
+/// The choices made in private tabs: they come before the others, end with
+/// the private session, and are in no list that is written or shown.
+static PRIVATE: Mutex<Vec<(String, SitePrefs)>> = Mutex::new(Vec::new());
+
+/// A choice made in a private tab for the site it shows (also "back to the
+/// usual": it hides the choice kept for that site meanwhile).
+pub fn set_private(host: &str, prefs: SitePrefs) {
+    if let Ok(mut p) = PRIVATE.lock() {
+        let host = key(host);
+        p.retain(|(h, _)| *h != host);
+        p.push((host, prefs));
+    }
+}
+
+/// The last private tab closed: what was chosen in them is forgotten.
+pub fn end_private() {
+    if let Ok(mut p) = PRIVATE.lock() {
+        p.clear();
+    }
+}
+
 pub fn set_all(list: Vec<(String, SitePrefs)>) {
     if let Ok(mut p) = PREFS.lock() {
         *p = list;
@@ -148,11 +169,13 @@ pub fn key(host: &str) -> String {
 /// The settings of a host (its own, else those of the site it belongs to).
 pub fn for_host(host: &str) -> SitePrefs {
     let h = key(host);
-    let Ok(p) = PREFS.lock() else { return SitePrefs::default() };
-    if let Some((_, s)) = p.iter().find(|(k, _)| *k == h) {
-        return s.clone();
-    }
-    p.iter().filter(|(k, _)| h.ends_with(&format!(".{k}"))).max_by_key(|(k, _)| k.len()).map(|(_, s)| s.clone()).unwrap_or_default()
+    let private = PRIVATE.lock().ok().and_then(|p| found(&p, &h));
+    private.or_else(|| PREFS.lock().ok().and_then(|p| found(&p, &h))).unwrap_or_default()
+}
+
+fn found(list: &[(String, SitePrefs)], h: &str) -> Option<SitePrefs> {
+    let own = list.iter().find(|(k, _)| k == h);
+    own.or_else(|| list.iter().filter(|(k, _)| h.ends_with(&format!(".{k}"))).max_by_key(|(k, _)| k.len())).map(|(_, s)| s.clone())
 }
 
 /// Ads and trackers blocked by the network blocker (the request never
@@ -294,6 +317,23 @@ pub fn no_fonts_rules() -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What is chosen in a private tab comes first, is in no list that is
+    /// saved or shown, and ends with the private session.
+    #[test]
+    fn a_choice_made_in_private_is_never_in_the_saved_list() {
+        let dark = SitePrefs { dark: true, ..Default::default() };
+        set_private("www.private-choice.example", dark.clone());
+        assert_eq!(for_host("private-choice.example"), dark);
+        assert_eq!(for_host("a.private-choice.example"), dark);
+        assert!(all().iter().all(|(h, _)| h != "private-choice.example"));
+        // back to the usual, in private too
+        set_private("private-choice.example", SitePrefs::default());
+        assert!(for_host("private-choice.example").is_default());
+        set_private("private-choice.example", dark);
+        end_private();
+        assert!(for_host("private-choice.example").is_default());
+    }
 
     #[test]
     fn line_round_trip() {

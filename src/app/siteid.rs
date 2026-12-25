@@ -142,6 +142,11 @@ impl Sanaga {
     /// Remember (or forget) how to introduce Sanaga to a site.
     pub(super) fn set_identity(&mut self, host: &str, i: Option<Identity>) {
         let host = host.trim_start_matches("www.").to_string();
+        // (from a private tab: until the last one closes, and not written)
+        if self.shown_in_private(&host) {
+            identity::set_private(&host, i.unwrap_or(Identity::Auto));
+            return;
+        }
         self.store.identities.retain(|(h, _)| *h != host);
         if let Some(i) = i {
             self.store.identities.push((host, i));

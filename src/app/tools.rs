@@ -539,19 +539,25 @@ impl Sanaga {
         self.web_context.clone()
     }
 
+    /// The tab in front is a private one that shows this site: what the
+    /// person chooses there about it is not kept.
+    pub(super) fn shown_in_private(&self, host: &str) -> bool {
+        self.tabs.get(self.active).is_some_and(|t| t.private && crate::site_prefs::key(&host_of(t.url())) == crate::site_prefs::key(host))
+    }
+
     /// Change one site's settings, keep them, and show them on its open pages.
     pub(super) fn save_site(&mut self, host: &str, prefs: SitePrefs, reload: bool) {
         let host = crate::site_prefs::key(host);
-        let mut list = crate::site_prefs::all();
-        list.retain(|(h, _)| *h != host);
-        if !prefs.is_default() {
-            list.push((host.clone(), prefs));
-        }
-        // (changed from a private tab showing that site: it holds until
-        // Sanaga closes, and the site's name is not written)
-        if self.tabs.get(self.active).is_some_and(|t| t.private && crate::site_prefs::key(&host_of(t.url())) == host) {
-            crate::site_prefs::set_all(list);
+        if self.shown_in_private(&host) {
+            // (it holds until the last private tab closes, in a list of its
+            // own: the site's name is never written)
+            crate::site_prefs::set_private(&host, prefs);
         } else {
+            let mut list = crate::site_prefs::all();
+            list.retain(|(h, _)| *h != host);
+            if !prefs.is_default() {
+                list.push((host.clone(), prefs));
+            }
             self.store.save_site_prefs(&list);
         }
         if reload {
