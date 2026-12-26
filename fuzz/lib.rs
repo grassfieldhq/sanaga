@@ -43,3 +43,10 @@ pub mod store {
         std::fs::write(path, text)
     }
 }
+
+pub mod system_look {
+    /// (never a Grassfield session here: the texts keep their usual words)
+    pub fn grassfield() -> bool {
+        false
+    }
+}

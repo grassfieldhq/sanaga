@@ -19,6 +19,7 @@ on:
       - "src/import.rs"
       - "src/blocklist.rs"
       - "src/guard.rs"
+      - "src/i18n.rs"
       - ".github/workflows/fuzz.yml"
 
 # (read only: this workflow never writes to the repository)
