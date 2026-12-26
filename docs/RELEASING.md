@@ -35,8 +35,10 @@ stays as it was.
 
 ## Making a release
 
-1. Put the version in `Cargo.toml` (`version = "0.5.0"`) and in
-   `packaging/arch/PKGBUILD` (`pkgver=0.5.0`); run `cargo build` once so
+1. Put the version in `Cargo.toml` and `page-helper/Cargo.toml` (`version =
+   "0.5.0"`), in `packaging/arch/PKGBUILD` (`pkgver=0.5.0`) and in the example
+   of `README.md` (Install); add its line to the `<releases>` of
+   `packaging/site.grassfield.Sanaga.metainfo.xml`; run `cargo build` once so
    `Cargo.lock` follows.
 2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [0.5.0] — 2026-11-10`
    and start a new empty `## [Unreleased]` above it. That part of the

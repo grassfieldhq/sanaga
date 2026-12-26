@@ -1,4 +1,4 @@
-//! Sanaga draws its own title bar (window buttons in the toolbar, like Safari).
+//! Sanaga draws its own title bar (the window's buttons are in its toolbar: app/capsule.rs).
 //! This module tells the desktop not to add a second one, and lets the window
 //! be resized from its edges.
 
@@ -6,7 +6,7 @@ use eframe::egui::{self, pos2, Rect};
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -43,7 +43,7 @@ fn two_ints(s: &str) -> Option<(i64, i64)> {
 /// How Hyprland is told which window is meant: the window in use, by its
 /// address, when it is one of this Sanaga's — the person has just clicked
 /// in it — and this process otherwise. Naming the process alone, a second
-/// window's green button, F11 or drag acted on whichever window of Sanaga
+/// window's zoom button, F11 or drag acted on whichever window of Sanaga
 /// Hyprland found first.
 fn this_window(sock: &PathBuf) -> String {
     let pid = std::process::id();
@@ -274,7 +274,7 @@ fn window_geom(sock: &PathBuf, window: &str) -> Option<((i64, i64), (i64, i64))>
     Some((at, size))
 }
 
-/// Green button / double-click: fill the screen, or go back.
+/// Zoom button / double-click: fill the screen, or go back.
 /// Full screen (F11): the page takes the whole screen.
 pub fn toggle_fullscreen(ctx: &egui::Context, on: bool) {
     if let Some(sock) = hypr_socket() {
@@ -288,6 +288,15 @@ pub fn toggle_fullscreen(ctx: &egui::Context, on: bool) {
 }
 
 pub fn toggle_maximize(ctx: &egui::Context) {
+    // (a Grassfield session has a zoom of its own, with its margins: the
+    // ordinary request of a window asks for it, as every app's does —
+    // Hyprland's own mode filled the screen to its edges, and hid the
+    // windows behind from the Overview)
+    if crate::system_look::grassfield() {
+        let on = ctx.input(|i| i.viewport().maximized == Some(true));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!on));
+        return;
+    }
     let now = !MAXIMIZED.load(Ordering::SeqCst);
     MAXIMIZED.store(now, Ordering::SeqCst);
     if let Some(sock) = hypr_socket() {
@@ -303,7 +312,81 @@ pub fn toggle_maximize(ctx: &egui::Context) {
     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(now));
 }
 
-/// Yellow button: put the window away.
+/// What the system says a file is: by its name and its content (the app that
+/// opens it is chosen from that), then by its content alone. Nothing for
+/// what is not a plain file.
+fn kinds_of(path: &std::path::Path) -> Option<(String, String)> {
+    use gtk::gio::{self, prelude::FileExt};
+    use std::io::Read;
+    let info = gio::File::for_path(path).query_info("standard::type,standard::content-type", gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS, gio::Cancellable::NONE).ok()?;
+    if info.file_type() != gio::FileType::Regular {
+        return None;
+    }
+    let mut head = Vec::new();
+    std::fs::File::open(path).ok()?.take(64 * 1024).read_to_end(&mut head).ok()?;
+    let (inside, _) = gio::content_type_guess(None::<&std::path::Path>, head.as_slice());
+    Some((info.content_type()?.to_string(), inside.to_string()))
+}
+
+/// A finished download was clicked: it opens when it is a document, a
+/// picture, sound, video or an archive (see `guard::opens_on_click`); any
+/// other file is shown in its folder, so that nothing downloaded runs at a
+/// click.
+pub fn open_download(path: &std::path::Path) {
+    if opens_on_click(path) {
+        open_file(path);
+    } else {
+        show_file(path);
+    }
+}
+
+fn opens_on_click(path: &std::path::Path) -> bool {
+    kinds_of(path).is_some_and(|(kind, inside)| crate::guard::opens_on_click(path, &kind, &inside))
+}
+
+/// Open a file with the app chosen for its kind.
+pub fn open_file(path: &std::path::Path) {
+    let _ = Command::new("xdg-open").arg(path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+}
+
+/// Show a file in the file manager, chosen in its folder (the freedesktop
+/// FileManager1 service: Files, Nautilus, Dolphin…); where none answers, its
+/// folder opens.
+pub fn show_file(path: &std::path::Path) {
+    use gtk::glib::prelude::*;
+    let folder = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| path.to_path_buf());
+    let uri = gtk::gio::prelude::FileExt::uri(&gtk::gio::File::for_path(path)).to_string();
+    gtk::gio::bus_get(gtk::gio::BusType::Session, None::<&gtk::gio::Cancellable>, move |bus| {
+        let Ok(bus) = bus else { return open_file(&folder) };
+        bus.call(
+            Some("org.freedesktop.FileManager1"),
+            "/org/freedesktop/FileManager1",
+            "org.freedesktop.FileManager1",
+            "ShowItems",
+            Some(&(vec![uri], "").to_variant()),
+            None,
+            gtk::gio::DBusCallFlags::NONE,
+            20_000,
+            None::<&gtk::gio::Cancellable>,
+            move |answer| {
+                if answer.is_err() {
+                    open_file(&folder);
+                }
+            },
+        );
+    });
+}
+
+/// The system's settings, where the date and the time are set.
+pub fn open_date_settings() {
+    for (program, args) in [("grassfield-settings", &["--section=datetime"][..]), ("gnome-control-center", &["datetime"]), ("systemsettings", &["kcm_clock"]), ("cinnamon-settings", &["calendar"])] {
+        if Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok() {
+            return;
+        }
+    }
+}
+
+/// Minimise button: put the window away.
 pub fn minimize(ctx: &egui::Context) {
     if hypr_socket().is_some() && std::path::Path::new("/usr/share/grassfield/shell").exists() {
         // the desktop's own "minimize" (it acts on the active window: this one)
@@ -414,6 +497,44 @@ pub use crate::guard::{desktop_value, exec_arg};
 
 #[cfg(test)]
 mod tests {
+    /// The files themselves, as the system reads them: the names a click never
+    /// opens, and the contents that are not what the name says.
+    #[test]
+    fn a_click_opens_a_download_that_is_what_its_name_says() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("sanaga-opens-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let opens = |name: &str, content: &[u8]| {
+            let path = dir.join(name);
+            std::fs::write(&path, content).unwrap();
+            super::opens_on_click(&path)
+        };
+        let pdf = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n".as_slice();
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x02\0\0\0".as_slice();
+        let zip = b"PK\x03\x04\x14\0\0\0\0\0\0\0!\0".as_slice();
+        let program = b"MZ\x90\0\x03\0\0\0\x04\0\0\0\xff\xff\0\0".as_slice();
+        let script = b"#!/bin/sh\necho bonjour\n".as_slice();
+        for (name, content) in [("rapport.pdf", pdf), ("Photo.PNG", png), ("archive.zip", zip), ("lisez-moi.txt", b"Bonjour a tous.\n".as_slice())] {
+            assert!(opens(name, content), "{name}: {:?}", super::kinds_of(&dir.join(name)));
+        }
+        for ext in ["exe", "scr", "com", "cpl", "lnk", "bat", "cmd", "vbs", "vbe", "wsf", "hta", "reg", "jnlp", "jar", "msi", "tout-autre"] {
+            for content in [program, script, pdf, zip] {
+                assert!(!opens(&format!("facture.{ext}"), content), "{ext}");
+            }
+        }
+        for (name, content) in [("facture.pdf", program), ("facture2.pdf", script), ("photo2.png", script), ("notes.txt", script), ("facture", pdf), ("vide.pdf", b"".as_slice())] {
+            assert!(!opens(name, content), "{name}: {:?}", super::kinds_of(&dir.join(name)));
+        }
+        // a link, a folder, a file that may run: never opened either
+        std::os::unix::fs::symlink(dir.join("rapport.pdf"), dir.join("lien.pdf")).unwrap();
+        std::fs::create_dir(dir.join("dossier.pdf")).unwrap();
+        assert!(!super::opens_on_click(&dir.join("lien.pdf")) && !super::opens_on_click(&dir.join("dossier.pdf")));
+        std::fs::set_permissions(dir.join("rapport.pdf"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(!super::opens_on_click(&dir.join("rapport.pdf")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// Two windows of one Sanaga (process 4242) and one of another program,
     /// as `hyprctl clients -j` lists them.
     const CLIENTS: &str = r#"[{

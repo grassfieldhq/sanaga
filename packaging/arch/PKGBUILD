@@ -2,7 +2,7 @@
 # The video codecs YouTube & co. need come in as dependencies: nothing to
 # install by hand.
 pkgname=sanaga
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="A fast, light web browser built on WebKitGTK: containers, network ad blocker, per-site settings, mobile simulator"
 arch=('x86_64' 'aarch64')
@@ -79,4 +79,6 @@ package() {
   done
   install -Dm644 packaging/site.grassfield.Sanaga.metainfo.xml "$pkgdir/usr/share/metainfo/site.grassfield.Sanaga.metainfo.xml"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
+  install -Dm644 assets/FONTS-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/FONTS-LICENSE.md"
 }

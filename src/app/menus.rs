@@ -28,14 +28,14 @@ impl Sanaga {
         }
         super::chrome::focus_ring(ui, &hresp, hr, 5.0, th);
         icons::paint(ui.painter(), hr.shrink(6.0), Icon::Close, th.sub);
-        if hresp.tip(tr("Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B")).clicked() {
+        if hresp.tip(tr("Masquer la barre des favoris (Ctrl+Maj+B)\nPour la réafficher : menu principal ou Ctrl+Maj+B")).clicked() {
             hide = true;
         }
         ui.horizontal_centered(|ui| {
             ui.add_space(10.0);
             ui.spacing_mut().item_spacing.x = 4.0;
             if self.store.bookmarks.is_empty() {
-                ui.label(RichText::new(tr("Ajoutez des favoris avec l'étoile de la barre d'adresse.")).size(12.0).color(th.sub));
+                ui.label(RichText::new(tr("Ajoutez des favoris avec l’étoile de la barre d’adresse.")).size(12.0).color(th.sub));
             }
             for (k, b) in self.store.bookmarks.iter().enumerate() {
                 let title: String = if b.title.chars().count() > 22 { format!("{}…", b.title.chars().take(21).collect::<String>()) } else { b.title.clone() };
@@ -69,7 +69,7 @@ impl Sanaga {
                     if menu_item(ui, Icon::Pencil, tr("Modifier…")) {
                         edit = Some(k);
                     }
-                    if menu_item(ui, Icon::Copy, tr("Copier l'adresse")) {
+                    if menu_item(ui, Icon::Copy, tr("Copier l’adresse")) {
                         copy = Some(b.url.clone());
                     }
                     if menu_item(ui, Icon::Close, tr("Supprimer")) {
@@ -121,9 +121,8 @@ impl Sanaga {
                 Some((_, 0)) => (tr("Aucun résultat").to_string(), true),
                 // (the place of the match shown, when it is known for sure)
                 Some((_, n)) if self.find_at.is_some_and(|(t, _)| t == tab) => (format!("{}/{n}", self.find_at.map(|(_, at)| at).unwrap_or(1)), false),
-                Some((_, 1)) => (tr("1 résultat").to_string(), false),
                 Some((_, n)) if n >= 999 => (tr("Plus de 999 résultats").to_string(), false),
-                Some((_, n)) => (tf("{} résultats", &[&n]), false),
+                Some((_, n)) => (tn(n as usize, "{} résultat", "{} résultats", &[&n]), false),
             }
         } else if self.find_hits.is_empty() {
             (tr("Aucun résultat").to_string(), true)
@@ -193,16 +192,42 @@ impl Sanaga {
     pub(super) fn downloads_panel(&mut self, ui: &mut Ui, th: &Theme) {
         let mut close = false;
         let mut show_all = false;
+        let mut open: Option<std::path::PathBuf> = None;
+        let running = crate::page::running_downloads();
+        if !running.is_empty() {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+        }
         ui.horizontal_centered(|ui| {
             ui.add_space(10.0);
-            for d in self.store.downloads.iter().rev().take(4) {
+            // the ones under way first: how far each is
+            for d in running.iter().rev().take(2) {
+                Frame::new().fill(th.card).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
+                        icons::paint(ui.painter(), r, Icon::Download, th.accent);
+                        ui.vertical(|ui| {
+                            let name = d.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                            ui.label(RichText::new(name).size(12.5).color(th.text));
+                            let s = if d.total > 0 { tf("{} sur {}", &[&net::human_bytes(d.received), &net::human_bytes(d.total)]) } else { net::human_bytes(d.received) };
+                            ui.label(RichText::new(s).size(11.0).color(th.sub));
+                        });
+                    });
+                });
+            }
+            for d in self.store.downloads.iter().rev().take(4 - running.len().min(2)) {
                 Frame::new().fill(th.card).corner_radius(CornerRadius::same(8)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
                         icons::paint(ui.painter(), r, Icon::Download, if d.ok { th.accent } else { Color32::from_rgb(0xD0, 0x40, 0x30) });
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(&d.name).size(12.5).color(th.text));
-                            let s = if d.ok { net::human_bytes(d.bytes) } else { tf("Échec : {}", &[&d.error]) };
+                            if d.ok {
+                                if super::pages::download_name(ui, th, &d.name, 12.5).clicked() {
+                                    open = Some(d.path.clone());
+                                }
+                            } else {
+                                ui.label(RichText::new(&d.name).size(12.5).color(th.text));
+                            }
+                            let s = if d.ok { net::human_bytes(d.bytes) } else { tf("Échec : {}", &[&d.error]) };
                             ui.label(RichText::new(s).size(11.0).color(th.sub));
                         });
                     });
@@ -218,6 +243,9 @@ impl Sanaga {
                 }
             });
         });
+        if let Some(path) = open {
+            self.open_download(&path);
+        }
         if close {
             self.downloads_bar = false;
         }

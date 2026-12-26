@@ -6,7 +6,7 @@ use super::*;
 use crate::icons::{self, Icon};
 use eframe::egui::{Align, Align2, Color32, Response, RichText, Sense, TextEdit};
 
-/// A toolbar button inside a capsule (macOS 27): a soft round highlight on
+/// A toolbar button inside a capsule: a soft round highlight on
 /// hover, the accent colour when switched on.
 pub(super) fn tool_button(ui: &mut Ui, r: Rect, icon: Icon, enabled: bool, on: bool, th: &Theme) -> Response {
     let resp = ui.interact(r, egui::Id::new(("tool", r.min.x as i32, r.min.y as i32)), if enabled { Sense::click() } else { Sense::hover() });
@@ -138,7 +138,7 @@ pub(super) fn debug_a11y(ctx: &egui::Context) {
 }
 
 /// The capsules behind groups of toolbar buttons that touch each other, with
-/// a hairline between back and forward (macOS 27).
+/// a hairline between back and forward.
 fn capsules(groups: &[Rect], cy: f32, th: &Theme, dividers: bool) -> Vec<egui::Shape> {
     let mut runs: Vec<Vec<Rect>> = Vec::new();
     let mut sorted = groups.to_vec();
@@ -190,43 +190,6 @@ pub(super) fn spinner(p: &egui::Painter, c: egui::Pos2, r: f32, time: f64, col: 
     p.add(egui::Shape::line(pts, Stroke::new(1.8, col)));
 }
 
-/// The three round window buttons; returns where they end on the right.
-pub(super) fn window_buttons(ui: &mut Ui, x: f32, cy: f32) -> f32 {
-    let hover_lights = ui.rect_contains_pointer(Rect::from_min_size(pos2(x - 10.0, cy - 10.0), vec2(64.0, 20.0)));
-    let lights = [Color32::from_rgb(0xFF, 0x5F, 0x57), Color32::from_rgb(0xFE, 0xBC, 0x2E), Color32::from_rgb(0x28, 0xC8, 0x40)];
-    for (k, col) in lights.into_iter().enumerate() {
-        let c = pos2(x + k as f32 * 20.0, cy);
-        // (20 across, 24 high: the three are 20 apart, the bar has the height)
-        let resp = ui.interact(Rect::from_center_size(c, vec2(20.0, 24.0)), egui::Id::new(("winbtn", k)), Sense::click());
-        ui.painter().circle_filled(c, 6.5, col);
-        ui.painter().circle_stroke(c, 6.5, Stroke::new(0.6, Color32::from_black_alpha(40)));
-        if hover_lights {
-            let g = Stroke::new(1.2, Color32::from_black_alpha(140));
-            match k {
-                0 => {
-                    ui.painter().line_segment([pos2(c.x - 2.5, c.y - 2.5), pos2(c.x + 2.5, c.y + 2.5)], g);
-                    ui.painter().line_segment([pos2(c.x + 2.5, c.y - 2.5), pos2(c.x - 2.5, c.y + 2.5)], g);
-                }
-                1 => {
-                    ui.painter().line_segment([pos2(c.x - 3.0, c.y), pos2(c.x + 3.0, c.y)], g);
-                }
-                _ => {
-                    ui.painter().line_segment([pos2(c.x - 3.0, c.y), pos2(c.x + 3.0, c.y)], g);
-                    ui.painter().line_segment([pos2(c.x, c.y - 3.0), pos2(c.x, c.y + 3.0)], g);
-                }
-            }
-        }
-        let tip = [tr("Fermer"), tr("Réduire"), tr("Agrandir")][k];
-        if resp.tip(tip).clicked() {
-            match k {
-                0 => ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close),
-                1 => crate::desktop::minimize(ui.ctx()),
-                _ => crate::desktop::toggle_maximize(ui.ctx()),
-            }
-        }
-    }
-    x + 47.0
-}
 /// The name of a toolbar button, as shown in the settings and menus.
 pub(super) fn toolbar_button_label(key: &str) -> &str {
     match key {
@@ -235,9 +198,9 @@ pub(super) fn toolbar_button_label(key: &str) -> &str {
         "forward" => tr("Suivant"),
         "reload_left" => tr("Actualiser, à côté de Suivant (comme Chrome)"),
         "home" => tr("Accueil"),
-        "star" => tr("Étoile des favoris, dans la barre d'adresse"),
-        "reader" => tr("Lecteur, dans la barre d'adresse"),
-        "reload" => tr("Actualiser, dans la barre d'adresse"),
+        "star" => tr("Étoile des favoris, dans la barre d’adresse"),
+        "reader" => tr("Lecteur, dans la barre d’adresse"),
+        "reload" => tr("Actualiser, dans la barre d’adresse"),
         "newtab" => tr("Nouvel onglet"),
         "bookmarks" => tr("Favoris"),
         "reading" => tr("Liste de lecture"),
@@ -291,7 +254,7 @@ pub(super) fn toolbar_checkboxes(ui: &mut Ui, toolbar: &mut String) -> bool {
         }
     }
     ui.separator();
-    if ui.button(tr("Rétablir les boutons d'origine")).clicked() {
+    if ui.button(tr("Rétablir les boutons d’origine")).clicked() {
         *toolbar = crate::store::default_toolbar();
         changed = true;
     }
@@ -315,9 +278,11 @@ impl Sanaga {
 
         // window buttons: in the tab row above (like Chrome), or here when
         // the tabs are elsewhere
-        let mut x = full.left() + 12.0;
+        let (mut x, mut right_edge) = (full.left() + 12.0, full.right());
         if self.window_buttons_in() == super::layout::WindowButtonsIn::Toolbar && self.bar_at() == super::layout::BarAt::Top {
-            x = window_buttons(ui, full.left() + 18.0, cy) + 16.0;
+            let (left, right) = self.window_controls(ui, full, th);
+            x = left.max(x);
+            right_edge = right;
         }
         // buttons side by side share a capsule (their rects are kept for it)
         let capsule_layer = ui.painter().add(egui::Shape::Noop);
@@ -331,7 +296,7 @@ impl Sanaga {
         };
         // right-click on the toolbar: choose its buttons (Chrome / Firefox)
         bg.menu_on_press(|ui| {
-            ui.label(RichText::new(tr("Boutons de la barre d'outils")).strong());
+            ui.label(RichText::new(tr("Boutons de la barre d’outils")).strong());
             self.toolbar_menu(ui);
         });
         if self.tb("sidebar") {
@@ -366,14 +331,14 @@ impl Sanaga {
         }
         if self.tb("home") {
             let hm = slot(&mut x, 36.0);
-            if tool(ui, hm, Icon::Home, true, false, th, tr("Page d'accueil")).clicked() {
+            if tool(ui, hm, Icon::Home, true, false, th, tr("Page d’accueil")).clicked() {
                 self.go_home(a);
             }
         }
         let left_end = x + 8.0;
 
         // right side, from the edge inwards
-        let mut rx = full.right() - 12.0;
+        let mut rx = (right_edge - if right_edge < full.right() { 4.0 } else { 12.0 }).min(full.right() - 12.0);
         let slot_r = |rx: &mut f32, w: f32| {
             let r = Rect::from_min_size(pos2(*rx - w, cy - 16.0), vec2(w, 32.0));
             *rx -= w;
@@ -446,7 +411,7 @@ impl Sanaga {
             let r = slot_r(&mut rx, 36.0);
             let on = self.assistant.is_some();
             let can = matches!(self.tabs[a].view, View::Web);
-            let resp = tool(ui, r, Icon::Sparkle, can, on || self.ai_menu_open, th, tr("Assistant : questions, résumé, traduction"));
+            let resp = tool(ui, r, Icon::Sparkle, can, on || self.ai_menu_open, th, tr("Assistant : questions, résumé, traduction"));
             self.ai_menu_rect = resp.rect;
             if resp.clicked() {
                 if on && self.assistant.as_ref().is_some_and(|s| s.is_for(self.tabs[a].id)) {
@@ -488,7 +453,7 @@ impl Sanaga {
                 self.open_tab("sanaga://newtab", false);
             }
         }
-        if self.tb("downloads") && !self.store.downloads.is_empty() {
+        if self.tb("downloads") && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0) {
             let dl = slot_r(&mut rx, 36.0);
             if tool(ui, dl, Icon::Download, true, false, th, tr("Téléchargements (Ctrl+J)")).clicked() {
                 self.open_tab("sanaga://downloads", false);
@@ -499,7 +464,7 @@ impl Sanaga {
             if now - self.mem.0 > 2.0 {
                 self.mem = (now, net::memory_used_cached());
             }
-            let mg = ui.painter().layout_no_wrap(tf("{} Mo", &[&format!("{:.0}", self.mem.1 as f64 / 1048576.0)]), FontId::proportional(11.5), th.sub);
+            let mg = ui.painter().layout_no_wrap(net::human_bytes(self.mem.1), FontId::proportional(11.5), th.sub);
             let mr = slot_r(&mut rx, mg.size().x + 30.0);
             let mresp = ui.interact(mr, egui::Id::new("memchip"), Sense::hover());
             if mresp.hovered() {
@@ -599,7 +564,7 @@ impl Sanaga {
                 ui.painter().rect_filled(rd, CornerRadius::same(6), th.border);
             }
             icons::paint(ui.painter(), rd.shrink(6.0), Icon::Reader, if reading { Color32::WHITE } else { th.sub });
-            let tip = if reading { tr("Quitter le Lecteur (Ctrl+Maj+R)") } else { tr("Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)") };
+            let tip = if reading { tr("Quitter le Lecteur (Ctrl+Maj+R)") } else { tr("Afficher dans le Lecteur : la page seule, facile à lire (Ctrl+Maj+R)") };
             if resp.tip(tip).clicked() {
                 self.toggle_reader(a);
             }
@@ -637,7 +602,7 @@ impl Sanaga {
                 _ => Some(true),
             };
             let (job, col, lock) = if is_ntp || url.is_empty() {
-                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d'un site").to_string(), font, th.sub), th.sub, None)
+                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d’un site").to_string(), font, th.sub), th.sub, None)
             } else if url.starts_with("sanaga://") {
                 (egui::text::LayoutJob::simple_singleline(self.tabs[a].title(), font, th.text), th.text, None)
             } else {
@@ -716,7 +681,7 @@ impl Sanaga {
         };
         let resp = ui.new_child(egui::UiBuilder::new().max_rect(te_rect).layout(egui::Layout::left_to_right(Align::Center))).add(te);
         // (its name for screen readers: a text field with nothing saying what it is for)
-        let resp = resp.accessible_name(tr("Rechercher ou saisir le nom d'un site"));
+        let resp = resp.accessible_name(tr("Rechercher ou saisir le nom d’un site"));
         if self.focus_address {
             resp.request_focus();
             self.focus_address = false;

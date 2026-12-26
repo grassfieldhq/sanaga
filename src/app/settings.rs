@@ -862,7 +862,7 @@ impl Sanaga {
                 let tile = Rect::from_center_size(pos2(r.left() + 18.0, r.center().y), vec2(22.0, 22.0));
                 s.painter().rect_filled(tile, CornerRadius::same(6), sec.tile());
                 icons::paint(s.painter(), tile.shrink(5.0), sec.icon(), Color32::WHITE);
-                let col = if sel { Color32::WHITE } else { th.text };
+                let col = if sel { th.on_accent } else { th.text };
                 let clip = Rect::from_min_max(pos2(r.left() + 36.0, r.top()), pos2(r.right() - 6.0, r.bottom()));
                 s.painter().with_clip_rect(clip).fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, sec.label(), FontId::proportional(13.0), col);
                 if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
@@ -1097,9 +1097,9 @@ impl Sanaga {
         if show.shows(Section::General, tr("Navigateur par défaut"), &[]) {
             any = true;
             group(ui, th, "", |ui, rows| {
-                let label = if is_default { tr("Sanaga est votre navigateur par défaut.") } else { tr("Sanaga n'est pas votre navigateur par défaut.") };
+                let label = if is_default { tr("Sanaga est votre navigateur par défaut.") } else { tr("Sanaga n’est pas votre navigateur par défaut.") };
                 rows.row(ui, tr("Navigateur par défaut"), label, false, |ui| {
-                    if !is_default && ui.add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked() {
+                    if !is_default && ui.add(egui::Button::new(RichText::new(tr("Définir par défaut")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked() {
                         acts.push(Act::MakeDefault);
                     }
                     if is_default {
@@ -1108,32 +1108,33 @@ impl Sanaga {
                     }
                 });
             });
-            footnote(ui, th, tr("Les liens ouverts depuis vos autres applications s'ouvriront dans Sanaga."));
+            footnote(ui, th, tr("Les liens ouverts depuis vos autres apps s’ouvriront dans Sanaga."));
         }
         if show.shows(Section::General, tr("Langue"), &["Language", "Idioma", "Sprache"]) {
             any = true;
             group(ui, th, "", |ui, rows| {
                 rows.row(ui, tr("Langue"), "Language · Idioma · Sprache", false, |ui| {
-                    let opts: Vec<(&str, &str)> = crate::i18n::LANGUAGES.iter().map(|(c, n)| (*c, *n)).collect();
-                    let cur = opts.iter().find(|o| o.0 == st.language).map(|o| o.0).unwrap_or("en");
+                    let opts = crate::i18n::choices();
+                    let opts: Vec<(&str, &str)> = opts.iter().map(|(c, n)| (*c, n.as_str())).collect();
+                    let cur = opts.iter().find(|o| o.0 == st.language).map(|o| o.0).unwrap_or(crate::i18n::AUTO);
                     if let Some(code) = popup(ui, "language", cur, &opts) {
                         st.language = code.to_string();
                         changed = true;
                     }
                 });
             });
-            footnote(ui, th, tr("Toute l'interface de Sanaga change aussitôt ; les sites sont aussi demandés dans cette langue (pour les nouveaux onglets)."));
+            footnote(ui, th, tr("Toute l’interface de Sanaga change aussitôt ; les sites sont aussi demandés dans cette langue (pour les nouveaux onglets)."));
         }
-        if show.shows(Section::General, tr("Au démarrage"), &[tr("Page d'accueil"), tr("Rouvrir les onglets de la dernière session"), tr("Moteur de recherche")]) {
+        if show.shows(Section::General, tr("Au démarrage"), &[tr("Page d’accueil"), tr("Rouvrir les onglets de la dernière session"), tr("Moteur de recherche")]) {
             any = true;
             group(ui, th, "", |ui, rows| {
                 rows.row(ui, tr("Au démarrage"), "", false, |ui| {
-                    if let Some(v) = popup(ui, "startup", st.restore_tabs, &[(true, tr("Rouvrir les onglets de la dernière session")), (false, tr("Ouvrir la page d'accueil"))]) {
+                    if let Some(v) = popup(ui, "startup", st.restore_tabs, &[(true, tr("Rouvrir les onglets de la dernière session")), (false, tr("Ouvrir la page d’accueil"))]) {
                         st.restore_tabs = v;
                         changed = true;
                     }
                 });
-                rows.row(ui, tr("Page d'accueil"), "", false, |ui| {
+                rows.row(ui, tr("Page d’accueil"), "", false, |ui| {
                     changed |= field(ui, &mut st.home, "sanaga://newtab", 240.0, false);
                 });
                 rows.row(ui, tr("Moteur de recherche"), "", false, |ui| {
@@ -1200,16 +1201,22 @@ impl Sanaga {
                     }
                 });
                 if mode == 2 {
-                    rows.row(ui, tr("Adresse du proxy"), if wrong { tr("Cette adresse n'est pas celle d'un proxy : rien ne part tant qu'elle n'est pas corrigée.") } else { "" }, false, |ui| {
-                        changed |= finished_field(ui, &mut st.proxy, "socks5://127.0.0.1:9050", 240.0);
-                    });
+                    rows.row(
+                        ui,
+                        tr("Adresse du proxy"),
+                        if wrong { tr("Cette adresse n’est pas celle d’un proxy : rien ne part tant qu’elle n’est pas corrigée.") } else { "" },
+                        false,
+                        |ui| {
+                            changed |= finished_field(ui, &mut st.proxy, "socks5://127.0.0.1:9050", 240.0);
+                        },
+                    );
                 }
                 // (a distribution's package: its updates bring new versions)
                 if crate::net::looks_for_updates() {
                     changed |= rows.switch(
                         ui,
                         tr("Chercher une nouvelle version une fois par jour"),
-                        tr("Une seule demande par jour à la page des versions de Sanaga (github.com) ; rien n'est installé tout seul"),
+                        tr("Une seule demande par jour à la page des versions de Sanaga (github.com) ; rien n’est installé tout seul"),
                         &mut st.update_check,
                     );
                 }
@@ -1217,7 +1224,7 @@ impl Sanaga {
         }
 
         // ---------------- Appearance ----------------
-        if show.shows(Section::Appearance, tr("Thème"), &[tr("Couleur d'accent"), tr("Clair"), tr("Sombre"), "Grassfield"]) {
+        if show.shows(Section::Appearance, tr("Thème"), &[tr("Couleur d’accent"), tr("Clair"), tr("Sombre"), "Grassfield"]) {
             any = true;
             group(ui, th, "", |ui, rows| {
                 rows.row(ui, tr("Apparence"), "", false, |ui| {
@@ -1229,7 +1236,7 @@ impl Sanaga {
                         changed = true;
                     }
                 });
-                rows.row(ui, tr("Couleur d'accent"), "", false, |ui| {
+                rows.row(ui, tr("Couleur d’accent"), "", false, |ui| {
                     // right to left: the last colour first
                     for (k, (name, _l, _d, swatch)) in crate::theme::ACCENTS.iter().enumerate().rev() {
                         let col = if k == 0 { crate::theme::ACCENTS[crate::theme::accent_in_use_of_system()].3 } else { *swatch };
@@ -1254,9 +1261,9 @@ impl Sanaga {
                     }
                 });
             });
-            footnote(ui, th, tr("« Système » suit l'apparence et la couleur d'accent choisies pour tout l'ordinateur (Grassfield › Réglages › Apparence)."));
+            footnote(ui, th, tr("« Système » suit l’apparence et la couleur d’accent choisies pour tout l’ordinateur (Grassfield › Réglages › Apparence)."));
         }
-        if show.shows(Section::Appearance, tr("Disposition"), &[tr("Onglets"), tr("Barre d'adresse"), tr("Onglets verticaux")]) {
+        if show.shows(Section::Appearance, tr("Disposition"), &[tr("Onglets"), tr("Barre d’adresse"), tr("Onglets verticaux")]) {
             any = true;
             group(ui, th, tr("Disposition"), |ui, _rows| {
                 Frame::new().inner_margin(Margin::symmetric(10, 10)).show(ui, |ui| {
@@ -1270,7 +1277,7 @@ impl Sanaga {
                         }
                     });
                     ui.add_space(6.0);
-                    ui.label(RichText::new(tr("Barre d'adresse")).size(12.5).color(th.sub));
+                    ui.label(RichText::new(tr("Barre d’adresse")).size(12.5).color(th.sub));
                     ui.horizontal_wrapped(|ui| {
                         for (v, label) in [(0u8, tr("En haut")), (1, tr("En bas")), (2, tr("Flottante"))] {
                             if layout_choice(ui, th, label, 9, v, st.bar_pos == v) && st.bar_pos != v {
@@ -1283,10 +1290,10 @@ impl Sanaga {
             });
             footnote(ui, th, tr("Où mettre les onglets — sur le côté, ils restent lisibles même très nombreux."));
         }
-        if show.shows(Section::Appearance, tr("Barre d'outils"), &[tr("Afficher la barre de favoris"), tr("Zoom par défaut")]) {
+        if show.shows(Section::Appearance, tr("Barre d’outils"), &[tr("Afficher la barre des favoris"), tr("Zoom par défaut")]) {
             any = true;
-            group(ui, th, tr("Barre d'outils"), |ui, rows| {
-                changed |= rows.switch(ui, tr("Afficher la barre de favoris"), "", &mut st.show_bookmarks_bar);
+            group(ui, th, tr("Barre d’outils"), |ui, rows| {
+                changed |= rows.switch(ui, tr("Afficher la barre des favoris"), "", &mut st.show_bookmarks_bar);
                 rows.row(ui, tr("Zoom par défaut"), "", false, |ui| {
                     let steps = [0.5f32, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
                     let cur = steps.iter().copied().min_by(|a, b| (a - st.zoom).abs().total_cmp(&(b - st.zoom).abs())).unwrap_or(1.0);
@@ -1298,13 +1305,13 @@ impl Sanaga {
                     }
                 });
             });
-            footnote(ui, th, tr("Ctrl + molette ou Ctrl +/− change le zoom d'un site ; Sanaga s'en souvient."));
-            group(ui, th, tr("Boutons de la barre d'outils"), |ui, rows| {
+            footnote(ui, th, tr("Ctrl + molette ou Ctrl +/− change le zoom d’un site ; Sanaga s’en souvient."));
+            group(ui, th, tr("Boutons de la barre d’outils"), |ui, rows| {
                 for (key, _) in crate::store::TOOLBAR_BUTTONS {
                     let state = super::toolbar::toolbar_state(&st.toolbar, key);
                     rows.row(ui, super::toolbar::toolbar_button_label(key), "", false, |ui| {
                         // (the memory figure has no menu entry: shown or hidden)
-                        let opts: &[&str] = if key == "memory" { &[tr("Affiché"), tr("Masqué")] } else { &[tr("Affiché"), tr("Menu »"), tr("Masqué")] };
+                        let opts: &[&str] = if key == "memory" { &[tr("Affiché"), tr("Masqué")] } else { &[tr("Affiché"), tr("Menu »"), tr("Masqué")] };
                         let cur = if key == "memory" { state.min(1) } else { state };
                         if let Some(v) = segmented(ui, th, opts, cur) {
                             let v = if key == "memory" && v == 1 { 2 } else { v };
@@ -1313,19 +1320,19 @@ impl Sanaga {
                         }
                     });
                 }
-                if rows.action(ui, tr("Rétablir les boutons d'origine"), "", tr("Rétablir")) {
+                if rows.action(ui, tr("Rétablir les boutons d’origine"), "", tr("Rétablir")) {
                     st.toolbar = crate::store::default_toolbar();
                     changed = true;
                 }
             });
-            footnote(ui, th, tr("« Menu » » range le bouton dans le menu » de la barre d'outils, pour la garder épurée. Aussi : clic droit sur la barre d'outils."));
+            footnote(ui, th, tr("« Menu » » range le bouton dans le menu » de la barre d’outils, pour la garder épurée. Aussi : clic droit sur la barre d’outils."));
         }
 
         // ---------------- Intelligence ----------------
         if show.shows(Section::Intelligence, tr("Résumés et extensions sur mesure"), &[tr("Résumer la page"), tr("Créer une extension"), "Claude", "Ollama", "Codex"]) {
             any = true;
             let found = crate::ai_cli::installed();
-            group(ui, th, tr("Source de l'intelligence"), |ui, rows| {
+            group(ui, th, tr("Source de l’intelligence"), |ui, rows| {
                 let mut pick = |rows: &mut Rows, ui: &mut Ui, key: &str, label: &str, sub: &str| {
                     if rows.choice(ui, label, sub, st.ai == key) && st.ai != key {
                         st.ai = key.to_string();
@@ -1336,11 +1343,11 @@ impl Sanaga {
                 for t in &found {
                     pick(rows, ui, t.key(), &tf("{} (installé)", &[&t.name()]), tr("Votre propre compte, sans clé — appelé verrouillé"));
                 }
-                pick(rows, ui, "claude", "Claude (Anthropic)", tr("Avec votre clé d'API"));
-                pick(rows, ui, "ollama", "Ollama", tr("Un modèle sur cet ordinateur : gratuit et privé"));
-                pick(rows, ui, "", tr("Sanaga seul"), tr("Résumé simple, sans IA ; rien ne quitte l'ordinateur"));
+                pick(rows, ui, "claude", "Claude (Anthropic)", tr("Avec votre clé d’API"));
+                pick(rows, ui, "ollama", "Ollama", tr("Un modèle sur cet ordinateur : gratuit et privé"));
+                pick(rows, ui, "", tr("Sanaga seul"), tr("Résumé simple, sans IA ; rien ne quitte l’ordinateur"));
             });
-            footnote(ui, th, tr("Sanaga résume les pages (bouton Intelligence de la barre d'outils, ou Ctrl+Maj+Y) et écrit des extensions à partir de ce que vous décrivez."));
+            footnote(ui, th, tr("Sanaga résume les pages (bouton Intelligence de la barre d’outils, ou Ctrl+Maj+Y) et écrit des extensions à partir de ce que vous décrivez."));
             match st.ai.as_str() {
                 "ollama" => {
                     group(ui, th, "", |ui, rows| {
@@ -1362,18 +1369,18 @@ impl Sanaga {
                             acts.push(Act::FindModels);
                         }
                     });
-                    footnote(ui, th, tr("Ollama ne répond pas : installez-le (ollama.com), puis dans un terminal : ollama pull llama3.2"));
+                    footnote(ui, th, tr("Ollama ne répond pas : installez-le (ollama.com), puis dans un terminal : ollama pull llama3.2"));
                 }
                 "claude" => {
                     group(ui, th, "", |ui, rows| {
                         if key_known {
-                            rows.row(ui, tr("Clé d'API"), tr("Clé enregistrée dans le trousseau du système."), false, |ui| {
+                            rows.row(ui, tr("Clé d’API"), tr("Clé enregistrée dans le Coffre du système."), false, |ui| {
                                 if ui.button(tr("Oublier la clé")).clicked() {
                                     acts.push(Act::ForgetKey);
                                 }
                             });
                         } else {
-                            rows.row(ui, tr("Clé d'API"), "", false, |ui| {
+                            rows.row(ui, tr("Clé d’API"), "", false, |ui| {
                                 if ui.add_enabled(!key_input.trim().is_empty(), egui::Button::new(tr("Enregistrer"))).clicked() {
                                     acts.push(Act::SaveKey);
                                 }
@@ -1398,9 +1405,9 @@ impl Sanaga {
                         });
                     });
                     if tool.tool_less() {
-                        footnote(ui, th, &tf("{} est appelé verrouillé : dans un dossier vide, sans outils ni accès à vos fichiers ; Sanaga lit seulement sa réponse.", &[&tool.name()]));
+                        footnote(ui, th, &tf("{} est appelé verrouillé : dans un dossier vide, sans outils ni accès à vos fichiers ; Sanaga lit seulement sa réponse.", &[&tool.name()]));
                     } else {
-                        footnote(ui, th, &tf("{} peut lire vos fichiers, même verrouillé : Sanaga ne lui envoie pas le texte des pages (résumé, traduction). Il peut écrire des extensions, que vous relisez avant de les activer.", &[&tool.name()]));
+                        footnote(ui, th, &tf("{} peut lire vos fichiers, même verrouillé : Sanaga ne lui envoie pas le texte des pages (résumé, traduction). Il peut écrire des extensions, que vous relisez avant de les activer.", &[&tool.name()]));
                     }
                 }
                 _ => {}
@@ -1408,22 +1415,22 @@ impl Sanaga {
             // what the administrator of the computer fixed is said first
             let policy = crate::policy::get();
             if policy.ai_off {
-                footnote(ui, th, tr("L'administrateur de cet ordinateur a désactivé l'intelligence artificielle : les réglages ci-dessous sont sans effet, et les résumés sont ceux de Sanaga seul."));
+                footnote(ui, th, tr("L’administrateur de cet ordinateur a désactivé l’intelligence artificielle : les réglages ci-dessous sont sans effet, et les résumés sont ceux de Sanaga seul."));
             } else if !policy.ai_no_sites.is_empty() {
-                footnote(ui, th, &tf("L'administrateur de cet ordinateur ne laisse aucun modèle lire ces sites : {}", &[&policy.ai_no_sites.join(", ")]));
+                footnote(ui, th, &tf("L’administrateur de cet ordinateur ne laisse aucun modèle lire ces sites : {}", &[&policy.ai_no_sites.join(", ")]));
             }
             group(ui, th, tr("Assistant"), |ui, rows| {
                 changed |= rows.switch(
                     ui,
-                    tr("Laisser l'assistant consulter votre navigateur et agir"),
-                    tr("Historique, onglets, favoris, conversations ; chaque action vous est montrée avant d'être faite"),
+                    tr("Laisser l’assistant consulter votre navigateur et agir"),
+                    tr("Historique, onglets, favoris, conversations ; chaque action vous est montrée avant d’être faite"),
                     &mut st.ai_tools,
                 );
-                changed |= rows.switch(ui, tr("Garder les conversations sur cet ordinateur"), tr("Pour les reprendre et les retrouver ; jamais celles des onglets privés"), &mut st.keep_chats);
-                if rows.link(ui, tr("Demandes enregistrées"), tr("Vos demandes fréquentes, appelées par « / » et leur nom"), "") {
+                changed |= rows.switch(ui, tr("Garder les conversations sur cet ordinateur"), tr("Pour les reprendre et les retrouver ; jamais celles des onglets privés"), &mut st.keep_chats);
+                if rows.link(ui, tr("Demandes enregistrées"), tr("Vos demandes fréquentes, appelées par « / » et leur nom"), "") {
                     acts.push(Act::Go("sanaga://skills"));
                 }
-                if rows.link(ui, tr("Outils extérieurs"), tr("Vos propres serveurs d'outils (MCP) ; chaque utilisation vous est montrée"), "") {
+                if rows.link(ui, tr("Outils extérieurs"), tr("Vos propres serveurs d’outils (MCP) ; chaque utilisation vous est montrée"), "") {
                     acts.push(Act::Go("sanaga://tools"));
                 }
                 if rows.link(ui, tr("Notes"), tr("Les réponses que vous avez gardées"), "") {
@@ -1433,12 +1440,12 @@ impl Sanaga {
             footnote(
                 ui,
                 th,
-                tr("Un modèle sur cet ordinateur consulte librement ; avec Claude, vous êtes interrogé la première fois qu'il veut chercher dans votre historique, vos onglets ou vos favoris, puisque ce qu'il y trouve lui est envoyé. Ouvrir, fermer, grouper, lancer une commande : toujours après votre accord."),
+                tr("Un modèle sur cet ordinateur consulte librement ; avec Claude, vous êtes interrogé la première fois qu’il veut chercher dans votre historique, vos onglets ou vos favoris, puisque ce qu’il y trouve lui est envoyé. Ouvrir, fermer, grouper, lancer une commande : toujours après votre accord."),
             );
             group(ui, th, tr("Traduction des pages"), |ui, rows| {
                 for (key, label, sub) in [
-                    ("ai", tr("Avec l'intelligence choisie ci-dessus"), tr("La page est traduite sur place ; seul son texte est envoyé")),
-                    ("google", "Google Traduction", tr("L'adresse de la page est envoyée à Google")),
+                    ("ai", tr("Avec l’intelligence choisie ci-dessus"), tr("La page est traduite sur place ; seul son texte est envoyé")),
+                    ("google", "Google Traduction", tr("L’adresse de la page est envoyée à Google")),
                     ("", tr("Me demander la prochaine fois"), ""),
                 ] {
                     if rows.choice(ui, label, sub, st.translate_with == key) && st.translate_with != key {
@@ -1449,7 +1456,7 @@ impl Sanaga {
                 changed |= rows.switch(
                     ui,
                     tr("Proposer de traduire les pages dans une autre langue"),
-                    tr("Une barre sous la barre d'outils, quand la page dit sa langue ; rien n'est envoyé avant votre accord"),
+                    tr("Une barre sous la barre d’outils, quand la page dit sa langue ; rien n’est envoyé avant votre accord"),
                     &mut st.translate_offer,
                 );
                 rows.row(ui, tr("Traduire vers"), "", false, |ui| {
@@ -1477,7 +1484,7 @@ impl Sanaga {
             });
             ui.add_space(12.0);
             group(ui, th, "", |ui, rows| {
-                if rows.link(ui, tr("Créer une extension"), tr("Décrivez ce que vous voulez : Sanaga l'écrit pour vous"), "") {
+                if rows.link(ui, tr("Créer une extension"), tr("Décrivez ce que vous voulez : Sanaga l’écrit pour vous"), "") {
                     acts.push(Act::Go("sanaga://create-extension"));
                 }
             });
@@ -1491,10 +1498,10 @@ impl Sanaga {
             &[
                 tr("Bloquer les publicités et les traceurs"),
                 tr("Empêcher le suivi intersites"),
-                tr("HTTPS d'abord"),
+                tr("HTTPS d’abord"),
                 tr("Avertir avant un site dangereux"),
                 tr("Effacer les données"),
-                tr("Paramètres des sites"),
+                tr("Réglages des sites"),
                 tr("Sécurité"),
             ],
         ) {
@@ -1507,7 +1514,7 @@ impl Sanaga {
                 changed |= rows.switch(
                     ui,
                     tr("Avertir avant un site dangereux"),
-                    tr("Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n'est envoyée"),
+                    tr("Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée"),
                     &mut st.safe_sites,
                 );
                 // (encrypted DNS: off, one of the resolvers offered, or an address)
@@ -1523,9 +1530,9 @@ impl Sanaga {
                 let dns_note = if st.doh.trim().is_empty() {
                     tr("Le nom des sites visités est demandé en clair au réseau (le DNS du système)")
                 } else if !crate::doh::usable(&st.doh) {
-                    tr("Cette adresse n'est pas celle d'un résolveur (https://…) : le DNS du système est utilisé.")
+                    tr("Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.")
                 } else if !crate::net::goes_direct() {
-                    tr("Un proxy est utilisé : c'est lui qui trouve l'adresse des sites.")
+                    tr("Un proxy est utilisé : c’est lui qui trouve l’adresse des sites.")
                 } else {
                     tr("Le nom des sites visités est demandé par https à ce résolveur, plus en clair au réseau")
                 };
@@ -1550,10 +1557,10 @@ impl Sanaga {
                         changed |= finished_field(ui, &mut st.doh, "https://dns.example/dns-query", 260.0);
                     });
                 }
-                changed |= rows.switch(ui, tr("HTTPS d'abord"), tr("Les sites sont demandés en https ; en http seulement s'ils n'ont pas https"), &mut st.https_first);
-                changed |= rows.switch(ui, tr("Laisser les sites demander à envoyer des notifications"), tr("Désactivé : leurs demandes sont refusées sans vous déranger"), &mut st.notif_prompts);
+                changed |= rows.switch(ui, tr("HTTPS d’abord"), tr("Les sites sont demandés en https ; en http seulement s’ils n’ont pas https"), &mut st.https_first);
+                changed |= rows.switch(ui, tr("Laisser les sites demander à envoyer des notifications"), tr("Désactivé : leurs demandes sont refusées sans vous déranger"), &mut st.notif_prompts);
             });
-            footnote(ui, th, tr("Les traceurs publicitaires ne peuvent plus vous suivre d'un site à l'autre (comme dans Safari). Le Rapport de confidentialité de la page d'accueil montre ceux qui ont été tenus à l'écart. S'applique aux nouveaux onglets."));
+            footnote(ui, th, tr("Les traceurs publicitaires ne peuvent plus vous suivre d’un site à l’autre. Le Rapport de confidentialité de la page d’accueil montre ceux qui ont été tenus à l’écart. S’applique aux nouveaux onglets."));
             if !permissions.is_empty() {
                 group(ui, th, tr("Autorisations des sites"), |ui, rows| {
                     for (site, kind, allowed) in &permissions {
@@ -1571,7 +1578,7 @@ impl Sanaga {
             }
             group(ui, th, tr("Identité du navigateur par site"), |ui, rows| {
                 if identities.is_empty() {
-                    rows.row(ui, tr("Aucun choix pour l'instant"), tr("Menu principal › Plus d'outils › Se présenter à ce site comme…"), false, |_| {});
+                    rows.row(ui, tr("Aucun choix pour l’instant"), tr("Menu principal › Plus d’outils › Se présenter à ce site comme…"), false, |_| {});
                 }
                 for (host, i) in &identities {
                     rows.row(ui, host, "", false, |ui| {
@@ -1587,7 +1594,7 @@ impl Sanaga {
                     });
                 }
             });
-            footnote(ui, th, tr("Sanaga se présente comme Chrome aux quelques applications web qui refusent WebKit (WhatsApp Web, Teams, Zoom…). Vous pouvez choisir pour n'importe quel site."));
+            footnote(ui, th, tr("Sanaga se présente comme Chrome aux quelques apps web qui refusent WebKit (WhatsApp Web, Teams, Zoom…). Vous pouvez choisir pour n’importe quel site."));
             group(ui, th, tr("Données de navigation"), |ui, rows| {
                 let clear_words = [
                     tr("Période"),
@@ -1600,11 +1607,11 @@ impl Sanaga {
                 if rows.reaches(&clear_words).link(ui, tr("Effacer les données"), tr("Historique, cookies, cache…"), "") {
                     acts.push(Act::Go("sanaga://clear"));
                 }
-                if rows.reaches(&site_words.iter().map(String::as_str).collect::<Vec<_>>()).link(ui, tr("Paramètres des sites"), tr("Caméra, micro, notifications, zoom… site par site"), "") {
+                if rows.reaches(&site_words.iter().map(String::as_str).collect::<Vec<_>>()).link(ui, tr("Réglages des sites"), tr("Caméra, micro, notifications, zoom… site par site"), "") {
                     acts.push(Act::Go("sanaga://sites"));
                 }
                 rows.row(ui, tr("Historique de navigation"), "", false, |ui| {
-                    let (text, col) = if confirm_clear { (tr("Confirmer l'effacement"), Color32::from_rgb(0xC0, 0x30, 0x2A)) } else { (tr("Effacer…"), th.text) };
+                    let (text, col) = if confirm_clear { (tr("Confirmer l’effacement"), Color32::from_rgb(0xC0, 0x30, 0x2A)) } else { (tr("Effacer…"), th.text) };
                     if ui.add(egui::Button::new(RichText::new(text).color(if confirm_clear { Color32::WHITE } else { col })).fill(if confirm_clear { col } else { th.track })).clicked() {
                         if confirm_clear {
                             acts.push(Act::ClearHistory);
@@ -1616,24 +1623,24 @@ impl Sanaga {
             });
             ui.add_space(12.0);
             group(ui, th, tr("Sécurité"), |ui, rows| {
-                rows.row(ui, tr("Pages isolées (bac à sable)"), tr("Chaque page s'exécute isolée du reste de l'ordinateur."), false, |ui| {
+                rows.row(ui, tr("Pages isolées (bac à sable)"), tr("Chaque page s’exécute isolée du reste de l’ordinateur."), false, |ui| {
                     let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
                     check(ui.painter(), r.center(), th.accent);
                 });
-                rows.row(ui, tr("Mots de passe"), tr("Dans le trousseau du système"), false, |ui| {
+                rows.row(ui, tr("Mots de passe"), tr("Dans le Coffre du système"), false, |ui| {
                     let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
                     check(ui.painter(), r.center(), if keyring_ok { th.accent } else { th.sub });
                 });
             });
-            footnote(ui, th, tr("Avec le moteur Sanaga Léger, aucun script n'est exécuté : pas de publicités, pas de traceurs."));
+            footnote(ui, th, tr("Avec le moteur Sanaga Léger, aucun script n’est exécuté : pas de publicités, pas de traceurs."));
         }
 
         // ---------------- Passwords ----------------
-        if show.shows(Section::Passwords, tr("Mots de passe"), &[tr("Proposer d'enregistrer et de remplir les mots de passe"), tr("Gérer les mots de passe enregistrés"), tr("Coordonnées")]) {
+        if show.shows(Section::Passwords, tr("Mots de passe"), &[tr("Proposer d’enregistrer et de remplir les mots de passe"), tr("Gérer les mots de passe enregistrés"), tr("Coordonnées")]) {
             any = true;
             group(ui, th, "", |ui, rows| {
-                changed |= rows.switch(ui, tr("Proposer d'enregistrer et de remplir les mots de passe"), "", &mut st.passwords);
-                let count = if logins == 1 { tr("1 compte").to_string() } else { tf("{} comptes", &[&logins]) };
+                changed |= rows.switch(ui, tr("Proposer d’enregistrer et de remplir les mots de passe"), "", &mut st.passwords);
+                let count = tn(logins, "{} compte", "{} comptes", &[&logins]);
                 if rows.reaches(&account_words.iter().map(String::as_str).collect::<Vec<_>>()).link(ui, tr("Gérer les mots de passe enregistrés"), "", &count) {
                     acts.push(Act::Go("sanaga://passwords"));
                 }
@@ -1645,9 +1652,9 @@ impl Sanaga {
                 ui,
                 th,
                 if keyring_ok {
-                    tr("Les mots de passe sont enregistrés dans le trousseau du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.")
+                    tr("Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.")
                 } else {
-                    tr("Le trousseau du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés.")
+                    tr("Le Coffre du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés.")
                 },
             );
             if !login_list.is_empty() {
@@ -1677,11 +1684,11 @@ impl Sanaga {
                     });
                 }
             });
-            footnote(ui, th, tr("Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F."));
+            footnote(ui, th, tr("Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F."));
         }
 
         // ---------------- Performance ----------------
-        if show.shows(Section::Performance, tr("Économiseur de mémoire"), &[tr("Mode économie d'énergie"), tr("Moteur d'affichage des pages"), tr("Charger les images")]) {
+        if show.shows(Section::Performance, tr("Économiseur de mémoire"), &[tr("Mode économie d’énergie"), tr("Moteur d’affichage des pages"), tr("Charger les images")]) {
             any = true;
             group(ui, th, "", |ui, rows| {
                 rows.row(ui, tr("Économiseur de mémoire"), tr("Onglets inactifs mis en veille après 6 h (modéré), 4 h (équilibré) ou 2 h (maximal), comme dans Chrome"), false, |ui| {
@@ -1690,8 +1697,8 @@ impl Sanaga {
                         changed = true;
                     }
                 });
-                rows.row(ui, tr("Mode économie d'énergie"), tr("Onglets inactifs mis en veille plus tôt, moins de réveils"), false, |ui| {
-                    if let Some(v) = popup(ui, "low-power", st.low_power, &[(0u8, tr("Désactivé")), (3, tr("Batterie à 20 % ou moins")), (1, tr("Sur batterie")), (2, tr("Toujours"))]) {
+                rows.row(ui, tr("Mode économie d’énergie"), tr("Onglets inactifs mis en veille plus tôt, moins de réveils"), false, |ui| {
+                    if let Some(v) = popup(ui, "low-power", st.low_power, &[(0u8, tr("Désactivé")), (3, tr("Batterie à 20 % ou moins")), (1, tr("Sur batterie")), (2, tr("Toujours"))]) {
                         st.low_power = v;
                         changed = true;
                     }
@@ -1701,10 +1708,10 @@ impl Sanaga {
             footnote(
                 ui,
                 th,
-                tr("Les onglets que vous n'avez pas regardés depuis longtemps sont mis en veille et se rechargent quand vous y revenez. Les onglets qui jouent du son ne dorment jamais."),
+                tr("Les onglets que vous n’avez pas regardés depuis longtemps sont mis en veille et se rechargent quand vous y revenez. Les onglets qui jouent du son ne dorment jamais."),
             );
-            group(ui, th, tr("Moteur d'affichage des pages"), |ui, rows| {
-                if rows.choice(ui, "WebKit", tr("Sites complets avec JavaScript, vidéos et applications (recommandé)"), st.webkit) && !st.webkit {
+            group(ui, th, tr("Moteur d’affichage des pages"), |ui, rows| {
+                if rows.choice(ui, "WebKit", tr("Sites complets avec JavaScript, vidéos et apps (recommandé)"), st.webkit) && !st.webkit {
                     st.webkit = true;
                     changed = true;
                 }
@@ -1713,16 +1720,16 @@ impl Sanaga {
                     changed = true;
                 }
             });
-            footnote(ui, th, if web_ok { tr("Le changement s'applique aux prochaines pages ouvertes.") } else { tr("WebKit n'est pas disponible ici : Sanaga utilise le moteur léger.") });
+            footnote(ui, th, if web_ok { tr("Le changement s’applique aux prochaines pages ouvertes.") } else { tr("WebKit n’est pas disponible ici : Sanaga utilise le moteur léger.") });
         }
 
         // ---------------- Sync and profiles ----------------
-        if show.shows(Section::Sync, tr("Synchronisation"), &[tr("Dossier"), tr("Profils"), tr("Emoji du profil"), tr("Ajouter ce profil à mes applications")]) {
+        if show.shows(Section::Sync, tr("Synchronisation"), &[tr("Dossier"), tr("Profils"), tr("Emoji du profil"), tr("Ajouter ce profil à mes apps")]) {
             any = true;
             let state = if !sync.error.is_empty() {
                 sync.error.clone()
             } else if let Some(t) = sync.last {
-                tf("Dernière synchronisation {} · autres appareils : {} · cet ordinateur : {}", &[&store::relative_time(t), &sync.devices.len(), this_computer()])
+                tf("Dernière synchronisation {} · autres appareils : {} · cet ordinateur : {}", &[&store::relative_time(t), &sync.devices.len(), this_computer()])
             } else {
                 tr("Désactivée").to_string()
             };
@@ -1745,7 +1752,7 @@ impl Sanaga {
                         }
                     }
                     Some(false) => {
-                        rows.row(ui, tr("Phrase secrète"), tr("Chiffre le dossier : la même phrase sur chaque ordinateur"), false, |ui| {
+                        rows.row(ui, tr("Phrase secrète"), tr("Chiffre le dossier : la même phrase sur chaque ordinateur"), false, |ui| {
                             if ui.add_enabled(sync_phrase.chars().count() >= 8, egui::Button::new(tr("Chiffrer"))).clicked() {
                                 acts.push(Act::SyncSecret(true));
                             }
@@ -1755,18 +1762,18 @@ impl Sanaga {
                     None => {}
                 }
             });
-            footnote(ui, th, tr("Choisissez un dossier partagé entre vos ordinateurs (Syncthing, Nextcloud, Dropbox, clé USB…). Sanaga y garde vos favoris, votre liste de lecture et vos onglets ouverts, et montre sur la page d'accueil les onglets de vos autres appareils."));
-            footnote(ui, th, tr("Vos demandes enregistrées pour l'assistant ne voyagent que si le dossier est chiffré par une phrase secrète : sans elle, quiconque peut écrire dans le dossier pourrait y glisser une demande."));
+            footnote(ui, th, tr("Choisissez un dossier partagé entre vos ordinateurs (Syncthing, Nextcloud, Dropbox, clé USB…). Sanaga y garde vos favoris, votre liste de lecture et vos onglets ouverts, et montre sur la page d’accueil les onglets de vos autres appareils."));
+            footnote(ui, th, tr("Vos demandes enregistrées pour l’assistant ne voyagent que si le dossier est chiffré par une phrase secrète : sans elle, quiconque peut écrire dans le dossier pourrait y glisser une demande."));
             group(ui, th, tr("Profils"), |ui, rows| {
                 if rows.reaches(&profile_words.iter().map(String::as_str).collect::<Vec<_>>()).link(ui, tr("Gérer les profils"), "", &profile) {
                     acts.push(Act::Go("sanaga://profiles"));
                 }
-                rows.row(ui, tr("Emoji du profil"), tr("Sur son badge et l'icône de son lanceur"), false, |ui| {
+                rows.row(ui, tr("Emoji du profil"), tr("Sur son badge et l’icône de son lanceur"), false, |ui| {
                     if ui.add(TextEdit::singleline(&mut st.profile_emoji).hint_text("★").desired_width(60.0).char_limit(8)).changed() {
                         changed = true;
                     }
                 });
-                if rows.action(ui, tr("Ajouter ce profil à mes applications"), tr("Un lanceur à lui, avec son icône : vraiment séparé des autres"), tr("Ajouter")) {
+                if rows.action(ui, tr("Ajouter ce profil à mes apps"), tr("Un lanceur à lui, avec son icône : vraiment séparé des autres"), tr("Ajouter")) {
                     acts.push(Act::ProfileLauncher);
                 }
             });
@@ -1794,7 +1801,7 @@ impl Sanaga {
                                 if ui.add(egui::Button::new(RichText::new(tr("Confirmer")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC0, 0x30, 0x2A))).clicked() {
                                     acts.push(Act::DeleteExt(id.clone()));
                                 }
-                            } else if small_icon_button(ui, th, Icon::Close, tr("Supprimer l'extension")) {
+                            } else if small_icon_button(ui, th, Icon::Close, tr("Supprimer l’extension")) {
                                 ui.ctx().data_mut(|d| d.insert_temp(confirm_key, (id.clone(), now)));
                             }
                         }
@@ -1805,9 +1812,9 @@ impl Sanaga {
                     }
                 }
             });
-            footnote(ui, th, tr("Les changements s'appliquent tout de suite aux pages ouvertes."));
+            footnote(ui, th, tr("Les changements s’appliquent tout de suite aux pages ouvertes."));
             group(ui, th, "", |ui, rows| {
-                if rows.link(ui, tr("Créer une extension"), tr("Décrivez ce que vous voulez : Sanaga l'écrit pour vous"), "") {
+                if rows.link(ui, tr("Créer une extension"), tr("Décrivez ce que vous voulez : Sanaga l’écrit pour vous"), "") {
                     acts.push(Act::Go("sanaga://create-extension"));
                 }
                 if rows.action(ui, tr("Installer une extension…"), tr("Chrome (.crx, .zip, manifest.json), Firefox (.xpi), scripts utilisateur (.user.js)"), tr("Choisir un fichier…")) {
@@ -1817,7 +1824,7 @@ impl Sanaga {
                     acts.push(Act::OpenExtFolder);
                 }
             });
-            footnote(ui, th, tr("Les extensions des autres navigateurs marchent quand elles agissent dans les pages (bloqueurs d'éléments, mises en forme, aides à la lecture…). Celles qui ont besoin d'une fenêtre à elles ou d'un service en arrière-plan ne sont pas prises en charge."));
+            footnote(ui, th, tr("Les extensions des autres navigateurs marchent quand elles agissent dans les pages (bloqueurs d’éléments, mises en forme, aides à la lecture…). Celles qui ont besoin d’une fenêtre à elles ou d’un service en arrière-plan ne sont pas prises en charge."));
         }
 
         // ---------------- window, toolbar buttons, containers, site settings ----------------
@@ -1832,14 +1839,14 @@ impl Sanaga {
                 changed_more |= self.media_settings(ui, th);
             });
             ui.add_space(6.0);
-            footnote(ui, th, tr("WebKit lit les vidéos avec GStreamer : les codecs viennent des paquets du système. Les vidéos protégées par Widevine (Netflix, Disney+, Spotify web…) ne peuvent être lues par aucun navigateur WebKit."));
+            footnote(ui, th, tr("WebKit lit les vidéos avec GStreamer : les codecs viennent des paquets du système. Les vidéos protégées par Widevine (Netflix, Disney+, Spotify web…) ne peuvent être lues par aucun navigateur WebKit."));
         }
         if show.shows(Section::Appearance, tr("Fenêtre"), &[tr("Bordure de la fenêtre"), tr("Mode compact"), tr("Onglets en arbre"), tr("Mode focus")]) {
             any = true;
             let st = &mut self.store.settings;
             group(ui, th, tr("Fenêtre"), |ui, rows| {
                 rows.row(ui, tr("Bordure de la fenêtre"), tr("Une couleur autour de la fenêtre"), false, |ui| {
-                    if let Some(v) = popup(ui, "border", st.border, &[(0u8, tr("Aucune")), (1, tr("Couleur d'accent")), (2, tr("Dégradé")), (3, tr("Couleurs animées"))]) {
+                    if let Some(v) = popup(ui, "border", st.border, &[(0u8, tr("Aucune")), (1, tr("Couleur d’accent")), (2, tr("Dégradé")), (3, tr("Couleurs animées"))]) {
                         st.border = v;
                         changed_more = true;
                     }
@@ -1860,8 +1867,8 @@ impl Sanaga {
                         }
                     });
                 }
-                changed_more |= rows.switch(ui, tr("Mode compact"), tr("Barre d'outils et onglets plus bas : plus de place pour la page"), &mut st.compact);
-                changed_more |= rows.switch(ui, tr("Onglets en arbre"), tr("Onglets verticaux : un onglet ouvert depuis une page se range dessous"), &mut st.tree_tabs);
+                changed_more |= rows.switch(ui, tr("Mode compact"), tr("Barre d’outils et onglets plus bas : plus de place pour la page"), &mut st.compact);
+                changed_more |= rows.switch(ui, tr("Onglets en arbre"), tr("Onglets verticaux : un onglet ouvert depuis une page se range dessous"), &mut st.tree_tabs);
                 rows.row(ui, tr("Bouton de fermeture des onglets"), "", false, |ui| {
                     if let Some(v) = segmented(ui, th, &[tr("À gauche"), tr("À droite")], if st.close_right { 1 } else { 0 }) {
                         st.close_right = v == 1;
@@ -1869,33 +1876,21 @@ impl Sanaga {
                     }
                 });
                 changed_more |=
-                    rows.switch(ui, tr("Toujours afficher les URL en entier"), tr("Sinon la barre d'adresse omet https:// et www. et montre l'adresse décodée, comme Chrome"), &mut st.full_urls);
+                    rows.switch(ui, tr("Toujours afficher les URL en entier"), tr("Sinon la barre d’adresse omet https:// et www. et montre l’adresse décodée, comme Chrome"), &mut st.full_urls);
                 changed_more |=
-                    rows.switch(ui, tr("Sélecteur d'onglets (Ctrl+Tab)"), tr("Les onglets utilisés en dernier, en images ; Ctrl+Page suivante suit la barre d'onglets"), &mut st.tab_switcher);
+                    rows.switch(ui, tr("Sélecteur d’onglets (Ctrl+Tab)"), tr("Les onglets utilisés en dernier, en images ; Ctrl+Page suivante suit la barre d’onglets"), &mut st.tab_switcher);
             });
-            footnote(ui, th, tr("Mode focus (F9) : seule la page reste, sans rien autour."));
+            footnote(ui, th, tr("Mode focus (F9) : seule la page reste, sans rien autour."));
             let current = self.store.settings.app_icon as usize;
             let mut pick_icon: Option<u8> = None;
-            group(ui, th, tr("Icône de l'application"), |ui, _rows| {
+            group(ui, th, tr("Icône de l’app"), |ui, _rows| {
                 Frame::new().inner_margin(Margin::symmetric(10, 10)).show(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
-                        for (k, (name, top, bottom, _)) in crate::icons::ICON_STYLES.iter().enumerate() {
+                        for (k, (name, _, _)) in crate::icons::ICON_STYLES.iter().enumerate() {
                             let (r, resp) = ui.allocate_exact_size(vec2(84.0, 84.0), Sense::click());
                             focus_ring(ui, &resp, r, 10.0, th);
                             let tile = Rect::from_center_size(pos2(r.center().x, r.top() + 30.0), vec2(48.0, 48.0));
-                            let mut mesh = egui::Mesh::default();
-                            let (t, b) = (Color32::from_rgb(top[0], top[1], top[2]), Color32::from_rgb(bottom[0], bottom[1], bottom[2]));
-                            mesh.colored_vertex(tile.left_top(), t);
-                            mesh.colored_vertex(tile.right_top(), t);
-                            mesh.colored_vertex(tile.right_bottom(), b);
-                            mesh.colored_vertex(tile.left_bottom(), b);
-                            mesh.add_triangle(0, 1, 2);
-                            mesh.add_triangle(0, 2, 3);
-                            ui.painter().rect_filled(tile, CornerRadius::same(11), b);
-                            ui.painter().add(egui::Shape::mesh(mesh));
-                            for dy in [-6.0f32, 6.0] {
-                                ui.painter().line_segment([pos2(tile.left() + 9.0, tile.center().y + dy), pos2(tile.right() - 9.0, tile.center().y + dy - 3.0)], Stroke::new(4.0, Color32::WHITE));
-                            }
+                            crate::icons::logo_in(ui.painter(), tile.center(), 24.0, k);
                             if k == current {
                                 ui.painter().rect_stroke(tile.expand(3.0), CornerRadius::same(13), Stroke::new(2.0, th.accent), egui::StrokeKind::Outside);
                             }
@@ -1924,7 +1919,7 @@ impl Sanaga {
             footnote(
                 ui,
                 th,
-                tr("Un bouton dans la barre d'outils qui ouvre une adresse, lance une commande de Sanaga (mode focus, vidéo flottante, conteneur…) ou exécute votre script dans la page."),
+                tr("Un bouton dans la barre d’outils qui ouvre une adresse, lance une commande de Sanaga (mode focus, vidéo flottante, conteneur…) ou exécute votre script dans la page."),
             );
         }
         if show.shows(Section::Privacy, tr("Conteneurs"), &[tr("Conteneur"), tr("Comptes séparés")]) {
@@ -1950,7 +1945,7 @@ impl Sanaga {
                     ui.add(TextEdit::singleline(&mut self.new_container_name).hint_text(tr("Travail, Achats…")).desired_width(180.0));
                 });
             });
-            footnote(ui, th, tr("Les onglets d'un conteneur ont leurs propres cookies et connexions : deux comptes d'un même site côte à côte, ou les achats tenus à l'écart du reste. Clic droit sur un onglet ou un lien › Ouvrir dans un conteneur."));
+            footnote(ui, th, tr("Les onglets d’un conteneur ont leurs propres cookies et connexions : deux comptes d’un même site côte à côte, ou les achats tenus à l’écart du reste. Clic droit sur un onglet ou un lien › Ouvrir dans un conteneur."));
             if add {
                 let name = std::mem::take(&mut self.new_container_name);
                 self.add_container(&name);
@@ -1964,7 +1959,7 @@ impl Sanaga {
             let sites = crate::site_prefs::all();
             group(ui, th, tr("Réglages par site"), |ui, rows| {
                 if sites.is_empty() {
-                    rows.row(ui, tr("Aucun réglage pour l'instant"), tr("Menu principal › Plus d'outils › Réglages de ce site…"), false, |_| {});
+                    rows.row(ui, tr("Aucun réglage pour l’instant"), tr("Menu principal › Plus d’outils › Réglages de ce site…"), false, |_| {});
                 }
                 for (host, p) in &sites {
                     let sub = super::sitepanel::summary(p);
@@ -1975,7 +1970,7 @@ impl Sanaga {
                     });
                 }
             });
-            footnote(ui, th, tr("JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…"));
+            footnote(ui, th, tr("JavaScript, polices, bloqueur, mode sombre, police, éléments retirés : site par site. Clic droit dans une page › Réglages de ce site…"));
         }
         if changed_more {
             changed = true;
@@ -1989,11 +1984,11 @@ impl Sanaga {
             ui.add_space(8.0);
             group(ui, th, "", |ui, rows| {
                 let sub = if sure {
-                    tr("Cliquez encore pour confirmer : les réglages de cette catégorie reviennent à ceux d'origine.")
+                    tr("Cliquez encore pour confirmer : les réglages de cette catégorie reviennent à ceux d’origine.")
                 } else {
                     tr("Vos données (favoris, mots de passe, coordonnées, langue) ne sont pas touchées.")
                 };
-                if rows.action(ui, &tf("Rétablir les réglages d'origine : {}", &[&section.label()]), sub, if sure { tr("Confirmer") } else { tr("Rétablir") }) {
+                if rows.action(ui, &tf("Rétablir les réglages d’origine : {}", &[&section.label()]), sub, if sure { tr("Confirmer") } else { tr("Rétablir") }) {
                     if sure {
                         ui.ctx().data_mut(|d| d.remove::<f64>(confirm_id));
                         acts.push(Act::Restore(section));
@@ -2007,7 +2002,7 @@ impl Sanaga {
         if !any {
             ui.add_space(30.0);
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new(tr("Aucun paramètre ne correspond à votre recherche.")).color(th.sub));
+                ui.label(RichText::new(tr("Aucun réglage ne correspond à votre recherche.")).color(th.sub));
             });
         }
         if ask_confirm {
@@ -2065,7 +2060,7 @@ impl Sanaga {
                         self.apply_network_settings();
                         self.applied_dark = None;
                         self.store.save_settings();
-                        self.say(&tf("Réglages d'origine rétablis : {}.", &[&sec.label()]));
+                        self.say(&tf("Réglages d’origine rétablis : {}.", &[&sec.label()]));
                     }
                 }
                 Act::SyncSecret(set) => {
@@ -2076,8 +2071,8 @@ impl Sanaga {
                         move || crate::sync::set_secret(&profile, set.then_some(phrase.as_str())),
                         move |app, ok| {
                             app.say(match (ok, set) {
-                                (false, _) => tr("Le trousseau du système n'est pas disponible."),
-                                (true, true) => tr("Phrase enregistrée dans le trousseau. Le dossier est maintenant chiffré."),
+                                (false, _) => tr("Le Coffre du système n’est pas disponible."),
+                                (true, true) => tr("Phrase enregistrée dans le Coffre. Le dossier est maintenant chiffré."),
                                 (true, false) => tr("Phrase retirée de cet ordinateur."),
                             });
                             if ok {
@@ -2094,7 +2089,7 @@ impl Sanaga {
                         move || crate::keyring::store(&profile, crate::ai::KEY_SITE, "claude", &key),
                         |app, ok| {
                             app.ai_key_known = Some(ok);
-                            app.say(if ok { tr("Clé enregistrée dans le trousseau du système.") } else { tr("Le trousseau du système n'est pas disponible.") });
+                            app.say(if ok { tr("Clé enregistrée dans le Coffre du système.") } else { tr("Le Coffre du système n’est pas disponible.") });
                         },
                     );
                 }
@@ -2157,11 +2152,11 @@ impl Sanaga {
                 // installed switched off: the person reads what it would do
                 // (sites, code) on the Extensions page, then turns it on
                 self.ext_review = Some(id);
-                self.notice = Some((tf("« {} » est installée mais désactivée : lisez-la, puis activez-la.", &[&name]), now));
+                self.notice = Some((tf("« {} » est installée mais désactivée : lisez-la, puis activez-la.", &[&name]), now));
                 let a = self.active;
                 self.navigate(a, "sanaga://extensions".into(), None, true);
             }
-            Err(e) => self.notice = Some((tf("Impossible d'installer l'extension : {}", &[&e]), now)),
+            Err(e) => self.notice = Some((tf("Impossible d’installer l’extension : {}", &[&e]), now)),
         }
     }
 
@@ -2173,7 +2168,7 @@ impl Sanaga {
     fn make_default_browser(&mut self) {
         let now = self.ctx.input(|i| i.time);
         if !launcher_installed() {
-            self.notice = Some((tr("Installez d'abord Sanaga (packaging/install.sh) pour qu'il apparaisse dans vos applications.").into(), now));
+            self.notice = Some((tr("Installez d’abord Sanaga (packaging/install.sh) pour qu’il apparaisse dans vos apps.").into(), now));
             return;
         }
         let _ = now;

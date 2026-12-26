@@ -55,7 +55,23 @@ The last security audit and its fixes are in
   choose another folder, never replaces a file, `.desktop`/`.service` files are
   made inert), are marked with where they came from (`user.xdg.origin.url`,
   `user.xdg.referrer.url`), and a site that starts a download by itself or
-  several at once must be allowed first.
+  several at once must be allowed first. The rule holds for every session: a
+  profile's, a container's, a guest window's and each private one. A file
+  saved from a private tab carries a neutral mark (`about:internet`) in place
+  of its address. A click on a finished download opens documents, pictures,
+  sound, video and archives, when the file's name, the type the system gives
+  it and its content all agree; every other file is shown in its folder
+  instead.
+- **Questions of pages** (camera, location, downloads…) are shown on their own
+  tab only, and are answered no when that tab closes or goes to another site;
+  a private tab offers no answer that would be remembered.
+- **Private tabs** keep nothing: what is chosen in one about a site (its
+  settings, the identity shown to it) is held in memory and forgotten with
+  the last private tab, as is the list of its downloads.
+- **Copied passwords** are marked as secrets
+  (`x-kde-passwordManagerHint`), so that clipboard histories that heed it
+  (Grassfield's) do not keep them, and leave the clipboard after a minute.
+  What is copied in a private tab carries the same mark.
 - **Crash reports** stay on the computer (`crashes/`, closed to other
   users) until the person sends one themselves; they hold where Sanaga
   stopped and the system's version, never a page's address, and the home

@@ -179,7 +179,7 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
     if bookmarks {
         match std::fs::read_to_string(profile.join("Bookmarks")) {
             Ok(t) => out.bookmarks = crate::import::parse_chrome(&t),
-            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
         }
     }
     if history {
@@ -206,12 +206,12 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
                             }
                         }
                     }
-                    Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+                    Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
                 }
                 drop(db);
                 drop(tmp);
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
         }
     }
     if passwords {
@@ -232,15 +232,15 @@ fn chromium_import(profile: &Path, apps: &[&str], bookmarks: bool, history: bool
                             }
                         }
                         if failed > 0 {
-                            out.problems.push(crate::i18n::tf("Mots de passe illisibles : {}", &[&failed]));
+                            out.problems.push(crate::i18n::tf("Mots de passe illisibles : {}", &[&failed]));
                         }
                     }
-                    Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
+                    Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
                 }
                 drop(db);
                 drop(tmp);
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Mots de passe : {}", &[&e])),
         }
     }
 }
@@ -251,7 +251,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
     let (db, tmp) = match open_copy(&profile.join("places.sqlite")) {
         Ok(x) => x,
         Err(e) => {
-            out.problems.push(crate::i18n::tf("Firefox : {}", &[&e]));
+            out.problems.push(crate::i18n::tf("Firefox : {}", &[&e]));
             return;
         }
     };
@@ -274,7 +274,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
                     }
                 }
             }
-            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Historique : {}", &[&e])),
         }
     }
     if bookmarks {
@@ -283,7 +283,7 @@ fn firefox_import(profile: &Path, bookmarks: bool, history: bool, out: &mut Impo
             .and_then(|mut st| st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).map(|it| it.flatten().collect::<Vec<_>>()));
         match rows {
             Ok(rows) => out.bookmarks = rows,
-            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
+            Err(e) => out.problems.push(crate::i18n::tf("Favoris : {}", &[&e])),
         }
     }
     drop(db);
@@ -340,11 +340,11 @@ fn csv_rows(text: &str) -> Vec<Vec<String>> {
 /// (site, user, password) from a CSV export with a header line.
 pub fn parse_password_csv(text: &str) -> Result<Vec<(String, String, String)>, String> {
     let rows = csv_rows(text.trim_start_matches('\u{feff}'));
-    let header: Vec<String> = rows.first().ok_or("fichier vide")?.iter().map(|h| h.trim().to_ascii_lowercase()).collect();
+    let header: Vec<String> = rows.first().ok_or(crate::i18n::tr("fichier vide"))?.iter().map(|h| h.trim().to_ascii_lowercase()).collect();
     let col = |names: &[&str]| header.iter().position(|h| names.contains(&h.as_str()));
-    let url_c = col(&["url", "origin", "website", "login_uri", "web site"]).ok_or("colonne « url » introuvable")?;
-    let user_c = col(&["username", "login", "user", "login_username", "user name"]).ok_or("colonne « username » introuvable")?;
-    let pass_c = col(&["password", "login_password"]).ok_or("colonne « password » introuvable")?;
+    let url_c = col(&["url", "origin", "website", "login_uri", "web site"]).ok_or(crate::i18n::tr("colonne « url » introuvable"))?;
+    let user_c = col(&["username", "login", "user", "login_username", "user name"]).ok_or(crate::i18n::tr("colonne « username » introuvable"))?;
+    let pass_c = col(&["password", "login_password"]).ok_or(crate::i18n::tr("colonne « password » introuvable"))?;
     let mut out = Vec::new();
     for r in rows.iter().skip(1) {
         let (Some(u), Some(name), Some(p)) = (r.get(url_c), r.get(user_c), r.get(pass_c)) else { continue };

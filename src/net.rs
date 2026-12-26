@@ -129,6 +129,8 @@ pub enum NetMsg {
         name: String,
         path: PathBuf,
         bytes: u64,
+        /// From a private tab (see `store::Download`).
+        private: bool,
         result: Result<(), String>,
     },
     /// A fetch no action of the person's started (a restored tab) turned out
@@ -433,6 +435,9 @@ pub struct Request {
     /// download, it goes straight to the Downloads folder. Otherwise (a
     /// restored tab) the person is asked first, as for WebKit's downloads.
     pub allow_download: bool,
+    /// Asked in a private tab: a file saved does not say which site it came
+    /// from.
+    pub private: bool,
 }
 
 /// The folder chosen for downloads in the settings ("" = the system's), and
@@ -551,7 +556,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
     std::thread::Builder::new()
         .name("sanaga-page".into())
         .spawn(move || {
-            let Request { tab, nav, url, post_body, full, source, referrer, allow_download } = req;
+            let Request { tab, nav, url, post_body, full, source, referrer, allow_download, private } = req;
             let send = |result| {
                 let _ = tx.send(NetMsg::Page { tab, nav, result });
                 ctx.request_repaint();
@@ -560,7 +565,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 let path = url::Url::parse(&url).ok().and_then(|u| u.to_file_path().ok()).unwrap_or_else(|| PathBuf::from(path));
                 match local_page(&path, &url, !full) {
                     Ok(doc) => send(Ok(Arc::new(doc))),
-                    Err(e) => send(Err(tf("Fichier introuvable : {}", &[&e]))),
+                    Err(e) => send(Err(tf("Fichier introuvable : {}", &[&e]))),
                 }
                 return;
             }
@@ -594,14 +599,14 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 // the source of something that is not text: nothing to show,
                 // and nothing saved
                 if source {
-                    let _ = tx.send(NetMsg::Source { tab, nav, url: final_url, result: Err(tr("Ce n'est pas une page de texte : il n'y a pas de source à afficher.").into()) });
+                    let _ = tx.send(NetMsg::Source { tab, nav, url: final_url, result: Err(tr("Ce n’est pas une page de texte : il n’y a pas de source à afficher.").into()) });
                     ctx.request_repaint();
                     return;
                 }
                 // no action of the person's behind this fetch: asked first
                 if !allow_download {
                     let site = crate::guard::download_site(&referrer, &final_url);
-                    let req = Request { tab, nav, url, post_body, full, source, referrer, allow_download: true };
+                    let req = Request { tab, nav, url, post_body, full, source, referrer, allow_download: true, private };
                     let _ = tx.send(NetMsg::DownloadAsk { tab, nav, site, req });
                     ctx.request_repaint();
                     return;
@@ -621,12 +626,13 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                 // where it came from, as for WebKit's downloads (the file
                 // manager asks before running a downloaded program)
                 if result.is_ok() {
-                    if let Err(e) = mark_download(&path, &final_url, &referrer) {
+                    let marked = if private { crate::guard::mark_download_unnamed(&path) } else { mark_download(&path, &final_url, &referrer) };
+                    if let Err(e) = marked {
                         eprintln!("download mark: {e}");
                     }
                 }
                 let bytes = *result.as_ref().unwrap_or(&0);
-                let _ = tx.send(NetMsg::Download { tab, nav, name, path, bytes, result: result.map(|_| ()) });
+                let _ = tx.send(NetMsg::Download { tab, nav, name, path, bytes, private, result: result.map(|_| ()) });
                 ctx.request_repaint();
                 return;
             }
@@ -639,7 +645,7 @@ pub fn fetch_page(agent: ureq::Agent, req: Request, tx: Sender<NetMsg>, ctx: egu
                     let doc = if ctype.starts_with("text/html") || ctype.contains("xhtml") || ctype.is_empty() { html::parse_page(&body, &final_url, !full) } else { html::plain(&body, &final_url) };
                     send(Ok(Arc::new(doc)));
                 }
-                Err(e) => send(Err(tf("La page n'a pas pu être lue : {}", &[&e]))),
+                Err(e) => send(Err(tf("La page n’a pas pu être lue : {}", &[&e]))),
             }
         })
         .ok();
@@ -666,13 +672,13 @@ fn describe_error(e: &ureq::Error) -> String {
     let s = e.to_string();
     let low = s.to_ascii_lowercase();
     if low.contains("dns") || low.contains("resolve") || low.contains("lookup") {
-        tr("Adresse introuvable (DNS). Vérifiez l'orthographe ou votre connexion.").into()
+        tr("Adresse introuvable (DNS). Vérifiez l’orthographe ou votre connexion.").into()
     } else if low.contains("timed out") || low.contains("timeout") {
         tr("Le site met trop de temps à répondre.").into()
     } else if low.contains("refused") {
         tr("Le site a refusé la connexion.").into()
     } else if low.contains("certificate") || low.contains("tls") {
-        tf("Connexion sécurisée impossible : {}", &[&s])
+        tf("Connexion sécurisée impossible : {}", &[&s])
     } else {
         s
     }
@@ -893,16 +899,28 @@ fn family_of(root: u32) -> Vec<u32> {
     family
 }
 
+/// A size as the system's file manager writes it: units of a thousand, whole
+/// kilobytes, and three figures at most above ("1,53 Mo", "84,2 Mo").
 pub fn human_bytes(b: u64) -> String {
-    if b >= 1024 * 1024 * 1024 {
-        tf("{} Go", &[&format!("{:.1}", b as f64 / 1073741824.0)])
-    } else if b >= 1024 * 1024 {
-        tf("{} Mo", &[&format!("{:.1}", b as f64 / 1048576.0)])
-    } else if b >= 1024 {
-        tf("{} Ko", &[&(b / 1024)])
-    } else {
-        tf("{} o", &[&b])
+    if b < 1000 {
+        return tf("{} o", &[&b]);
     }
+    let units = ["{} Ko", "{} Mo", "{} Go", "{} To"];
+    let (mut value, mut unit) = (b as f64 / 1000.0, 0);
+    let digits = |v: f64, unit: usize| {
+        if unit == 0 || v >= 99.95 {
+            0
+        } else if v >= 9.995 {
+            1
+        } else {
+            2
+        }
+    };
+    while unit + 1 < units.len() && value >= 999.5 {
+        value /= 1000.0;
+        unit += 1;
+    }
+    tf(units[unit], &[&crate::i18n::decimal(value, digits(value, unit))])
 }
 
 #[cfg(test)]
@@ -915,6 +933,15 @@ mod tests {
         for distribution in ["grassfield", "arch", "fedora"] {
             assert!(!own_updates(Some(distribution)), "{distribution}: its updates bring them");
         }
+    }
+
+    #[test]
+    fn sizes_are_written_as_in_the_file_manager() {
+        // (the tests share one language: only the figures are looked at)
+        let f = |b: u64| human_bytes(b).chars().filter(|c| c.is_ascii_digit() || matches!(c, ',' | '.')).collect::<String>().replace(',', ".");
+        assert_eq!([f(0), f(999), f(1000), f(153_600), f(999_499)], ["0", "999", "1", "154", "999"]);
+        assert_eq!([f(999_600), f(1_530_000), f(84_210_000), f(758_000_000)], ["1.00", "1.53", "84.2", "758"]);
+        assert_eq!([f(1_500_000_000), f(2_000_000_000_000)], ["1.50", "2.00"]);
     }
 
     #[test]

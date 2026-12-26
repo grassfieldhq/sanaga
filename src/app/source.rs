@@ -224,10 +224,10 @@ pub(super) fn page(url: &str, src: &str) -> String {
         }
     }
     body.push_str("</span>");
-    let size = if src.len() >= 1024 * 1024 { format!("{:.1} Mo", src.len() as f64 / 1048576.0) } else { format!("{:.1} Ko", src.len() as f64 / 1024.0) };
+    let size = crate::net::human_bytes(src.len() as u64);
     let title = esc(&format!("view-source:{url}"));
     let wrap = crate::i18n::tr("Retour à la ligne");
-    let info = crate::i18n::tf("{} lignes · {}", &[&lines, &size]);
+    let info = crate::i18n::tn(lines, "{} ligne · {}", "{} lignes · {}", &[&lines, &size]);
     let heading = esc(crate::i18n::tr("Code source de"));
     let gutter = (lines.to_string().len() as f32 * 0.62 + 1.6).max(2.8);
     format!(

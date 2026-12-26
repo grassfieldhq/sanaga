@@ -29,6 +29,7 @@ mod doh;
 mod extensions;
 mod favicon;
 mod frames;
+mod globalmenu;
 #[cfg(test)]
 mod glyphs;
 mod guard;

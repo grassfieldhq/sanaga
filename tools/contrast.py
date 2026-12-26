@@ -56,8 +56,8 @@ BLACK, WHITE = (0, 0, 0), (255, 255, 255)
 # src/theme.rs, base_theme: (toolbar, strip, track, pill, text, sub, tab_text)
 # track and pill are (colour, alpha); tab_text is the title of a tab that is not shown.
 THEMES = {
-    "light": dict(toolbar=rgb("F4F2ED"), strip=rgb("F4F2ED"), track=(BLACK, 26), pill=(rgb("FDFCF9"), 205), text=rgb("1D1B18"), sub=rgb("6B6862"), tab_text=rgb("5C5953")),
-    "dark": dict(toolbar=rgb("2B2925"), strip=rgb("2B2925"), track=(WHITE, 30), pill=(WHITE, 36), text=rgb("F8F5F0"), sub=rgb("A8A59E"), tab_text=rgb("C8C5BE")),
+    "light": dict(toolbar=rgb("FBFCFA"), strip=rgb("FBFCFA"), track=(BLACK, 26), pill=(rgb("FDFCF9"), 205), text=rgb("1D1B18"), sub=rgb("55645B"), tab_text=rgb("4C5A52")),
+    "dark": dict(toolbar=rgb("1F2722"), strip=rgb("1F2722"), track=(WHITE, 30), pill=(WHITE, 36), text=rgb("F8F5F0"), sub=rgb("A3B0A7"), tab_text=rgb("C6D0C9")),
     "private": dict(toolbar=rgb("22212A"), strip=rgb("22212A"), track=(WHITE, 30), pill=(WHITE, 36), text=rgb("F8F5F0"), sub=rgb("A8A59E"), tab_text=rgb("C8C5BE")),
 }
 

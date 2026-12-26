@@ -102,7 +102,7 @@ impl Sanaga {
             move || keyring::lookup(&profile, &s, &u),
             move |app, pass| {
                 let Some(pass) = pass else {
-                    app.say(tr("Mot de passe introuvable dans le trousseau."));
+                    app.say(tr("Mot de passe introuvable dans le Coffre."));
                     return;
                 };
                 // the tab may have moved on while the keyring answered: the
@@ -120,7 +120,7 @@ impl Sanaga {
     pub(super) fn fill_contacts(&mut self) {
         let s = &self.store.settings;
         if s.fill_name.is_empty() && s.fill_email.is_empty() && s.fill_phone.is_empty() && s.fill_address.is_empty() {
-            self.notice = Some((tr("Ajoutez d'abord vos coordonnées dans Paramètres › Remplissage automatique.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Ajoutez d’abord vos coordonnées dans Réglages › Remplissage automatique.").into(), self.ctx.input(|i| i.time)));
             return;
         }
         let js = format!(
@@ -154,14 +154,14 @@ impl Sanaga {
             ui.add_space(6.0);
             match &prompt {
                 PwPrompt::Save { tab: _, site, user, pass } => {
-                    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
-                    ui.label(RichText::new(tf("Enregistrer le mot de passe{} pour {} dans votre trousseau ?", &[&who, &host_of(site)])).size(13.0).color(th.text));
+                    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
+                    ui.label(RichText::new(tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &host_of(site)])).size(13.0).color(th.text));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.add_space(12.0);
                         if ui.button(tr("Pas maintenant")).clicked() {
                             keep = false;
                         }
-                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE)).fill(th.accent);
+                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent);
                         if ui.add(save).clicked() {
                             keep = false;
                             let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
@@ -174,9 +174,9 @@ impl Sanaga {
                                             app.store.logins.push((site, user));
                                             app.store.save_logins();
                                         }
-                                        app.say(tr("Mot de passe enregistré dans le trousseau."));
+                                        app.say(tr("Mot de passe enregistré dans le Coffre."));
                                     } else {
-                                        app.say(tr("Le trousseau du système n'est pas disponible."));
+                                        app.say(tr("Le Coffre du système n’est pas disponible."));
                                     }
                                 },
                             );
@@ -193,8 +193,8 @@ impl Sanaga {
                             self.pw_fill_dismissed = Some((*tab, site.clone()));
                         }
                         for u in users.iter().take(3) {
-                            let label = if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) };
-                            let b = egui::Button::new(RichText::new(label).color(Color32::WHITE)).fill(th.accent);
+                            let label = if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) };
+                            let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(th.accent);
                             if ui.add(b).clicked() {
                                 keep = false;
                                 let (tab, site, u) = (*tab, site.clone(), u.clone());
@@ -260,8 +260,8 @@ impl Sanaga {
             move || keyring::lookup(&profile, &site, &user),
             |app, pass| {
                 if let Some(p) = pass {
-                    app.ctx.copy_text(p);
-                    app.say(tr("Mot de passe copié."));
+                    crate::shell::copy_secret(&p);
+                    app.say(tr("Mot de passe copié : il quittera le presse-papiers dans une minute."));
                 }
             },
         );
@@ -280,11 +280,11 @@ impl Sanaga {
         let keyring_ok = self.keyring_ok();
         super::pages::centered_column(ui, |ui| {
             super::pages::page_title(ui, th, tr("Mots de passe"));
-            ui.label(RichText::new(tr("Les mots de passe sont gardés dans le trousseau de votre système, pas dans les fichiers de Sanaga. Sanaga propose de les enregistrer quand vous vous connectez à un site, et de les remplir la fois suivante.")).size(13.0).color(th.sub));
+            ui.label(RichText::new(tr("Les mots de passe sont gardés dans le Coffre de votre système, pas dans les fichiers de Sanaga. Sanaga propose de les enregistrer quand vous vous connectez à un site, et de les remplir la fois suivante.")).size(13.0).color(th.sub));
             if !keyring_ok {
                 ui.add_space(6.0);
                 ui.label(
-                    RichText::new(tr("Le trousseau du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés."))
+                    RichText::new(tr("Le Coffre du système (Secret Service) est introuvable : les mots de passe ne peuvent pas être enregistrés."))
                         .size(13.0)
                         .color(Color32::from_rgb(0xD0, 0x40, 0x30)),
                 );
@@ -293,7 +293,7 @@ impl Sanaga {
             ui.add(TextEdit::singleline(&mut self.pw_filter).hint_text(tr("Rechercher un site")).desired_width(320.0));
             ui.add_space(10.0);
             if self.store.logins.is_empty() {
-                ui.label(RichText::new(tr("Aucun mot de passe enregistré pour l'instant.")).color(th.sub));
+                ui.label(RichText::new(tr("Aucun mot de passe enregistré pour l’instant.")).color(th.sub));
             }
             // (a password shown hides again after half a minute: it stayed
             // on screen for as long as the page did)
@@ -422,14 +422,14 @@ impl Sanaga {
         let review = self.ext_review.as_ref().and_then(|id| list.iter().find(|e| e.id == *id)).cloned();
         super::pages::centered_column(ui, |ui| {
             super::pages::page_title(ui, th, tr("Extensions"));
-            ui.label(RichText::new(tr("Les extensions ajoutent des fonctions aux pages web. Les changements s'appliquent tout de suite aux pages ouvertes.")).size(13.0).color(th.sub));
+            ui.label(RichText::new(tr("Les extensions ajoutent des fonctions aux pages web. Les changements s’appliquent tout de suite aux pages ouvertes.")).size(13.0).color(th.sub));
             ui.add_space(12.0);
             if let Some(e) = &review {
                 Frame::new().fill(th.accent.gamma_multiply(0.12)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new(tf("« {} » est installée mais désactivée.", &[&e.name])).size(14.0).family(bold()).color(th.text));
+                    ui.label(RichText::new(tf("« {} » est installée mais désactivée.", &[&e.name])).size(14.0).family(bold()).color(th.text));
                     let where_ = if e.matches.is_empty() { tr("Tous les sites").to_string() } else { e.matches.join(", ") };
-                    ui.label(RichText::new(tf("Où elle agirait : {}", &[&where_])).color(th.text));
+                    ui.label(RichText::new(tf("Où elle agirait : {}", &[&where_])).color(th.text));
                     ui.label(RichText::new(tr("Sur ces sites, elle pourrait lire et modifier tout ce que la page affiche, y compris ce que vous y tapez.")).size(12.5).color(th.sub));
                     egui::CollapsingHeader::new(tr("Voir le code")).default_open(true).show(ui, |ui| {
                         let mut code = if e.js.is_empty() { e.css.clone() } else { e.js.clone() };
@@ -438,7 +438,7 @@ impl Sanaga {
                         });
                     });
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Activer l'extension")).color(Color32::WHITE)).fill(th.accent);
+                        let b = egui::Button::new(RichText::new(tr("Activer l’extension")).color(th.on_accent)).fill(th.accent);
                         if ui.add(b).clicked() {
                             toggle = Some(e.id.clone());
                             review_done = true;
@@ -493,7 +493,7 @@ impl Sanaga {
             };
             // built-in, native: the mobile simulator
             let devices = crate::app::devices::DEVICES.len();
-            let (flip, _) = row(ui, true, tr("Simulateur mobile"), &[tf("Voir et tester un site comme sur un téléphone ou une tablette : {} appareils, cadre, rotation, zoom, version mobile des sites, écran tactile et captures. Bouton téléphone de la barre d'outils ou Ctrl+Maj+M.", &[&devices]), tr("Intégrée à Sanaga").to_string()], None, self.tb("mobile"));
+            let (flip, _) = row(ui, true, tr("Simulateur mobile"), &[tf("Voir et tester un site comme sur un téléphone ou une tablette : {} appareils, cadre, rotation, zoom, version mobile des sites, écran tactile et captures. Bouton téléphone de la barre d’outils ou Ctrl+Maj+M.", &[&devices]), tr("Intégrée à Sanaga").to_string()], None, self.tb("mobile"));
             toggle_mobile |= flip;
             for e in list.iter() {
                 let place = if e.builtin {
@@ -512,11 +512,11 @@ impl Sanaga {
                 }
             }
             ui.add_space(4.0);
-            if ui.link(tr("Créer une extension : décrivez ce que vous voulez, Sanaga l'écrit pour vous")).clicked() {
+            if ui.link(tr("Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous")).clicked() {
                 create = true;
             }
             ui.add_space(10.0);
-            ui.label(RichText::new(tr("Vos propres extensions : déposez des fichiers .js ou .css dans le dossier des extensions.")).size(12.5).color(th.sub));
+            ui.label(RichText::new(tr("Vos propres extensions : déposez des fichiers .js ou .css dans le dossier des extensions.")).size(12.5).color(th.sub));
             ui.horizontal(|ui| {
                 if ui.button(tr("Installer une extension…")).clicked() {
                     install = true;

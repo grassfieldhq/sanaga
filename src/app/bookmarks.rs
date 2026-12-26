@@ -94,7 +94,7 @@ impl Sanaga {
                             remove = true;
                         }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.add(egui::Button::new(RichText::new(tr("OK")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(72.0, 28.0)).corner_radius(CornerRadius::same(8))).clicked() {
+                            if ui.add(egui::Button::new(RichText::new(tr("OK")).color(th.on_accent)).fill(th.accent).min_size(vec2(72.0, 28.0)).corner_radius(CornerRadius::same(8))).clicked() {
                                 done = true;
                             }
                         });
@@ -202,8 +202,8 @@ impl Sanaga {
                     let (r, _) = ui.allocate_exact_size(vec2(40.0, 40.0), Sense::hover());
                     icons::paint(ui.painter(), r, Icon::Star, th.sub);
                     ui.add_space(8.0);
-                    ui.label(RichText::new(tr("Aucun favori pour l'instant")).size(15.0).family(bold()).color(th.text));
-                    ui.label(RichText::new(tr("Cliquez sur l'étoile de la barre d'adresse pour ajouter une page.")).color(th.sub));
+                    ui.label(RichText::new(tr("Aucun favori pour l’instant")).size(15.0).family(bold()).color(th.text));
+                    ui.label(RichText::new(tr("Cliquez sur l’étoile de la barre d’adresse pour ajouter une page.")).color(th.sub));
                 });
                 return;
             }
@@ -252,7 +252,7 @@ impl Sanaga {
                             ui.add(TextEdit::singleline(&mut self.bm_edit.0).hint_text(tr("Nom")).desired_width(f32::INFINITY));
                             ui.add(TextEdit::singleline(&mut self.bm_edit.1).hint_text(tr("Adresse")).desired_width(f32::INFINITY));
                             ui.horizontal(|ui| {
-                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked()
+                                if ui.add(egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(7))).clicked()
                                     || ui.input(|x| x.key_pressed(Key::Enter))
                                 {
                                     save = Some((i, self.bm_edit.0.clone(), self.bm_edit.1.clone()));
@@ -353,7 +353,7 @@ impl Sanaga {
                 }
             }
             ui.add_space(8.0);
-            ui.label(RichText::new(tr("Double-cliquez pour renommer · glissez la poignée pour réordonner · clic droit pour plus d'actions")).size(11.5).color(th.sub));
+            ui.label(RichText::new(tr("Double-cliquez pour renommer · glissez la poignée pour réordonner · clic droit pour plus d’actions")).size(11.5).color(th.sub));
         });
 
         if let Some((from, to)) = moved {
@@ -405,7 +405,7 @@ impl Sanaga {
                 }
             }
             self.store.save_bookmarks();
-            self.notice = Some((tf("Favoris importés : {}", &[&added]), ui.input(|i| i.time)));
+            self.notice = Some((tf("Favoris importés : {}", &[&added]), ui.input(|i| i.time)));
         }
         self.apply_go(go);
     }
@@ -422,7 +422,7 @@ fn bookmark_menu(ui: &mut Ui, i: usize, url: &str, go: &mut Option<(String, bool
     if menu_item(ui, Icon::Share, tr("Ouvrir dans une nouvelle fenêtre")) {
         *window = Some(url.to_string());
     }
-    if menu_item(ui, Icon::Copy, tr("Copier l'adresse")) {
+    if menu_item(ui, Icon::Copy, tr("Copier l’adresse")) {
         *copy = Some(url.to_string());
     }
     ui.separator();

@@ -7,7 +7,7 @@
 
 use super::chrome::focus_ring;
 use super::chrome::site_badge;
-use super::toolbar::{click_area, named_tab, spinner, window_buttons, window_drag};
+use super::toolbar::{click_area, named_tab, spinner, window_drag};
 use super::*;
 use crate::icons::{self, Icon};
 use eframe::egui::{Align2, Color32, Sense};
@@ -34,18 +34,20 @@ impl Sanaga {
             if menu_item_keys(ui, Icon::Plus, tr("Nouvel onglet"), tr("Ctrl+T")) {
                 self.open_tab("sanaga://newtab", false);
             }
-            if menu_item_keys(ui, Icon::Grid, tr("Nouveau groupe d'onglets"), "") {
+            if menu_item_keys(ui, Icon::Grid, tr("Nouveau groupe d’onglets"), "") {
                 self.group_shown_tab();
             }
-            if !self.closed.is_empty() && menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l'onglet fermé"), tr("Ctrl+Maj+T")) {
+            if !self.closed.is_empty() && menu_item_keys(ui, Icon::Rotate, tr("Rouvrir l’onglet fermé"), tr("Ctrl+Maj+T")) {
                 self.run_shortcut("reopen");
             }
         });
 
         let cy = full.center().y;
-        let mut left = full.left() + 8.0;
+        let (mut left, mut right_edge) = (full.left() + 8.0, full.right());
         if self.window_buttons_in() == super::layout::WindowButtonsIn::TabRow {
-            left = window_buttons(ui, full.left() + 18.0, cy) + 14.0;
+            let (l, r) = self.window_controls(ui, full, th);
+            left = l.max(left);
+            right_edge = r;
         }
         let plus_d = TRACK_H;
         // the tabs shown: pinned first, then tabs and group labels (Chrome)
@@ -55,7 +57,7 @@ impl Sanaga {
         self.group_label_rects.clear();
         let pinned_n = order.iter().filter(|&&i| self.tabs[i].pinned).count();
         let normal_n = (order.len() - pinned_n).max(1) as f32;
-        let right_full = full.right() - 8.0 - plus_d - 6.0;
+        let right_full = right_edge - 8.0 - plus_d - 6.0;
         // too many tabs to show their titles: arrows at both ends of the track
         // and a button with their number (it opens the list of all tabs)
         let fits = |right: f32| (right - left - pinned_n as f32 * PIN_W - labels_w) / normal_n >= MIN_W;
@@ -273,7 +275,7 @@ impl Sanaga {
                 }
                 focus_ring(ui, &sresp, sr, 9.0, th);
                 icons::paint(ui.painter(), sr.shrink(3.0), Icon::Camera, Color32::from_rgb(0xD9, 0x30, 0x25));
-                if sresp.tip(tr("Ce site utilise la caméra, le micro ou l'écran — cliquer pour arrêter")).clicked() {
+                if sresp.tip(tr("Ce site utilise la caméra, le micro ou l’écran — cliquer pour arrêter")).clicked() {
                     stop_capture = Some(i);
                 }
             } else if (tab.audio || tab.muted) && !tab.pinned {
@@ -297,7 +299,7 @@ impl Sanaga {
                 let cresp = ui.interact(click_area(cr.center()), ui.id().with(("close", tab.id)), Sense::click());
                 ui.painter().circle_filled(cr.center(), 9.0, if cresp.hovered() { th.track } else { Color32::TRANSPARENT });
                 icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                     close = Some(i);
                 }
             }
@@ -338,7 +340,7 @@ impl Sanaga {
         ui.set_clip_rect(saved_clip);
 
         // the round + after the track
-        let pr = Rect::from_center_size(pos2(full.right() - 8.0 - plus_d / 2.0, cy), vec2(plus_d, plus_d));
+        let pr = Rect::from_center_size(pos2(right_edge - 8.0 - plus_d / 2.0, cy), vec2(plus_d, plus_d));
         let presp = ui.interact(pr, egui::Id::new("tabbar-plus"), Sense::click());
         ui.painter().circle_filled(pr.center(), plus_d / 2.0, if presp.hovered() { th.track.gamma_multiply(1.6) } else { th.track });
         focus_ring(ui, &presp, pr.shrink(2.0), plus_d / 2.0, th);

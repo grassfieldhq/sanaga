@@ -6,7 +6,7 @@
 
 use super::chrome::Fit as _;
 use super::chrome::{focus_ring, site_badge};
-use super::toolbar::{click_area, named, named_tab, spinner, window_buttons, window_drag};
+use super::toolbar::{click_area, named, named_tab, spinner, window_drag};
 use super::*;
 use crate::icons::{self, Icon};
 use eframe::egui::{Align2, Color32, CursorIcon, Margin, ScrollArea, Sense};
@@ -26,7 +26,7 @@ pub(super) enum BarAt {
     Floating,
 }
 
-/// Which part holds the window's round buttons (close, minimise, maximise).
+/// Which part holds the window's buttons (close, minimise, zoom: capsule.rs).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum WindowButtonsIn {
     TabRow,
@@ -36,9 +36,9 @@ pub(super) enum WindowButtonsIn {
 }
 
 pub(super) const VTABS_W: f32 = 248.0;
-/// The toolbar (macOS 27: 36-pt capsules with room around them).
+/// The toolbar: 36-point capsules with room around them (`window.unifiedHeight`).
 pub(super) const TOOLBAR_H: f32 = 52.0;
-/// The tab bar under it (macOS 27: a 28-pt track, 8 under the toolbar).
+/// The tab bar under it: a 28-point track.
 pub(super) const TABBAR_H: f32 = 38.0;
 
 /// Where a popover attached to `anchor` (a toolbar button, the address
@@ -75,10 +75,11 @@ impl Sanaga {
 
     pub(super) fn window_buttons_in(&self) -> WindowButtonsIn {
         match (self.tabs_at(), self.bar_at()) {
-            // macOS 27: the toolbar on top holds them, the tab bar under it
+            // the toolbar on top holds them, the tab bar under it
             (_, BarAt::Top) => WindowButtonsIn::Toolbar,
             (TabsAt::Top, _) => WindowButtonsIn::TabRow,
-            (TabsAt::Left, _) => WindowButtonsIn::SideTabs,
+            // (their other end, with the buttons on the right: a title bar)
+            (TabsAt::Left, _) if !crate::system_look::current().is_some_and(|l| l.controls_right) => WindowButtonsIn::SideTabs,
             _ => WindowButtonsIn::TitleBar,
         }
     }
@@ -89,9 +90,9 @@ impl Sanaga {
         let full = ui.max_rect();
         let bg = ui.interact(full, egui::Id::new("titlebar-bg"), super::toolbar::bar_sense());
         window_drag(ui, &bg);
-        window_buttons(ui, full.left() + 18.0, full.center().y);
+        self.window_controls(ui, full, th);
         let title = self.tabs[self.active].title();
-        let clip = full.shrink2(vec2(90.0, 0.0));
+        let clip = full.shrink2(vec2(super::capsule::WIDTH + 20.0, 0.0));
         ui.painter().with_clip_rect(clip).fit(full.center(), Align2::CENTER_CENTER, title, FontId::proportional(12.5), th.sub);
     }
 
@@ -124,14 +125,13 @@ impl Sanaga {
         let head = Rect::from_min_size(full.min, vec2(full.width(), 46.0));
         let hb = ui.interact(head, egui::Id::new("vtabs-head"), super::toolbar::bar_sense());
         window_drag(ui, &hb);
-        let mut x = head.left() + 14.0;
+        let x = head.left() + 14.0;
         if self.window_buttons_in() == WindowButtonsIn::SideTabs {
-            x = window_buttons(ui, head.left() + 18.0, head.center().y) + 16.0;
+            self.window_controls(ui, head, th);
         } else {
             icons::logo(ui.painter(), pos2(x + 9.0, head.center().y), 9.0);
             ui.painter().text(pos2(x + 26.0, head.center().y), Align2::LEFT_CENTER, "Sanaga", FontId::new(13.5, bold()), th.text);
         }
-        let _ = x;
         let plus = Rect::from_center_size(pos2(head.right() - 22.0, head.center().y), vec2(28.0, 28.0));
         let presp = ui.interact(plus, egui::Id::new("vtabs-plus"), Sense::click());
         if presp.hovered() {
@@ -218,7 +218,7 @@ impl Sanaga {
                     let n = self.tabs.iter().filter(|t| t.group == g).count();
                     let folded = self.group_folded(g);
                     ui.painter().text(pos2(r.right() - 8.0, r.center().y), Align2::RIGHT_CENTER, format!("{n} {}", if folded { "▸" } else { "▾" }), FontId::proportional(11.5), th.sub);
-                    let resp = resp.tip(tr("Cliquer pour replier le groupe ; clic droit pour le gérer"));
+                    let resp = resp.tip(tr("Cliquer pour replier le groupe ; clic droit pour le gérer"));
                     // (for screen readers: the group's name, and whether its tabs are unfolded)
                     named(&resp, egui::accesskit::Role::Button, &name);
                     ui.ctx().accesskit_node_builder(resp.id, |node| node.set_expanded(!folded));
@@ -294,7 +294,7 @@ impl Sanaga {
                     let cresp = ui.interact(click_area(ic), egui::Id::new(("vclose-left", tab.id)), Sense::click());
                     ui.painter().rect_filled(cr, CornerRadius::same(6), if cresp.hovered() { th.border } else { th.omnibox_hover });
                     icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                    if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                    if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                         close = Some(i);
                     }
                 } else if tab.loading {
@@ -326,7 +326,7 @@ impl Sanaga {
                         ui.painter().rect_filled(cr, CornerRadius::same(6), th.border);
                     }
                     icons::paint(ui.painter(), cr.shrink(5.0), Icon::Close, th.sub);
-                    if cresp.tip(tr("Fermer l'onglet (Ctrl+W)")).clicked() {
+                    if cresp.tip(tr("Fermer l’onglet (Ctrl+W)")).clicked() {
                         close = Some(i);
                     }
                 }
@@ -462,7 +462,7 @@ impl Sanaga {
                 self.side_tabs(ui, base_th);
             });
         }
-        // macOS 27 (Safari, Finder): the toolbar, then the tab bar under it,
+        // the toolbar, then the tab bar under it,
         // in one band of the window's colour
         // compact mode: lower bars, more room for the page
         let (toolbar_h, tabbar_h) = if self.store.settings.compact { (TOOLBAR_H - 10.0, TABBAR_H - 6.0) } else { (TOOLBAR_H, TABBAR_H) };

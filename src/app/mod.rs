@@ -6,6 +6,7 @@ mod aitools;
 mod assistant;
 mod bookmarks;
 mod buttons;
+mod capsule;
 mod chrome;
 mod containers;
 mod crashes;
@@ -48,12 +49,13 @@ mod tabs;
 mod toolbar;
 mod tools;
 mod translate;
+mod unread;
 mod web;
 
 pub use web::web_engine_available;
 
 use crate::html::{Document, Form};
-use crate::i18n::{tf, tr};
+use crate::i18n::{tf, tn, tr};
 use crate::net::{self, NetMsg};
 use crate::store::{Engine, Store};
 use crate::theme::{theme, Theme};
@@ -169,7 +171,7 @@ fn internal_title(i: Internal) -> &'static str {
         Internal::History => tr("Historique"),
         Internal::Bookmarks => tr("Favoris"),
         Internal::Downloads => tr("Téléchargements"),
-        Internal::Settings => tr("Paramètres"),
+        Internal::Settings => tr("Réglages"),
         Internal::About => tr("À propos de Sanaga"),
         Internal::Activity => tr("Activité"),
         Internal::Crashes => tr("Rapports de plantage"),
@@ -177,11 +179,11 @@ fn internal_title(i: Internal) -> &'static str {
         Internal::Extensions => tr("Extensions"),
         Internal::Profiles => tr("Profils"),
         Internal::ClearData => tr("Effacer les données"),
-        Internal::Sites => tr("Paramètres des sites"),
+        Internal::Sites => tr("Réglages des sites"),
         Internal::Import => tr("Importer depuis un autre navigateur"),
         Internal::CreateExtension => tr("Créer une extension"),
         Internal::Skills => tr("Demandes enregistrées"),
-        Internal::Tools => tr("Outils extérieurs de l'assistant"),
+        Internal::Tools => tr("Outils extérieurs de l’assistant"),
         Internal::Notes => tr("Notes"),
         Internal::Onboarding => tr("Bienvenue dans Sanaga"),
         Internal::Protected => tr("Contenu protégé"),
@@ -707,7 +709,10 @@ pub struct Sanaga {
     sync_status: crate::sync::SyncStatus,
     sync_at: f64,
     perm_queue: plus::PermQueue,
-    perm_current: Option<plus::PermAsk>,
+    /// The bar about a file that could not be read was closed.
+    unread_dismissed: bool,
+    /// The pages' questions waiting for the person, each shown on its tab.
+    perm_asks: Vec<plus::PermAsk>,
     tab_search_open: bool,
     tab_search_q: String,
     clear_period: u64,
@@ -760,7 +765,7 @@ pub struct Sanaga {
     /// Sites waiting for "Allow downloads on …?" (Safari's question); for
     /// the light engine, the sites allowed in this window (private or not)
     /// and the downloads waiting (site, private, request).
-    download_asks: Vec<String>,
+    download_asks: Vec<plus::DownloadAsk>,
     light_download_sites: Vec<(bool, String)>,
     light_download_pending: Vec<(String, bool, net::Request)>,
     /// The tab where the person started the element remover, or asked for
@@ -1092,7 +1097,8 @@ impl Sanaga {
             sync_status: Default::default(),
             sync_at: -100.0,
             perm_queue: Default::default(),
-            perm_current: None,
+            unread_dismissed: false,
+            perm_asks: Vec::new(),
             tab_search_open: false,
             tab_search_q: String::new(),
             clear_period: 3600,
@@ -1184,7 +1190,7 @@ impl Sanaga {
                 t.nav += 1;
                 t.loading = false;
                 t.view = View::Error(String::new());
-                t.entries[0].title = tr("Wikipédia, l'encyclopédie libre").into();
+                t.entries[0].title = tr("Wikipédia, l’encyclopédie libre").into();
             }
             let private = app.shot_private;
             app.open_tab("sanaga://newtab", private);
@@ -1374,14 +1380,13 @@ impl Sanaga {
         };
         crate::stage("engine made");
         let (t, r) = (self.web_tx.clone(), self.ctx.clone());
-        crate::page::follow_downloads(&c);
-        crate::page::add_download_sink(self.slot, move |url, path, ok| {
-            let _ = t.send(web::WebEvent::DownloadDone { url, path, ok });
+        crate::page::add_download_sink(self.slot, move |url, path, ok, private| {
+            let _ = t.send(web::WebEvent::DownloadDone { url, path, ok, private });
             r.request_repaint();
         });
         let (t, r) = (self.web_tx.clone(), self.ctx.clone());
-        crate::page::add_download_ask_sink(self.slot, move |site| {
-            let _ = t.send(web::WebEvent::DownloadAsk { site });
+        crate::page::add_download_ask_sink(self.slot, move |ask, site| {
+            let _ = t.send(web::WebEvent::DownloadAsk { tab: 0, site, ask });
             r.request_repaint();
         });
         // which video formats the system can play (for YouTube & co.)
@@ -1482,7 +1487,7 @@ impl Sanaga {
                     let _ = std::fs::create_dir_all(dir);
                 }
                 match image::save_buffer(&path, &buf, w as u32, h as u32, image::ColorType::Rgba8) {
-                    Ok(()) => eprintln!("Capture enregistrée : {}", path.display()),
+                    Ok(()) => eprintln!("Capture enregistrée : {}", path.display()),
                     Err(e) => eprintln!("Capture impossible : {e}"),
                 }
                 done.store(true, Ordering::SeqCst);
@@ -1568,7 +1573,7 @@ impl Sanaga {
         }
         let a = self.active;
         if !matches!(self.tabs[a].view, View::Web) || !self.tabs[a].url().starts_with("http") {
-            self.notice = Some((tr("L'aperçu mobile côte à côte montre une page web : ouvrez-en une d'abord.").into(), now));
+            self.notice = Some((tr("L’aperçu mobile côte à côte montre une page web : ouvrez-en une d’abord.").into(), now));
             return;
         }
         let (id, url, private, group, container) = (self.tabs[a].id, self.tabs[a].url().to_string(), self.tabs[a].private, self.tabs[a].group, self.tabs[a].container.clone());
@@ -1617,7 +1622,7 @@ impl Sanaga {
         }
         let now = self.ctx.input(|i| i.time);
         let Some(me) = self.tabs.get(self.active).filter(|t| matches!(t.view, View::Web)) else {
-            self.notice = Some((tr("La vue partagée montre deux pages web : ouvrez-en une d'abord.").into(), now));
+            self.notice = Some((tr("La vue partagée montre deux pages web : ouvrez-en une d’abord.").into(), now));
             return;
         };
         let other = self
@@ -1701,6 +1706,10 @@ impl Sanaga {
         for (_, key) in self.dialogs.drain(..) {
             crate::page::answer_dialog(key, false, "", "");
         }
+        for t in &self.tabs {
+            plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, t.id, None);
+        }
+        plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, 0, None);
         for t in &mut self.tabs {
             t.web = None;
             t.web_shown = false;
@@ -1889,7 +1898,7 @@ impl Sanaga {
         if times >= 2 {
             self.open_tab("sanaga://newtab", false);
         }
-        self.say(tr("Une erreur s'est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes)."));
+        self.say(tr("Une erreur s’est produite dans Sanaga, qui continue. Un rapport a été gardé (sanaga://crashes)."));
     }
 
     /// Open Settings (at a category's address, or where it was left) in a
@@ -1924,11 +1933,14 @@ impl Sanaga {
         if self.guest {
             return;
         }
-        let downloads = std::mem::take(&mut self.store.downloads);
+        // (a private tab's downloads are in this window's memory only)
+        let mut private = std::mem::take(&mut self.store.downloads);
+        private.retain(|d| d.private);
         let profile = self.store.profile.clone();
         self.store.settle_history(true);
         self.store = Store::load_profile(&profile);
-        self.store.downloads = downloads;
+        self.store.downloads.append(&mut private);
+        self.store.downloads.sort_by_key(|d| d.time);
         self.store.first_run = false;
         crate::i18n::set_language(&self.store.settings.language);
         self.applied_dark = None;
@@ -2221,7 +2233,7 @@ impl Sanaga {
         // to say nothing until it was over, however long it took
         let under_way = crate::page::downloads_under_way();
         if under_way > self.downloads_seen && crate::page::ACTIVE_WINDOW.load(Ordering::Relaxed) == self.slot {
-            self.notice = Some((tr("Téléchargement en cours — Ctrl+J pour le suivre ou l'arrêter.").into(), now));
+            self.notice = Some((tr("Téléchargement en cours — Ctrl+J pour le suivre ou l’arrêter.").into(), now));
         }
         self.downloads_seen = under_way;
         // tabs whose closing was put off until the step that asked for it
@@ -2236,7 +2248,15 @@ impl Sanaga {
             }
         }
         // (the private session ends with the last private tab)
-        crate::page::note_private_tabs(self.slot, self.tabs.iter().filter(|t| t.private).count());
+        if crate::page::ACTIVE_WINDOW.load(Ordering::Relaxed) == self.slot {
+            crate::shell::set_private_front(self.tabs.get(self.active).is_some_and(|t| t.private));
+        }
+        let private_tabs = self.tabs.iter().filter(|t| t.private).count();
+        crate::page::note_private_tabs(self.slot, private_tabs);
+        if private_tabs == 0 && !self.guest {
+            // (what was downloaded in it leaves the list; the files stay)
+            self.store.downloads.retain(|d| !d.private);
+        }
         if self.frame == 1 {
             crate::stage("f: before steps");
         }
@@ -2344,12 +2364,17 @@ impl Sanaga {
                 self.translation_bar(ui, &th);
             });
         }
+        if self.unread_bar_visible() {
+            egui::Panel::top("unreadbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
+                self.unread_bar(ui, &th);
+            });
+        }
         if self.crash_bar_visible() {
             egui::Panel::top("crashbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.crash_bar(ui, &th);
             });
         }
-        if !self.download_asks.is_empty() {
+        if self.download_ask_shown().is_some() {
             egui::Panel::top("downloadaskbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.download_ask_bar(ui, &th);
             });
@@ -2378,7 +2403,7 @@ impl Sanaga {
                 self.find_bar(ui, &th);
             });
         }
-        if self.downloads_bar && !self.store.downloads.is_empty() {
+        if self.downloads_bar && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0) {
             egui::Panel::bottom("downloads").exact_size(50.0).frame(Frame::NONE.fill(th.toolbar).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
                 self.downloads_panel(ui, &th);
             });

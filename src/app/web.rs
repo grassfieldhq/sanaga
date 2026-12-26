@@ -63,10 +63,19 @@ pub(super) enum WebEvent {
         url: String,
         path: Option<std::path::PathBuf>,
         ok: bool,
+        /// From a private tab: listed while one is open, written nowhere.
+        private: bool,
     },
     /// A site started a download by itself, or several at once: ask first.
+    /// (`tab`: 0 for a view that is no tab, a link preview.)
     DownloadAsk {
+        tab: u64,
         site: String,
+        ask: u64,
+    },
+    /// A download of this tab is on its way.
+    DownloadStarted {
+        tab: u64,
     },
     /// Privacy report: trackers kept from following the person.
     Privacy(Vec<(String, usize)>),
@@ -134,6 +143,12 @@ pub(super) enum WebEvent {
         tab: u64,
         at: u32,
         of: Option<u32>,
+    },
+    /// Find in a PDF: which match is shown, and how many were found so far.
+    FoundInPdf {
+        tab: u64,
+        at: u32,
+        of: u32,
     },
 }
 
@@ -210,7 +225,7 @@ document.addEventListener('click', function (e) {
 fn page_may_answer(what: &str) -> bool {
     // ("no-webrtc": the engine has no video calls — it was filtered out
     // here, so call sites were never handed to a browser that has them)
-    matches!(what, "pip-info" | "zap-done" | "media-unsupported" | "safe" | "tls-allow" | "danger-allow" | "no-webrtc") || (cfg!(debug_assertions) && what == "probe")
+    matches!(what, "pip-info" | "zap-done" | "media-unsupported" | "safe" | "set-clock" | "tls-allow" | "danger-allow" | "no-webrtc") || (cfg!(debug_assertions) && what == "probe")
 }
 
 use crate::page::shortcut_name;
@@ -267,13 +282,21 @@ pub(super) struct PageMaker {
     automation: bool,
 }
 
+/// The PDF reader's answer to a search, "3/97/1": which one is shown, how
+/// many there are, and whether it has read the whole document. Nothing while
+/// it is still looking for a first one.
+fn pdf_found(said: &str) -> Option<(u32, u32)> {
+    let mut n = said.split('/').map(|x| x.parse::<u32>().ok());
+    let (at, of, over) = (n.next()??, n.next()??, n.next()??);
+    (of > 0 || over == 1).then_some((at.min(of), of))
+}
+
 impl PageMaker {
     /// The engine of a container: its own cookies, logins and site data.
     pub(super) fn container_engine(&self, name: &str) -> Option<crate::page::Engine> {
         let base = self.base.as_ref()?;
         let safe = super::containers::folder_name(name);
         let e = crate::page::profile_context(&base.join("containers").join(safe));
-        crate::page::follow_downloads(&e);
         Some(e)
     }
 
@@ -315,6 +338,8 @@ impl PageMaker {
                 PageSignal::Protected(url) => WebEvent::Protected { tab: id, url },
                 PageSignal::Hover(url) => WebEvent::Hover { tab: id, url },
                 PageSignal::Fullscreen(on) => WebEvent::PageFullscreen { tab: id, on },
+                PageSignal::DownloadAsk(ask, site) => WebEvent::DownloadAsk { tab: id, site, ask },
+                PageSignal::DownloadStarted => WebEvent::DownloadStarted { tab: id },
                 PageSignal::Found(count) => WebEvent::Found { tab: id, count },
                 PageSignal::FoundAt(at, of) => WebEvent::FoundAt { tab: id, at, of },
                 PageSignal::Message(body) => {
@@ -325,6 +350,8 @@ impl PageMaker {
                         WebEvent::Tool { tab: id, what: what.to_string(), arg: arg.to_string() }
                     } else if let Some(rest) = body.strip_prefix("tr:") {
                         WebEvent::Translate { tab: id, msg: rest.to_string() }
+                    } else if let Some((at, of)) = body.strip_prefix("pdf:").and_then(pdf_found) {
+                        WebEvent::FoundInPdf { tab: id, at, of }
                     } else if body == "form:dirty" || body == "form:clean" {
                         WebEvent::FormDirty { tab: id, dirty: body == "form:dirty" }
                     } else if let Some(share) = body.strip_prefix("scr:").and_then(|s| s.parse::<f32>().ok()) {
@@ -416,6 +443,7 @@ impl Sanaga {
                 }
                 if !finished {
                     self.shown_tabs.insert(tab);
+                    super::plus::leave_questions(&mut self.perm_asks, &mut self.download_asks, tab, Some(&url));
                     // another page: the title of the one before is not its
                     // title (a picture, a PDF or a text file has none, and
                     // was listed in the history under the last page's)
@@ -565,7 +593,7 @@ impl Sanaga {
                     let why = if memory {
                         tr("Elle utilisait trop de mémoire. Les autres onglets ne sont pas touchés.")
                     } else {
-                        tr("Le moteur de la page s'est arrêté. Les autres onglets ne sont pas touchés.")
+                        tr("Le moteur de la page s’est arrêté. Les autres onglets ne sont pas touchés.")
                     };
                     t.view = View::Error(format!("{CRASH_MARK}{why}"));
                 }
@@ -597,6 +625,13 @@ impl Sanaga {
                     self.find_at = None;
                     self.find_counted = false;
                 }
+                self.find_fresh = false;
+            }
+            // (the reader counts as it reads: each answer replaces the last)
+            WebEvent::FoundInPdf { tab, at, of } => {
+                self.find_web = Some((tab, of));
+                self.find_at = (at > 0).then_some((tab, at));
+                self.find_counted = true;
                 self.find_fresh = false;
             }
             WebEvent::FoundAt { tab, at, of } => {
@@ -670,18 +705,35 @@ impl Sanaga {
                 }
             }
             WebEvent::Privacy(list) => self.privacy = list,
-            WebEvent::DownloadAsk { site } => {
-                if !self.download_asks.contains(&site) {
-                    self.download_asks.push(site);
+            WebEvent::DownloadAsk { tab, site, ask } => {
+                if tab != 0 && !self.tabs.iter().any(|t| t.id == tab) {
+                    // (its tab closed meanwhile: nobody to ask)
+                    crate::page::answer_downloads(&[ask], false);
+                } else if let Some(q) = self.download_asks.iter_mut().find(|q| q.tab == tab && q.site == site) {
+                    q.asks.push(ask);
+                } else {
+                    self.download_asks.push(plus::DownloadAsk { tab, site, asks: vec![ask] });
                 }
             }
-            WebEvent::DownloadDone { url, path, ok } => {
+            WebEvent::DownloadStarted { tab } => {
+                // seen from its start: the bar says how far it is
+                self.downloads_bar = true;
+                // (a tab opened for the file alone has no page to show: it
+                // shows the downloads, not an empty page)
+                if let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) {
+                    if t.web.as_ref().is_some_and(|w| w.shows_nothing()) {
+                        t.loading = false;
+                        t.view = View::Internal(Internal::Downloads);
+                    }
+                }
+            }
+            WebEvent::DownloadDone { url, path, ok, private } => {
                 // (a download that never got a place: only its address is known)
                 let path = path.unwrap_or_else(|| net::download_dir().join(net::safe_download_name(url.split(['?', '#']).next().and_then(|u| u.rsplit('/').next()).unwrap_or(""))));
                 let bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
                 let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| tr("téléchargement").into());
-                let error = if ok { String::new() } else { tr("le téléchargement n'a pas abouti").into() };
-                self.store.downloads.push(store::Download { name, path, bytes, ok, time: store::now(), error });
+                let error = if ok { String::new() } else { tr("le téléchargement n’a pas abouti").into() };
+                self.store.add_download(store::Download { name, path, bytes, ok, time: store::now(), error, private });
                 self.downloads_bar = true;
             }
         }
@@ -1050,7 +1102,7 @@ impl Sanaga {
                 self.ext_review = None;
             }
             self.extension_tried_and_kept(&id);
-            self.say(&tf("« {} » est activée : elle s'applique aux pages ouvertes.", &[&name]));
+            self.say(&tf("« {} » est activée : elle s’applique aux pages ouvertes.", &[&name]));
             return;
         }
         let maker = self.page_maker();
@@ -1074,13 +1126,13 @@ impl Sanaga {
             let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
             crate::icons::paint(ui.painter(), r, crate::icons::Icon::Puzzle, th.accent);
             ui.add_space(6.0);
-            ui.add(egui::Label::new(egui::RichText::new(tf("Essai de « {} » sur cette page seulement : elle n'est pas encore activée.", &[&name])).size(13.0).color(th.text)).truncate());
+            ui.add(egui::Label::new(egui::RichText::new(tf("Essai de « {} » sur cette page seulement : elle n’est pas encore activée.", &[&name])).size(13.0).color(th.text)).truncate());
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
-                if ui.button(tr("Arrêter l'essai")).clicked() {
+                if ui.button(tr("Arrêter l’essai")).clicked() {
                     act = Some(false);
                 }
-                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l'extension")).color(egui::Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
+                if ui.add(egui::Button::new(egui::RichText::new(tr("Activer l’extension")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {
                     act = Some(true);
                 }
             });

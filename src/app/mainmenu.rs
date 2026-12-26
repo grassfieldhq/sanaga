@@ -109,7 +109,7 @@ impl Sanaga {
                         sep(ui, th, iw);
                         item(ui, Icon::Search, tr("Rechercher dans la page"), tr("Ctrl+F"), "find");
                         item(ui, Icon::Reader, if reading { tr("Quitter le Lecteur") } else { tr("Lecteur") }, tr("Ctrl+Maj+R"), "reader");
-                        item(ui, Icon::Sparkle, tr("Poser une question à l'assistant"), tr("Ctrl+E"), "ask");
+                        item(ui, Icon::Sparkle, tr("Poser une question à l’assistant"), tr("Ctrl+E"), "ask");
                         item(ui, Icon::Sparkle, tr("Résumer la page"), tr("Ctrl+Maj+Y"), "summary");
                         item(ui, Icon::Translate, tr("Traduire la page"), "", "translate");
                         item(ui, Icon::Print, tr("Imprimer…"), tr("Ctrl+P"), "print");
@@ -120,11 +120,11 @@ impl Sanaga {
                             ui.painter().rect_filled(r, CornerRadius::same(7), th.track.gamma_multiply(0.9));
                         }
                         // (for screen readers: a line that opens more lines, open or not)
-                        super::toolbar::named(&resp, egui::accesskit::Role::MenuItem, tr("Plus d'outils"));
+                        super::toolbar::named(&resp, egui::accesskit::Role::MenuItem, tr("Plus d’outils"));
                         ui.ctx().accesskit_node_builder(resp.id, |node| node.set_expanded(more));
                         super::chrome::focus_ring(ui, &resp, r, 7.0, th);
                         icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(14.0, 14.0)), Icon::More, th.text);
-                        ui.painter().text(pos2(r.left() + 34.0, r.center().y), Align2::LEFT_CENTER, tr("Plus d'outils"), FontId::proportional(13.5), th.text);
+                        ui.painter().text(pos2(r.left() + 34.0, r.center().y), Align2::LEFT_CENTER, tr("Plus d’outils"), FontId::proportional(13.5), th.text);
                         icons::paint(ui.painter(), Rect::from_center_size(pos2(r.right() - 14.0, r.center().y), vec2(10.0, 10.0)), if more { Icon::Down } else { Icon::Forward }, th.sub);
                         if resp.clicked() {
                             ctx.data_mut(|d| d.insert_temp(more_id, !more));
@@ -151,7 +151,7 @@ impl Sanaga {
                             sub(ui, Icon::Download, tr("Enregistrer la page"), tr("Ctrl+S"), "savepage");
                             sub(ui, Icon::Grid, tr("Aperçu des onglets"), tr("Ctrl+Maj+O"), "overview");
                             sub(ui, Icon::Search, tr("Rechercher dans les onglets"), tr("Ctrl+Maj+A"), "tabsearch");
-                            sub(ui, Icon::Folder, tr("Nouveau groupe d'onglets"), "", "newgroup");
+                            sub(ui, Icon::Folder, tr("Nouveau groupe d’onglets"), "", "newgroup");
                             sub(ui, Icon::Grid, tr("Rouvrir la fenêtre fermée"), "", "reopenwindow");
                             sub(ui, Icon::Shield, tr("Se présenter à ce site comme…"), "", "identity");
                             sub(ui, Icon::Reader, tr("Afficher le code source"), tr("Ctrl+U"), "source");
@@ -164,7 +164,7 @@ impl Sanaga {
                             sub(ui, Icon::Close, tr("Effacer les données de navigation…"), tr("Ctrl+Maj+Suppr"), "cleardata");
                         }
                         sep(ui, th, iw);
-                        item(ui, Icon::Home, tr("Paramètres"), tr("Ctrl+,"), "settings");
+                        item(ui, Icon::Home, tr("Réglages"), tr("Ctrl+,"), "settings");
                         item(ui, Icon::Info, tr("À propos de Sanaga"), "", "about");
                         item(ui, Icon::Close, tr("Quitter"), tr("Ctrl+Q"), "quit");
                     });
@@ -179,10 +179,15 @@ impl Sanaga {
         if !matches!(id, "zin" | "zout" | "z0") {
             self.menu_open = false;
         }
+        self.menu_action(id);
+    }
+
+    /// What a line of Sanaga's menu does, by its name (the desktop's menu bar
+    /// has the same lines: globalmenu.rs).
+    pub(super) fn menu_action(&mut self, id: &str) {
         match id {
             "newgroup" => self.group_shown_tab(),
             "overview" => self.toggle_overview(),
-            "container" | "focus" | "ontop" | "pip" | "site" | "zap" | "edittext" | "unlock" | "archive" => self.run_shortcut(id),
             "contacts" => self.fill_contacts(),
             "tabsearch" => {
                 self.tab_search_open = true;
@@ -251,7 +256,32 @@ impl Sanaga {
                 self.open_tab("sanaga://about", false);
             }
             "quit" => self.quit_app(),
-            _ => {}
+            "pintab" => {
+                let a = self.active;
+                self.tabs[a].pinned = !self.tabs[a].pinned;
+            }
+            "duplicatetab" => self.duplicate_tab(self.active),
+            other => self.run_shortcut(other),
+        }
+    }
+
+    /// What the desktop's menu bar shows for this window now.
+    pub fn menu_look(&self) -> crate::globalmenu::Look {
+        let Some(t) = self.tabs.get(self.active) else { return Default::default() };
+        let web = t.web.as_ref().filter(|_| matches!(t.view, View::Web));
+        crate::globalmenu::Look {
+            page: !t.url().starts_with("sanaga://"),
+            can_back: t.idx > 0 || web.is_some_and(|w| w.can_go_back().unwrap_or(false)),
+            can_forward: t.idx + 1 < t.entries.len() || web.is_some_and(|w| w.can_go_forward().unwrap_or(false)),
+            closed_tab: !self.closed.is_empty(),
+            several_tabs: self.tabs.len() > 1,
+            reader: t.reader,
+            sidebar: self.sidebar_open,
+            bookmarks_bar: self.store.settings.show_bookmarks_bar,
+            focus_mode: self.focus_mode,
+            split: self.split.is_some(),
+            pinned: t.pinned,
+            starred: self.store.is_bookmarked(t.url()),
         }
     }
 }
@@ -270,8 +300,8 @@ fn menu_row(ui: &mut Ui, th: &Theme, w: f32, icon: Icon, label: &str, key: &str)
     if hovered {
         ui.painter().rect_filled(r, CornerRadius::same(7), th.accent);
     }
-    let (tc, kc) = if hovered { (Color32::WHITE, Color32::from_white_alpha(210)) } else { (th.text, th.sub) };
-    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(14.0, 14.0)), icon, if hovered { Color32::WHITE } else { th.text.gamma_multiply(0.8) });
+    let (tc, kc) = if hovered { (th.on_accent, th.on_accent.gamma_multiply(0.82)) } else { (th.text, th.sub) };
+    icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 16.0, r.center().y), vec2(14.0, 14.0)), icon, if hovered { th.on_accent } else { th.text.gamma_multiply(0.8) });
     // (the keys first: the label gets the room they leave, and ends with "…" past it)
     let keys = ui.painter().text(pos2(r.right() - 10.0, r.center().y), Align2::RIGHT_CENTER, key, FontId::proportional(12.0), kc);
     let room = Rect::from_min_max(r.min, pos2(if key.is_empty() { r.right() - 8.0 } else { keys.left() - 10.0 }, r.max.y));

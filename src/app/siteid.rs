@@ -45,12 +45,12 @@ impl Sanaga {
                 if ui.button(tr("Ignorer")).clicked() {
                     dismiss = true;
                 }
-                if !ways.is_empty() && ui.button(tr("Toujours ouvrir ainsi")).on_hover_text(tr("Les sites protégés s'ouvriront directement dans ce navigateur (Paramètres › Général)")).clicked()
+                if !ways.is_empty() && ui.button(tr("Toujours ouvrir ainsi")).on_hover_text(tr("Les sites protégés s’ouvriront directement dans ce navigateur (Réglages › Général)")).clicked()
                 {
                     always = true;
                 }
                 for (k, w) in ways.iter().take(2).enumerate() {
-                    let b = if k == 0 { egui::Button::new(RichText::new(&w.label).color(Color32::WHITE)).fill(th.accent) } else { egui::Button::new(&w.label) };
+                    let b = if k == 0 { egui::Button::new(RichText::new(&w.label).color(th.on_accent)).fill(th.accent) } else { egui::Button::new(&w.label) };
                     if ui.add(b.corner_radius(CornerRadius::same(8))).clicked() {
                         open = Some(w.clone());
                     }
@@ -96,7 +96,7 @@ impl Sanaga {
                     ui.set_width(400.0);
                     ui.label(RichText::new(tf("Se présenter à {} comme…", &[&host])).size(16.0).family(bold()).color(th.text));
                     ui.add_space(4.0);
-                    ui.label(RichText::new(tr("Certains sites refusent WebKit alors qu'ils fonctionnent avec lui : choisir Chrome les fait s'ouvrir. La page se recharge.")).size(12.0).color(th.sub));
+                    ui.label(RichText::new(tr("Certains sites refusent WebKit alors qu’ils fonctionnent avec lui : choisir Chrome les fait s’ouvrir. La page se recharge.")).size(12.0).color(th.sub));
                     ui.add_space(12.0);
                     for i in Identity::ALL {
                         let (r, resp) = ui.allocate_exact_size(vec2(400.0, 36.0), Sense::click());
@@ -142,6 +142,11 @@ impl Sanaga {
     /// Remember (or forget) how to introduce Sanaga to a site.
     pub(super) fn set_identity(&mut self, host: &str, i: Option<Identity>) {
         let host = host.trim_start_matches("www.").to_string();
+        // (from a private tab: until the last one closes, and not written)
+        if self.shown_in_private(&host) {
+            identity::set_private(&host, i.unwrap_or(Identity::Auto));
+            return;
+        }
         self.store.identities.retain(|(h, _)| *h != host);
         if let Some(i) = i {
             self.store.identities.push((host, i));
@@ -164,7 +169,7 @@ impl Sanaga {
         if self.store.settings.drm_auto && !self.restoring {
             if let Some(w) = identity::handoffs(service).into_iter().next() {
                 identity::open_with(&w, url);
-                self.notice = Some((tf("{} s'ouvre dans {}…", &[&service, &w.name]), now));
+                self.notice = Some((tf("{} s’ouvre dans {}…", &[&service, &w.name]), now));
                 // a tab opened only for it (no page in it yet) goes away —
                 // once the step that opened it is over: closed here, the
                 // one that had just opened it went on with a tab that was
@@ -220,8 +225,8 @@ impl Sanaga {
                 icons::paint(ui.painter(), r.shrink(20.0), Icon::Lock, th.accent);
                 ui.add_space(22.0);
                 let title = match ways.first() {
-                    Some(w) if w.app => tf("{} s'ouvre dans son application", &[&service]),
-                    Some(w) => tf("{} s'ouvre dans {}", &[&service, &w.name]),
+                    Some(w) if w.app => tf("{} s’ouvre dans son app", &[&service]),
+                    Some(w) => tf("{} s’ouvre dans {}", &[&service, &w.name]),
                     None => tf("{} ne peut pas être lu dans Sanaga", &[&service]),
                 };
                 ui.label(RichText::new(title).size(26.0).family(bold()).color(th.text));
@@ -229,12 +234,12 @@ impl Sanaga {
                 let why = if call {
                     tf("{} a besoin des appels vidéo (WebRTC), que le moteur web installé sur ce système ne fournit pas. Sanaga ouvre donc la réunion dans un navigateur qui les gère, avec vos comptes habituels.", &[&service])
                 } else {
-                    tf("{} protège ses vidéos avec Widevine, un verrou que Google réserve à Chrome, Firefox et aux navigateurs de leur famille. Le moteur de Sanaga n'y a pas droit : Sanaga vous ouvre donc la page là où elle se lit, avec vos comptes habituels.", &[&service])
+                    tf("{} protège ses vidéos avec Widevine, un verrou que Google réserve à Chrome, Firefox et aux navigateurs de leur famille. Le moteur de Sanaga n’y a pas droit : Sanaga vous ouvre donc la page là où elle se lit, avec vos comptes habituels.", &[&service])
                 };
                 ui.label(RichText::new(why).size(14.0).color(th.sub));
                 ui.add_space(26.0);
                 if let Some(first) = ways.first() {
-                    let b = egui::Button::new(RichText::new(&first.label).size(15.0).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(20)).min_size(vec2(260.0, 42.0));
+                    let b = egui::Button::new(RichText::new(&first.label).size(15.0).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(20)).min_size(vec2(260.0, 42.0));
                     if ui.add(b).clicked() {
                         open = Some(first.clone());
                     }
@@ -256,7 +261,7 @@ impl Sanaga {
                     ui.add_space(20.0);
                     ui.checkbox(&mut self.drm_always_pick, RichText::new(if call { tr("Toujours ouvrir ainsi les appels vidéo et les sites protégés, sans passer par cette page") } else { tr("Toujours ouvrir Netflix, Disney+, Spotify… ainsi, sans passer par cette page") }).size(13.0).color(th.text));
                 } else {
-                    ui.label(RichText::new(tr("Installez Firefox ou Google Chrome : Sanaga y ouvrira ces sites d'un clic, directement.")).size(14.0).color(th.text));
+                    ui.label(RichText::new(tr("Installez Firefox ou Google Chrome : Sanaga y ouvrira ces sites d’un clic, directement.")).size(14.0).color(th.text));
                     if let Some(cmd) = identity::browser_install_hint() {
                         ui.add_space(12.0);
                         Frame::new().fill(th.code_bg).corner_radius(CornerRadius::same(10)).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
@@ -269,7 +274,7 @@ impl Sanaga {
                     }
                 }
                 ui.add_space(30.0);
-                let b = egui::Button::new(RichText::new(if call { tr("Ouvrir quand même dans Sanaga (l'appel ne pourra pas se connecter)") } else { tr("Ouvrir quand même dans Sanaga (les vidéos ne se liront pas)") }).size(12.5).color(th.sub)).frame(false);
+                let b = egui::Button::new(RichText::new(if call { tr("Ouvrir quand même dans Sanaga (l’appel ne pourra pas se connecter)") } else { tr("Ouvrir quand même dans Sanaga (les vidéos ne se liront pas)") }).size(12.5).color(th.sub)).frame(false);
                 if ui.add(b).clicked() {
                     stay = true;
                 }
@@ -283,7 +288,7 @@ impl Sanaga {
                 self.store.settings.drm_auto = true;
                 self.store.save_settings();
             }
-            self.notice = Some((tf("{} s'ouvre dans {}…", &[&service, &w.name]), now));
+            self.notice = Some((tf("{} s’ouvre dans {}…", &[&service, &w.name]), now));
             // this tab goes back to where it was
             if self.tabs[a].idx > 0 {
                 self.go_history(a, -1);

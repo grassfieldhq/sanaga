@@ -52,7 +52,9 @@ printf 'language=en\nrestore_tabs=1\nblock_lists=0\nsync_dir=%s\n' "$work/sync" 
 mkdir -p "$work/data/applications" "$work/data/icons/hicolor/scalable/apps" "$work/data/icons/hicolor/48x48/apps"
 cp "$here/packaging/sanaga.desktop" "$work/data/applications/sanaga.desktop"
 cp "$here/packaging/sanaga.svg" "$work/data/icons/hicolor/scalable/apps/sanaga.svg"
-: > "$work/data/icons/hicolor/48x48/apps/sanaga.png"
+# (a real picture, of one dot: GTK 4.24 ends on an empty file)
+echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== |
+    base64 -d > "$work/data/icons/hicolor/48x48/apps/sanaga.png"
 
 # --- the system's helper programs, slow (each call is noted)
 for tool in secret-tool xdg-settings xdg-mime gtk-update-icon-cache update-desktop-database hyprctl omarchy-cmd-default-browser; do

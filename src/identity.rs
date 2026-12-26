@@ -65,6 +65,25 @@ const BUILT_IN: [(&str, Identity); 6] = [
 /// The person's choices (host → identity), kept by the store.
 static CHOSEN: Mutex<Vec<(String, Identity)>> = Mutex::new(Vec::new());
 
+/// The choices made in private tabs (see `site_prefs::set_private`).
+static PRIVATE: Mutex<Vec<(String, Identity)>> = Mutex::new(Vec::new());
+
+/// A choice made in a private tab: it holds until the last one closes.
+/// (`Auto`: the built-in choice, whatever is kept for that site.)
+pub fn set_private(host: &str, i: Identity) {
+    if let Ok(mut p) = PRIVATE.lock() {
+        p.retain(|(h, _)| h != host);
+        p.push((host.to_string(), i));
+    }
+}
+
+/// The last private tab closed.
+pub fn end_private() {
+    if let Ok(mut p) = PRIVATE.lock() {
+        p.clear();
+    }
+}
+
 pub fn set_choices(list: Vec<(String, Identity)>) {
     if let Ok(mut c) = CHOSEN.lock() {
         *c = list;
@@ -78,10 +97,14 @@ fn matches(host: &str, site: &str) -> bool {
 /// The identity for a host: the person's choice, else the built-in list.
 pub fn for_host(host: &str) -> Identity {
     let host = host.trim_start_matches("www.");
+    let built_in = || BUILT_IN.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i).unwrap_or(Identity::Auto);
+    if let Some(i) = PRIVATE.lock().ok().and_then(|c| c.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i)) {
+        return if i == Identity::Auto { built_in() } else { i };
+    }
     if let Some(i) = CHOSEN.lock().ok().and_then(|c| c.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i)) {
         return i;
     }
-    BUILT_IN.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i).unwrap_or(Identity::Auto)
+    built_in()
 }
 
 // ------------------------------------------------------------------ DRM
@@ -204,7 +227,7 @@ pub fn handoffs(service: &str) -> Vec<Handoff> {
     let mut out = Vec::new();
     if service == "Spotify" {
         if let Some(p) = spotify {
-            out.push(Handoff { label: crate::i18n::tr("Ouvrir dans l'application Spotify").into(), name: "Spotify".into(), program: p.clone(), app: true });
+            out.push(Handoff { label: crate::i18n::tr("Ouvrir dans l’app Spotify").into(), name: "Spotify".into(), program: p.clone(), app: true });
         }
     }
     for (p, name) in browsers {

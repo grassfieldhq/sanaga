@@ -27,7 +27,7 @@ part would become on Windows and macOS, and a suggested order of work.
 | Opening folders and files | `xdg-open` | `explorer` / `ShellExecute` | `open` |
 | Data folder | `~/.local/share/sanaga` | `%APPDATA%\Sanaga` | `~/Library/Application Support/Sanaga` |
 | Imports from other browsers | Linux profile paths | `%LOCALAPPDATA%\Google\Chrome\User Data`…; Chrome passwords use DPAPI | `~/Library/Application Support/Google/Chrome`…; Chrome passwords use the Keychain |
-| Desktop integration | Hyprland window moving, title-bar tag, minimise (`src/desktop.rs`) | standard window commands | standard window commands, traffic lights native |
+| Desktop integration | Hyprland window moving, title-bar tag, minimise (`src/desktop.rs`) | standard window commands | standard window commands, native window buttons |
 | GL loading | EGL / GLX (`src/shell.rs`) | WGL (or ANGLE) | CGL / Metal via wgpu |
 
 ## Suggested approach

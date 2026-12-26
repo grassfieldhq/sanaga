@@ -78,7 +78,7 @@ impl Sanaga {
             ui.painter().with_clip_rect(chip.shrink2(vec2(6.0, 0.0))).fit(chip.center(), Align2::CENTER_CENTER, text, FontId::new(12.0, bold()), super::tabs::ink_on(col));
         }
         self.group_label_rects.push((g, r));
-        let tip = if folded { tr("Déplier le groupe — clic droit : nom, couleur…") } else { tr("Replier le groupe — clic droit : nom, couleur…") };
+        let tip = if folded { tr("Déplier le groupe — clic droit : nom, couleur…") } else { tr("Replier le groupe — clic droit : nom, couleur…") };
         let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand).tip(tip);
         if resp.secondary_clicked() || ui.input(|i| i.pointer.button_pressed(egui::PointerButton::Secondary)) && resp.hovered() {
             self.group_editor = Some(g);

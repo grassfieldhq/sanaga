@@ -157,10 +157,10 @@ impl Sanaga {
         let can_keep = self.mcp_file().is_some();
         let (mut add, mut remove, mut toggle, mut again, mut free) = (false, None::<String>, None::<String>, None::<String>, None::<(String, String)>);
         super::pages::centered_column(ui, |ui| {
-            super::pages::page_title(ui, th, tr("Outils extérieurs de l'assistant"));
+            super::pages::page_title(ui, th, tr("Outils extérieurs de l’assistant"));
             ui.add(
                 egui::Label::new(
-                    RichText::new(tr("Ajoutez vos propres serveurs d'outils (protocole MCP) : un programme sur cet ordinateur, ou une adresse. L'assistant peut alors utiliser leurs outils dans une conversation ; chaque utilisation vous est montrée avant d'être faite, sauf pour les outils que vous laissez libres.")).size(14.0).color(th.sub),
+                    RichText::new(tr("Ajoutez vos propres serveurs d’outils (protocole MCP) : un programme sur cet ordinateur, ou une adresse. L’assistant peut alors utiliser leurs outils dans une conversation ; chaque utilisation vous est montrée avant d’être faite, sauf pour les outils que vous laissez libres.")).size(14.0).color(th.sub),
                 )
                 .wrap(),
             );
@@ -201,10 +201,10 @@ impl Sanaga {
                         }
                         None => {}
                         Some(Err(why)) => {
-                            ui.add(egui::Label::new(RichText::new(tf("Injoignable : {}", &[why])).size(12.5).color(Color32::from_rgb(0xC0, 0x38, 0x2B))).wrap());
+                            ui.add(egui::Label::new(RichText::new(tf("Injoignable : {}", &[why])).size(12.5).color(Color32::from_rgb(0xC0, 0x38, 0x2B))).wrap());
                         }
                         Some(Ok(tools)) if tools.is_empty() => {
-                            ui.label(RichText::new(tr("Ce serveur n'offre aucun outil.")).size(12.5).color(th.sub));
+                            ui.label(RichText::new(tr("Ce serveur n’offre aucun outil.")).size(12.5).color(th.sub));
                         }
                         Some(Ok(tools)) => {
                             for t in tools {
@@ -223,7 +223,7 @@ impl Sanaga {
                             }
                             ui.add_space(2.0);
                             ui.add(
-                                egui::Label::new(RichText::new(tr("Interrupteur allumé : l'outil s'utilise sans vous demander. À réserver aux outils qui ne font que lire.")).size(11.5).color(th.sub))
+                                egui::Label::new(RichText::new(tr("Interrupteur allumé : l’outil s’utilise sans vous demander. À réserver aux outils qui ne font que lire.")).size(11.5).color(th.sub))
                                     .wrap(),
                             );
                         }
@@ -238,17 +238,16 @@ impl Sanaga {
             ui.add_space(8.0);
             let f = &mut self.mcp_form;
             if !can_keep {
-                ui.label(RichText::new(tr("Une fenêtre d'invité ne garde pas d'outils.")).size(12.5).color(th.sub));
+                ui.label(RichText::new(tr("Une fenêtre d’invité ne garde pas d’outils.")).size(12.5).color(th.sub));
             } else if !f.open {
-                if ui.add(egui::Button::new(RichText::new(tr("Ajouter un serveur")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(160.0, 32.0)).corner_radius(CornerRadius::same(10))).clicked()
-                {
+                if ui.add(egui::Button::new(RichText::new(tr("Ajouter un serveur")).color(th.on_accent)).fill(th.accent).min_size(vec2(160.0, 32.0)).corner_radius(CornerRadius::same(10))).clicked() {
                     *f = McpForm { open: true, program: true, ..Default::default() };
                 }
             } else {
                 ui.label(RichText::new(tr("Ajouter un serveur")).size(17.0).family(bold()).color(th.text));
                 ui.add_space(8.0);
                 ui.label(RichText::new(tr("Nom")).family(bold()).color(th.text));
-                ui.add(TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : Notes")).desired_width(260.0));
+                ui.add(TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : Notes")).desired_width(260.0));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     ui.radio_value(&mut f.program, true, tr("Un programme sur cet ordinateur"));
@@ -256,16 +255,16 @@ impl Sanaga {
                 });
                 ui.add_space(4.0);
                 if f.program {
-                    ui.add(TextEdit::singleline(&mut f.target).hint_text(tr("Sa ligne de commande, ex. : npx -y @exemple/serveur-notes")).desired_width(f32::INFINITY));
+                    ui.add(TextEdit::singleline(&mut f.target).hint_text(tr("Sa ligne de commande, ex. : npx -y @exemple/serveur-notes")).desired_width(f32::INFINITY));
                     ui.add(
                         egui::Label::new(
-                            RichText::new(tr("Ce programme est lancé avec vos droits, comme si vous le lanciez vous-même : n'ajoutez que ceux en qui vous avez confiance.")).size(11.5).color(th.sub),
+                            RichText::new(tr("Ce programme est lancé avec vos droits, comme si vous le lanciez vous-même : n’ajoutez que ceux en qui vous avez confiance.")).size(11.5).color(th.sub),
                         )
                         .wrap(),
                     );
                     ui.add(
                         egui::Label::new(
-                            RichText::new(tr("Il ne reçoit pas les variables d'environnement de Sanaga ; écrivez celles qu'il lui faut devant la commande : NOM=valeur commande…"))
+                            RichText::new(tr("Il ne reçoit pas les variables d’environnement de Sanaga ; écrivez celles qu’il lui faut devant la commande : NOM=valeur commande…"))
                                 .size(11.5)
                                 .color(th.sub),
                         )
@@ -274,11 +273,11 @@ impl Sanaga {
                 } else {
                     ui.add(TextEdit::singleline(&mut f.target).hint_text("https://…/mcp").desired_width(f32::INFINITY));
                     ui.add_space(6.0);
-                    ui.label(RichText::new(tr("Jeton d'accès (facultatif)")).family(bold()).color(th.text));
+                    ui.label(RichText::new(tr("Jeton d’accès (facultatif)")).family(bold()).color(th.text));
                     ui.add(TextEdit::singleline(&mut f.token).password(true).desired_width(f32::INFINITY));
                     ui.add(
                         egui::Label::new(
-                            RichText::new(tr("Gardé dans le trousseau du système. Les services qui demandent une fenêtre de connexion (OAuth) ne sont pas encore pris en charge."))
+                            RichText::new(tr("Gardé dans le Coffre du système. Les services qui demandent une fenêtre de connexion (OAuth) ne sont pas encore pris en charge."))
                                 .size(11.5)
                                 .color(th.sub),
                         )
@@ -289,7 +288,7 @@ impl Sanaga {
                 ui.horizontal(|ui| {
                     let name = mcp::server_name(&f.name);
                     let ready = !name.is_empty() && !f.target.trim().is_empty();
-                    let b = egui::Button::new(RichText::new(tr("Ajouter")).color(Color32::WHITE))
+                    let b = egui::Button::new(RichText::new(tr("Ajouter")).color(th.on_accent))
                         .fill(if ready { th.accent } else { th.sub })
                         .min_size(vec2(120.0, 32.0))
                         .corner_radius(CornerRadius::same(10));
@@ -318,7 +317,7 @@ impl Sanaga {
             if self.mcp.servers.iter().any(|s| s.name == name) {
                 (self.mcp_form.status, self.mcp_form.failed) = (tr("Un serveur porte déjà ce nom.").to_string(), true);
             } else if !program && !mcp::address_ok(&target) {
-                (self.mcp_form.status, self.mcp_form.failed) = (tr("Adresse refusée : https, ou un serveur sur cet ordinateur.").to_string(), true);
+                (self.mcp_form.status, self.mcp_form.failed) = (tr("Adresse refusée : https, ou un serveur sur cet ordinateur.").to_string(), true);
             } else {
                 self.add_mcp_server(Server { name, program, target, on: true, free: Vec::new() }, token);
             }
@@ -366,7 +365,7 @@ impl Sanaga {
     pub(super) fn add_mcp_server(&mut self, server: Server, token: String) {
         let name = server.name.clone();
         self.mcp.servers.push(server);
-        self.mcp_form = McpForm { status: tf("« {} » est ajouté.", &[&name]), ..Default::default() };
+        self.mcp_form = McpForm { status: tf("« {} » est ajouté.", &[&name]), ..Default::default() };
         self.save_mcp();
         if token.trim().is_empty() {
             self.ask_mcp_tools(&name);
@@ -378,7 +377,7 @@ impl Sanaga {
                 move || (crate::keyring::store(&profile, &site, "token", token.trim()), name),
                 |app, (kept, name)| {
                     if !kept {
-                        (app.mcp_form.status, app.mcp_form.failed) = (tr("Le jeton n'a pas pu être gardé dans le trousseau du système.").to_string(), true);
+                        (app.mcp_form.status, app.mcp_form.failed) = (tr("Le jeton n’a pas pu être gardé dans le Coffre du système.").to_string(), true);
                     }
                     app.ask_mcp_tools(&name);
                 },

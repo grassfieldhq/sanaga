@@ -31,7 +31,7 @@ pub(super) fn summary(p: &SitePrefs) -> String {
         what.push(p.font.clone());
     }
     if !p.hidden.is_empty() {
-        what.push(tf("{} élément(s) retiré(s)", &[&p.hidden.len()]));
+        what.push(tn(p.hidden.len(), "{} élément retiré", "{} éléments retirés", &[&p.hidden.len()]));
     }
     what.join(" · ")
 }
@@ -131,13 +131,13 @@ impl Sanaga {
                     // (a small window: the panel scrolls rather than leaving the screen)
                     egui::ScrollArea::vertical().max_height((screen.height() - 190.0).max(160.0)).show(ui, |ui| {
                         card(ui, &mut |ui| {
-                            switch(ui, true, tr("JavaScript"), tr("Désactivé : pages plus légères, mais certains sites ne marchent plus"), &mut p.js);
+                            switch(ui, true, tr("JavaScript"), tr("Désactivé : pages plus légères, mais certains sites ne marchent plus"), &mut p.js);
                             switch(ui, false, tr("Bloqueur de publicités et de traceurs"), "", &mut p.blocker);
-                            switch(ui, false, tr("Polices du site"), tr("Désactivé : les polices de votre système, plus légères"), &mut p.fonts);
+                            switch(ui, false, tr("Polices du site"), tr("Désactivé : les polices de votre système, plus légères"), &mut p.fonts);
                         });
                         card(ui, &mut |ui| {
                             switch(ui, true, tr("Mode sombre"), "", &mut p.dark);
-                            switch(ui, false, tr("Sans bandeaux collants"), tr("Les en-têtes et barres fixés à l'écran défilent avec la page"), &mut p.no_sticky);
+                            switch(ui, false, tr("Sans bandeaux collants"), tr("Les en-têtes et barres fixés à l’écran défilent avec la page"), &mut p.no_sticky);
                             switch(ui, false, tr("Copier-coller débloqué"), tr("Sélection, copie et clic droit même si le site les interdit"), &mut p.unlock);
                             line(ui, false, tr("Police des pages"), "", 170.0, &mut |ui| {
                                 let label = |f: &str| if f.is_empty() { tr("Celle du site").to_string() } else { f.to_string() };
@@ -161,7 +161,7 @@ impl Sanaga {
                         });
                         card(ui, &mut |ui| {
                             let n = p.hidden.len();
-                            let text = if n == 0 { tr("Aucun élément retiré").to_string() } else { tf("{} élément(s) retiré(s)", &[&n]) };
+                            let text = if n == 0 { tr("Aucun élément retiré").to_string() } else { tn(n, "{} élément retiré", "{} éléments retirés", &[&n]) };
                             line(ui, true, &text, "", if n > 0 { 250.0 } else { 150.0 }, &mut |ui| {
                                 if ui.button(tr("Retirer un élément…")).clicked() {
                                     zap = true;
@@ -179,7 +179,7 @@ impl Sanaga {
                             reset = true;
                         }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui.add(egui::Button::new(RichText::new(tr("Terminé")).color(Color32::WHITE)).fill(th.accent)).clicked() {
+                            if ui.add(egui::Button::new(RichText::new(tr("Terminé")).color(th.on_accent)).fill(th.accent)).clicked() {
                                 close = true;
                             }
                         });

@@ -133,12 +133,68 @@ fn run_window(slot: usize) {
     }
     let area = host.area.clone();
     update(&mut g, &area, &input, &host, &im);
+    if crate::page::ACTIVE_WINDOW.load(std::sync::atomic::Ordering::Relaxed) == host.slot {
+        crate::globalmenu::show(g.app.menu_look());
+    }
     // Ctrl+N, a tab moved to a new window
     if let Some(urls) = g.app.take_window_request() {
         glib::timeout_add_local_once(Duration::ZERO, move || {
             open_window(urls);
         });
     }
+}
+
+/// A line of the desktop's menu bar was chosen: the window used last does
+/// it. ("edit:…" goes to the page when the keyboard is in it, else to the
+/// field of Sanaga's that has it.)
+pub fn command(name: &'static str) {
+    let active = crate::page::ACTIVE_WINDOW.load(std::sync::atomic::Ordering::Relaxed);
+    let found = WINDOWS.with(|w| w.borrow().iter().find(|x| x.host.slot == active).map(|x| (x.host.clone(), x.input.clone())));
+    let Some((host, input)) = found else { return };
+    if let Some(what) = name.strip_prefix("edit:") {
+        match page_of(gtk::prelude::RootExt::focus(&host.window)) {
+            Some(view) => {
+                use webkit6::prelude::*;
+                view.execute_editing_command(what);
+            }
+            None => edit_field(what, &host, &input),
+        }
+    } else {
+        input.borrow_mut().commands.push(name);
+    }
+    wake(&host);
+}
+
+/// The web page this widget is, or is in.
+fn page_of(widget: Option<gtk::Widget>) -> Option<webkit6::WebView> {
+    widget.and_then(|w| if w.is::<webkit6::WebView>() { Some(w) } else { w.ancestor(webkit6::WebView::static_type()) }).and_then(|w| w.downcast().ok())
+}
+
+/// Undo, Copy, Paste… in the field of Sanaga's interface that has the
+/// keyboard: what its keys do.
+fn edit_field(what: &str, host: &Rc<Host>, input: &Rc<RefCell<Input>>) {
+    let key = |key, modifiers| Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
+    let event = match what {
+        "Cut" => Event::Cut,
+        "Copy" => Event::Copy,
+        "Undo" => key(egui::Key::Z, Modifiers::COMMAND),
+        "Redo" => key(egui::Key::Z, Modifiers::COMMAND | Modifiers::SHIFT),
+        "SelectAll" => key(egui::Key::A, Modifiers::COMMAND),
+        "Paste" => {
+            let (input, host2) = (input.clone(), Rc::downgrade(host));
+            host.area.clipboard().read_text_async(None::<&gtk::gio::Cancellable>, move |res| {
+                if let Ok(Some(t)) = res {
+                    input.borrow_mut().events.push(Event::Paste(t.replace("\r\n", "\n")));
+                    if let Some(h) = host2.upgrade() {
+                        wake(&h);
+                    }
+                }
+            });
+            return;
+        }
+        _ => return,
+    };
+    input.borrow_mut().events.push(event);
 }
 
 /// What the interface made, waiting for GTK to draw it.
@@ -221,6 +277,62 @@ fn host() -> Option<Rc<Host>> {
     HOST.with(|h| h.borrow().clone())
 }
 
+/// The mark password managers put on what they copy: clipboard histories
+/// that heed it (Grassfield's, those built on wl-paste) keep nothing that
+/// carries it. (Its presence says it: GTK hands over no content for a type
+/// without a "/", so a history that reads the value, KDE's, is not told.)
+const SECRET_MARK: &str = "x-kde-passwordManagerHint";
+
+/// The tab in front is a private one: what is copied from it carries the
+/// secret mark.
+static PRIVATE_FRONT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_private_front(on: bool) {
+    PRIVATE_FRONT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn private_front() -> bool {
+    PRIVATE_FRONT.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `content` with the secret mark beside it.
+fn with_secret_mark(content: &gdk::ContentProvider) -> gdk::ContentProvider {
+    let mark = gdk::ContentProvider::for_bytes(SECRET_MARK, &gtk::glib::Bytes::from_static(b"secret"));
+    gdk::ContentProvider::new_union(&[content.clone(), mark])
+}
+
+/// How long a password stays in the clipboard.
+const SECRET_LASTS: Duration = Duration::from_secs(60);
+
+/// Copy a password: marked as a secret, so that no clipboard history keeps
+/// it, and gone from the clipboard after a minute (unless something else
+/// was copied meanwhile).
+pub fn copy_secret(text: &str) {
+    let Some(clipboard) = gdk::Display::default().map(|d| d.clipboard()) else { return };
+    let content = with_secret_mark(&gdk::ContentProvider::for_value(&text.to_value()));
+    if clipboard.set_content(Some(&content)).is_err() {
+        return;
+    }
+    gtk::glib::timeout_add_local_once(SECRET_LASTS, move || {
+        if clipboard.content().as_ref() == Some(&content) {
+            let _ = clipboard.set_content(None::<&gdk::ContentProvider>);
+        }
+    });
+}
+
+/// What a private tab's page puts in the clipboard gets the secret mark too
+/// (the engine copies by itself: the mark is added as soon as it has).
+fn mark_private_copies(clipboard: &gdk::Clipboard) {
+    clipboard.connect_changed(|c| {
+        if !private_front() || !c.is_local() || c.formats().contain_mime_type(SECRET_MARK) {
+            return;
+        }
+        if let Some(content) = c.content() {
+            let _ = c.set_content(Some(&with_secret_mark(&content)));
+        }
+    });
+}
+
 /// Is Sanaga running in its GTK window (so web pages can be shown)?
 pub fn active() -> bool {
     host().is_some()
@@ -233,13 +345,27 @@ fn apply_insets(w: &impl IsA<gtk::Widget>, [l, t, r, b]: [i32; 4]) {
     w.set_margin_bottom(b);
 }
 
-/// Put a web page into the window, over the page area.
+/// The name of the box each page is in.
+const PLACE: &str = "page-place";
+
+/// Put a web page into the window, over the page area: in a box of its own,
+/// which holds its distances from the window's edges. (The engine tells the
+/// input method where the caret is by adding the view's place in its
+/// parent, and GTK adds it too: with the distances on the view itself, the
+/// Japanese or Chinese suggestions opened too low by the height of the bars.
+/// In its box, the view is at 0, 0.)
 pub fn attach(view: &webkit6::WebView) {
     let Some(h) = host() else { return };
     view.set_halign(gtk::Align::Fill);
     view.set_valign(gtk::Align::Fill);
-    apply_insets(view, h.insets.get());
-    h.overlay.add_overlay(view);
+    view.set_hexpand(true);
+    view.set_vexpand(true);
+    let place = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    place.set_widget_name(PLACE);
+    place.append(view);
+    view.bind_property("visible", &place, "visible").sync_create().build();
+    apply_insets(&place, h.insets.get());
+    h.overlay.add_overlay(&place);
     raise_overlays(&h);
     watch_gestures(view, Rc::downgrade(&h));
 }
@@ -251,7 +377,7 @@ pub fn attach(view: &webkit6::WebView) {
 fn raise_overlays(h: &Host) {
     let first_above = h.device_frame.upcast_ref::<gtk::Widget>();
     for c in children(&h.overlay) {
-        if c.is::<webkit6::WebView>() && c.prev_sibling().is_some_and(|p| !p.is::<webkit6::WebView>() && p != *h.area.upcast_ref::<gtk::Widget>()) {
+        if c.widget_name() == PLACE && c.prev_sibling().is_some_and(|p| p.widget_name() != PLACE && p != *h.area.upcast_ref::<gtk::Widget>()) {
             c.insert_before(&h.overlay, Some(first_above));
         }
     }
@@ -475,8 +601,21 @@ fn show_swipe(h: &Host, dir: i32, progress: f64) {
 /// One page's own place (split view: two pages side by side), as
 /// distances from the window's edges.
 pub fn place_view(view: &webkit6::WebView, insets: [i32; 4]) {
-    if [view.margin_start(), view.margin_top(), view.margin_end(), view.margin_bottom()] != insets {
-        apply_insets(view, insets);
+    let Some(place) = view.parent().filter(|p| p.widget_name() == PLACE) else { return };
+    if [place.margin_start(), place.margin_top(), place.margin_end(), place.margin_bottom()] != insets {
+        apply_insets(&place, insets);
+    }
+}
+
+/// The page leaves the window.
+pub fn detach(view: &webkit6::WebView) {
+    let Some(parent) = view.parent() else { return };
+    match (parent.downcast_ref::<gtk::Box>(), parent.parent().and_downcast::<gtk::Overlay>()) {
+        (Some(place), Some(overlay)) if place.widget_name() == PLACE => {
+            overlay.remove_overlay(place);
+            place.remove(view);
+        }
+        _ => view.unparent(),
     }
 }
 
@@ -573,6 +712,18 @@ pub fn widget_texture(w: &impl IsA<gtk::Widget>) -> Option<gdk::Texture> {
         return Some(renderer.render_texture(&scaled, None));
     }
     Some(renderer.render_texture(&node, None))
+}
+
+thread_local! {
+    static PIXEL_GRID: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+}
+
+/// The pixels of the screen for one point of the window being drawn: 1.25
+/// on a screen at 125 %, where GTK draws the interface at 2 and brings it
+/// down. What must be sharp (a hairline, the window's buttons) is laid on
+/// that grid. None when Sanaga only draws a picture of itself.
+pub fn pixel_grid() -> Option<f32> {
+    PIXEL_GRID.with(|p| p.get())
 }
 
 /// Is Ctrl held down right now? (The keyboard's real state, even while a
@@ -1227,6 +1378,9 @@ fn run_inner(urls: Vec<String>, shot: Option<String>) -> Result<(), String> {
     if let Some(ms) = std::env::var("SANAGA_DEBUG_STALLS").ok().and_then(|v| v.parse::<u64>().ok()) {
         watch_stalls(Duration::from_millis(ms.max(10)));
     }
+    if shot.is_none() {
+        crate::globalmenu::start();
+    }
     let main = glib::MainLoop::new(None, false);
     MAIN.with(|m| *m.borrow_mut() = Some(main.clone()));
     if let Some(path) = shot {
@@ -1681,6 +1835,9 @@ fn open_window(urls: Vec<String>) -> Option<Rc<RefCell<Gui>>> {
     {
         let (gui, w) = (gui.clone(), waker.clone());
         area.connect_realize(move |area| {
+            // (the clipboard is the display's: one for all the windows)
+            static MARKED: std::sync::Once = std::sync::Once::new();
+            MARKED.call_once(|| mark_private_copies(&area.clipboard()));
             if std::env::var_os("SANAGA_DEBUG_GL").is_some() {
                 eprintln!("GL area realize");
             }
@@ -1981,10 +2138,8 @@ fn open_window(urls: Vec<String>) -> Option<Rc<RefCell<Gui>>> {
         left.set_propagation_phase(gtk::PropagationPhase::Bubble);
         let win = window.downgrade();
         left.connect_key_pressed(move |_, kv, keycode, state| {
-            use webkit6::prelude::*;
             let focused = win.upgrade().and_then(|w| gtk::prelude::RootExt::focus(&w));
-            let page = focused.and_then(|w| if w.is::<webkit6::WebView>() { Some(w) } else { w.ancestor(webkit6::WebView::static_type()) }).and_then(|w| w.downcast::<webkit6::WebView>().ok());
-            match page {
+            match page_of(focused) {
                 Some(view) if crate::page::key_left_by_page(&view, kv, keycode, state) => glib::Propagation::Stop,
                 _ => glib::Propagation::Proceed,
             }
@@ -2053,6 +2208,8 @@ fn update(g: &mut Gui, area: &gtk::GLArea, input: &Rc<RefCell<Input>>, host: &Rc
     let scale = area.scale_factor().max(1) as f32;
     let (w, h) = (area.width().max(1), area.height().max(1));
     let zoom = g.ctx.zoom_factor();
+    let device = area.native().and_then(|n| n.surface()).map(|s| s.scale() as f32).filter(|s| *s > 0.0).unwrap_or(scale);
+    PIXEL_GRID.with(|p| p.set(Some(device * zoom)));
     let mut raw = egui::RawInput::default();
     let screen = Rect::from_min_size(Pos2::ZERO, vec2(w as f32, h as f32) / zoom);
     raw.screen_rect = Some(screen);
@@ -2195,6 +2352,9 @@ fn update(g: &mut Gui, area: &gtk::GLArea, input: &Rc<RefCell<Input>>, host: &Rc
     }
     for c in &out.commands {
         match c {
+            egui::OutputCommand::CopyText(t) if private_front() => {
+                let _ = area.clipboard().set_content(Some(&with_secret_mark(&gdk::ContentProvider::for_value(&t.to_value()))));
+            }
             egui::OutputCommand::CopyText(t) => area.clipboard().set_text(t),
             egui::OutputCommand::OpenUrl(u) => {
                 let _ = std::process::Command::new("xdg-open").arg(&u.url).spawn();

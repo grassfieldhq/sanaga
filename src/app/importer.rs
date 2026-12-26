@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::migrate::{self, Source};
-use eframe::egui::{Align, Color32, Layout, Margin, RichText};
+use eframe::egui::{Align, Layout, Margin, RichText};
 
 thread_local! {
     /// The other browsers found on this computer (see `Kept`).
@@ -108,10 +108,19 @@ impl Sanaga {
         if n_pw > 0 {
             self.store.save_logins();
         }
-        let mut msg = tf("Importé depuis {} : {} favoris, {} pages d'historique, {} mots de passe.", &[&done.source, &n_bm, &n_hist, &n_pw]);
+        let mut msg = tf(
+            "Importé depuis {} : {}, {}, {}.",
+            &[
+                &done.source,
+                &tn(n_bm, "{} favori", "{} favoris", &[&n_bm]),
+                &tn(n_hist, "{} page d’historique", "{} pages d’historique", &[&n_hist]),
+                &tn(n_pw, "{} mot de passe", "{} mots de passe", &[&n_pw]),
+            ],
+        );
         if done.keyring_failed > 0 {
             msg.push(' ');
-            msg.push_str(&tf("{} mots de passe n'ont pas pu aller dans le trousseau.", &[&done.keyring_failed]));
+            let n = done.keyring_failed;
+            msg.push_str(&tn(n, "{} mot de passe n’a pas pu aller dans le Coffre.", "{} mots de passe n’ont pas pu aller dans le Coffre.", &[&n]));
         }
         for p in done.problems {
             msg.push_str("\n• ");
@@ -133,11 +142,9 @@ impl Sanaga {
         super::pages::centered_column(ui, |ui| {
             super::pages::page_title(ui, th, tr("Importer depuis un autre navigateur"));
             ui.label(
-                RichText::new(tr(
-                    "Reprenez vos favoris, votre historique et vos mots de passe. Rien n'est modifié dans l'autre navigateur ; les mots de passe vont dans le trousseau de votre système.",
-                ))
-                .size(13.0)
-                .color(th.sub),
+                RichText::new(tr("Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système."))
+                    .size(13.0)
+                    .color(th.sub),
             );
             ui.add_space(12.0);
             ui.horizontal(|ui| {
@@ -158,12 +165,12 @@ impl Sanaga {
                             let what = if s.has_passwords() {
                                 tr("Favoris, historique et mots de passe")
                             } else {
-                                tr("Favoris et historique (mots de passe : exportez-les en CSV depuis Firefox, puis importez le fichier ci-dessous)")
+                                tr("Favoris et historique (mots de passe : exportez-les en CSV depuis Firefox, puis importez le fichier ci-dessous)")
                             };
                             ui.label(RichText::new(what).size(12.0).color(th.sub));
                         });
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            let b = egui::Button::new(RichText::new(tr("Importer")).color(Color32::WHITE)).fill(th.accent);
+                            let b = egui::Button::new(RichText::new(tr("Importer")).color(th.on_accent)).fill(th.accent);
                             if ui.add_enabled(!busy, b).clicked() {
                                 go = Some(s.clone());
                             }
@@ -183,7 +190,7 @@ impl Sanaga {
                     html = true;
                 }
             });
-            ui.label(RichText::new(tr("Chrome : Paramètres › Mots de passe › Exporter. Firefox : about:logins › menu « … » › Exporter. Pensez à supprimer le fichier exporté après l'import : il contient vos mots de passe en clair.")).size(12.0).color(th.sub));
+            ui.label(RichText::new(tr("Chrome : Paramètres › Mots de passe › Exporter. Firefox : about:logins › menu « … » › Exporter. Pensez à supprimer le fichier exporté après l’import : il contient vos mots de passe en clair.")).size(12.0).color(th.sub));
             if !self.import_status.is_empty() {
                 ui.add_space(14.0);
                 Frame::new().fill(th.accent.gamma_multiply(0.10)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {

@@ -6,9 +6,28 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
-The security review and the functional review of 0.6.0.
+## [0.7.0] — 2026-12-26
+
+The security review and the functional review of 0.6.0, and the window in
+Grassfield's form. The packages of 0.5.0 and 0.6.0 never reached the Releases
+page: for someone coming from 0.4.0, this version brings what those two list
+below as well.
 
 ### Security
+- **A download never replaces a file, in a private tab either**: each private
+  session now follows the same rules as the others — a safe and free name, a
+  question when a site starts a download by itself, the list of downloads.
+  (Only the first private session of a run did.) A file saved from a private
+  tab no longer carries the address it came from.
+- **A page's question stays on its tab** (location, camera, downloads…): it is
+  no longer shown over another tab's page, nor left behind by a tab that
+  closed. In a private tab, "Always allow" is not offered.
+- **What is chosen in a private tab about a site is never written**: site
+  settings, removed elements and the identity shown to it are kept apart and
+  forgotten with the last private tab.
+- **A copied password is marked as a secret** for clipboard histories and
+  leaves the clipboard after a minute; so is what is copied in a private tab.
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4.
 - **An outside tool's call is shown whole before it is accepted**: what is
   sent is shown in full, in a box of its own (monospace, wrapped), with the
   characters that draw nothing written out; "Accept" waits until the box
@@ -44,12 +63,51 @@ The security review and the functional review of 0.6.0.
   must be real folders, held open for the whole round; saved requests travel only through a folder
   encrypted with a secret phrase — in a plain folder anyone who can write
   in it could slip one in.
-
 - **`url` 2.5.9** (RUSTSEC-2026-0592): a page address made of thousands of
   nested `blob:` prefixes overflowed the stack when its origin was read
   (saving a password reads it), stopping the whole browser.
 
+### Changed
+- **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
+  names in a Grassfield session: *Coffre*, *Vault*), typographic apostrophes
+  and spaces, "1 onglet" and "3 onglets". Sizes are written as the system's
+  file manager writes them ("1,53 Mo", units of a thousand).
+- Sanaga says what its options do, not which browser does the same.
+- **The language is the computer's until you choose one**: it follows when the
+  computer's changes. (The first start wrote it as if you had chosen it.)
+  Settings › General has "The computer's".
+
+### Added
+- A finished download opens with a click on its name when it is a document, a
+  picture, sound, video or an archive, by its name, its type and its content;
+  any other file is shown in its folder. "Show in folder" shows
+  the file itself, chosen in the file manager. The bar shows downloads under
+  way, and the list is kept for the next sessions (not a private tab's).
+- **A wrong clock is said**: when the computer's date is before Sanaga was
+  made, the page about certificates names that cause, with "Set the Date…".
+- A bar says when a file of the profile could not be read (it was only left
+  alone).
+
 ### Fixed
+- **The application's icon in another colour** is written whole or not at all: on
+  a full disk, an empty picture could keep Sanaga from starting (GTK 4.24).
+- **The first start's buttons are always in the window**: on a 14-inch laptop
+  they were below its edge.
+- A file you ask for yourself (an address, a link) downloads without a
+  question, however long the site takes to answer; its tab shows the
+  downloads instead of an empty page.
+- **Find in a PDF searches the whole document**, not only the pages drawn, and
+  no longer covers the words it finds.
+- Japanese and Chinese suggestions open next to the text in a page (they were
+  too low by the height of the bars).
+- In a Grassfield session, the zoom button and a double click on the bar give
+  the system's zoom, with its margins.
+- **Ctrl+1 to Ctrl+9 on a French keyboard**: &, ", ' and ( are the digit
+  keys without Shift; Ctrl with them did nothing.
+- The packages, the Flatpak among them, carry the licence of the fonts built
+  into Sanaga (Inter, Noto).
+- The Flatpak is built again when Flathub has newer runtimes than the build's
+  image (it stopped the release of 0.6.0).
 - Clearing the history no longer opens the conversations' database on the
   window's thread when the assistant had not opened it yet.
 - A Sanaga packaged by a distribution (`SANAGA_DISTRO`) no longer offers to
@@ -59,6 +117,25 @@ The security review and the functional review of 0.6.0.
   secret yet has one of 32 places of its own and 10 seconds to give it.
 - A message longer than 4 MB from an outside tools' server ends the call
   cleanly instead of being read whole into memory.
+
+### The window, in Grassfield's form
+- **The window's buttons are Grassfield's capsule**: one neutral capsule with
+  a cross, a bar and a rounded square, the same as in the system's apps and
+  title bars. (They were three coloured dots, told apart by colour alone.)
+  Close, minimise and zoom show the accent under the pointer, pale symbols in
+  a window behind the others, a stronger outline with Increase Contrast; Alt
+  turns zoom into full screen. The capsule goes to the right when Grassfield's
+  settings say so, and its lines fall on the screen's pixels at 100, 125, 150
+  and 200 %.
+- **Sanaga's menus are in the desktop's menu bar** (Grassfield, KDE): File,
+  Edit, View, History, Bookmarks, Tab and Tools, with their shortcuts, ticks
+  and greyed lines. A desktop without such a bar is left alone.
+- **Grassfield's current colours**: the window, the sidebar and the accents
+  are those of the system's design tokens. Words on the accent (main
+  buttons, the line pointed at in a menu) are dark on a light accent: white
+  was too pale on the dark look's green (2.8:1).
+- **A new icon**: a white river on lake blue, as large as the other icons of a
+  Dock. The green one stays in Settings › Appearance ("Meadow").
 
 ## [0.6.0] — 2026-11-17
 

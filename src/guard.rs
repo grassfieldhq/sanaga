@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 /// "https://www.site.com/x" → "www.site.com" (empty when there is none).
-fn host_of(uri: &str) -> String {
+pub fn host_of(uri: &str) -> String {
     url::Url::parse(uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())).unwrap_or_default()
 }
 
@@ -17,6 +17,96 @@ fn host_of(uri: &str) -> String {
 /// The extensions the desktop treats as programs or services: a download
 /// with one of them gets ".download" added, so opening it never runs it.
 const INERT_EXTENSIONS: [&str; 9] = ["desktop", "service", "socket", "timer", "path", "mount", "automount", "target", "directory"];
+
+/// The files a click on a finished download opens, by the end of their name:
+/// documents, pictures, sound, video and archives. Every other one is shown
+/// in its folder, where the file manager asks before anything runs — a list
+/// of what is dangerous would always miss some (another system's programs,
+/// which a compatibility layer or a virtual machine may run).
+const OPENED_EXTENSIONS: &[&str] = &[
+    "pdf", "epub", "djvu", "txt", "md", "csv", "tsv", "rtf", "odt", "ods", "odp", "odg", "doc", "docx", "xls", "xlsx", "ppt", "pptx", // documents
+    "png", "jpg", "jpeg", "jpe", "jfif", "gif", "webp", "avif", "heic", "heif", "bmp", "tif", "tiff", "ico", "svg", "jxl", // pictures
+    "mp3", "ogg", "oga", "opus", "flac", "wav", "m4a", "aac", "wma", "aif", "aiff", // sound
+    "mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "mpg", "mpeg", "wmv", "3gp", // video
+    "zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz2", "xz", "txz", "zst", "lz", "lzma", "lz4", // archives
+];
+
+/// The content types of those files, other than pictures, sound and video.
+const OPENED_TYPES: &[&str] = &[
+    "application/pdf",
+    "application/epub+zip",
+    "text/plain",
+    "text/markdown",
+    "text/x-markdown",
+    "text/csv",
+    "text/tab-separated-values",
+    "text/rtf",
+    "application/rtf",
+    "application/vnd.oasis.opendocument.text",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.presentation",
+    "application/vnd.oasis.opendocument.graphics",
+    "application/msword",
+    "application/vnd.ms-excel",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/ogg",
+    "application/x-matroska",
+    "application/vnd.ms-asf",
+    "application/zip",
+    "application/x-7z-compressed",
+    "application/vnd.rar",
+    "application/x-rar",
+    "application/x-rar-compressed",
+    "application/x-tar",
+    "application/gzip",
+    "application/x-gzip",
+    "application/x-compressed-tar",
+    "application/x-bzip",
+    "application/x-bzip2",
+    "application/x-bzip-compressed-tar",
+    "application/x-bzip2-compressed-tar",
+    "application/x-xz",
+    "application/x-xz-compressed-tar",
+    "application/zstd",
+    "application/x-zstd-compressed-tar",
+    "application/x-lzip",
+    "application/x-lzip-compressed-tar",
+    "application/x-lzma",
+    "application/x-lzma-compressed-tar",
+    "application/x-lz4",
+    "application/x-lz4-compressed-tar",
+    "application/x-compress",
+];
+
+/// A content type of the list above. (Not the lists of sounds and videos to
+/// play: they name other files.)
+fn is_opened_type(kind: &str) -> bool {
+    let kind = kind.to_ascii_lowercase();
+    let media = ["image/", "audio/", "video/"].iter().any(|k| kind.starts_with(k)) && !kind.contains("url") && !kind.contains("scpls");
+    media || OPENED_TYPES.contains(&kind.as_str())
+}
+
+/// May a click on a finished download open it? Only when its name, the type
+/// the system gives it (`kind`: the app that opens is chosen from it) and
+/// what is in it (`inside`: its type by its content alone) all say a
+/// document, a picture, sound, video or an archive. A content nothing
+/// recognises says nothing against the two others.
+pub fn opens_on_click(path: &Path, kind: &str, inside: &str) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let (stem, ext) = split_ext(&name);
+    // (a system's package is an archive by its last extension)
+    let package = stem.ends_with(".pkg") || stem.ends_with(".pkg.tar");
+    let unknown = matches!(inside, "application/octet-stream" | "application/x-ole-storage");
+    OPENED_EXTENSIONS.contains(&ext.trim_start_matches('.')) && !package && is_opened_type(kind) && (unknown || is_opened_type(inside)) && !is_executable(path)
+}
+
+fn is_executable(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+}
 
 /// Longest file name kept (in bytes; file systems allow 255).
 const MAX_NAME: usize = 200;
@@ -149,12 +239,126 @@ pub fn mark_download(_path: &Path, _origin: &str, _referrer: &str) -> std::io::R
     Ok(())
 }
 
-/// Safari's rule for downloads: they go straight to the Downloads folder
+/// What a file downloaded in a private tab says of where it comes from: the
+/// Internet, and nothing more.
+pub const UNNAMED_ORIGIN: &str = "about:internet";
+
+/// Give a file downloaded in a private tab that neutral mark, in place of
+/// the address the engine wrote in it. (Nothing is written when it is there
+/// already.)
+#[cfg(target_os = "linux")]
+pub fn mark_download_unnamed(path: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::os::unix::io::AsRawFd;
+    let file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(std::io::Error::other("not a regular file"));
+    }
+    let (origin, referrer, neutral) = (c"user.xdg.origin.url", c"user.xdg.referrer.url", UNNAMED_ORIGIN.as_bytes());
+    let mut now = [0u8; 32];
+    // SAFETY: a valid open descriptor, NUL-terminated names, and buffers of
+    // the lengths given that live through the calls.
+    unsafe {
+        libc::fremovexattr(file.as_raw_fd(), referrer.as_ptr());
+        let n = libc::fgetxattr(file.as_raw_fd(), origin.as_ptr(), now.as_mut_ptr().cast(), now.len());
+        if n == neutral.len() as isize && now[..neutral.len()] == *neutral {
+            return Ok(());
+        }
+        if libc::fsetxattr(file.as_raw_fd(), origin.as_ptr(), neutral.as_ptr().cast(), neutral.len(), 0) != 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn mark_download_unnamed(_path: &Path) -> std::io::Result<()> {
+    Ok(())
+}
+
+/// The rule for downloads: they go straight to the Downloads folder
 /// when the person just acted on the page and no other download used that
 /// action; a site that starts a download by itself, or several at once,
 /// must be allowed first (unless the person already allowed that site).
 pub fn download_needs_ask(gesture_fresh: bool, gesture_used: bool, site_allowed: bool) -> bool {
     !site_allowed && (!gesture_fresh || gesture_used)
+}
+
+/// The address the person asked a tab for (typed, a favourite, a link they
+/// clicked), from the moment they asked until a page answers. When a file
+/// answers instead, it is the file they asked for: downloaded without a
+/// question, however long the site took. A page that goes elsewhere by
+/// itself meanwhile ends it: what comes then is not what the person asked.
+#[derive(Default, Debug, Clone, PartialEq)]
+pub struct Asked {
+    address: Option<String>,
+}
+
+impl Asked {
+    /// The person opens `address`.
+    pub fn by_person(address: &str) -> Self {
+        Self { address: Some(same_form(address)) }
+    }
+
+    /// The tab (or a frame in it) goes to `address`: a click of the person's
+    /// (`gesture`), the site sending on what was asked (`redirect`), or the
+    /// page by itself.
+    pub fn goes_to(&mut self, address: &str, gesture: bool, redirect: bool) {
+        let address = same_form(address);
+        if gesture || (redirect && self.address.is_some()) {
+            self.address = Some(address);
+        } else if self.address.as_ref() != Some(&address) {
+            self.address = None;
+        }
+    }
+
+    /// Sanaga itself asks for `address` in place of the one asked (https
+    /// first, another identity): still what the person asked.
+    pub fn sent_on(&mut self, address: &str) {
+        if self.address.is_some() {
+            self.address = Some(same_form(address));
+        }
+    }
+
+    /// A page answered.
+    pub fn answered(&mut self) {
+        self.address = None;
+    }
+
+    /// What the tab was going to is a file: was it asked by the person?
+    /// (Once.)
+    pub fn take(&mut self) -> bool {
+        self.address.take().is_some()
+    }
+
+    /// The file at `address` starts to download (a link that says so): was
+    /// it asked by the person? (Once.)
+    pub fn take_file(&mut self, address: &str) -> bool {
+        self.address.as_ref() == Some(&same_form(address)) && self.take()
+    }
+}
+
+/// An address as the engine writes it, without its #fragment.
+fn same_form(address: &str) -> String {
+    let full = url::Url::parse(address).map(|u| u.to_string()).unwrap_or_else(|_| address.to_string());
+    without_fragment(&full).to_string()
+}
+
+/// No Sanaga that checks the clock was built before that day (1 December
+/// 2026, seconds since 1970).
+const CLOCK_FLOOR: u64 = 1_796_083_200;
+
+/// Can `now` be the date, for a Sanaga built at `built` (seconds since
+/// 1970, as its file says)? Not before that day (a day is left for the time
+/// zones), nor twenty years after. A Flatpak dates every file of an app
+/// 1970, and some systems do the same with their packages: such a date says
+/// nothing of when Sanaga was built, and the floor takes its place. (Taken
+/// as it is, every certificate a site cannot prove was blamed on a clock
+/// that is right.)
+pub fn clock_is_wrong(now: u64, built: u64) -> bool {
+    const DAY: u64 = 86_400;
+    let built = built.max(CLOCK_FLOOR);
+    now + DAY < built || now > built + 20 * 365 * DAY
 }
 
 /// The site named in "Allow downloads on …?": the page's, else the file's.
@@ -761,10 +965,20 @@ mod tests {
             // (a file system without user extended attributes)
             Err(e) => assert_eq!(e.raw_os_error(), Some(libc::EOPNOTSUPP), "{e}"),
         }
+        // a private tab's file: from the Internet, and nothing more
+        match mark_download_unnamed(&f) {
+            Ok(()) => {
+                assert_eq!(read(c"user.xdg.origin.url").as_deref(), Some(UNNAMED_ORIGIN));
+                assert_eq!(read(c"user.xdg.referrer.url"), None);
+                mark_download_unnamed(&f).unwrap();
+            }
+            Err(e) => assert_eq!(e.raw_os_error(), Some(libc::EOPNOTSUPP), "{e}"),
+        }
         // never through a link
         let link = dir.join("link.sh");
         std::os::unix::fs::symlink(&f, &link).unwrap();
         assert!(mark_download(&link, "https://dl.example/x", "").is_err());
+        assert!(mark_download_unnamed(&link).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -786,7 +1000,129 @@ mod tests {
     }
 
     #[test]
-    fn downloads_follow_safaris_rule() {
+    fn a_date_before_sanaga_was_built_is_wrong() {
+        let built = 1_798_000_000; // December 2026
+        assert!(clock_is_wrong(90_000, built) && clock_is_wrong(built - 3 * 86_400, built));
+        assert!(!clock_is_wrong(built - 3600, built) && !clock_is_wrong(built + 5 * 365 * 86_400, built));
+        assert!(clock_is_wrong(built + 30 * 365 * 86_400, built));
+        // (a Flatpak's files are dated 1970: the clock is not wrong for that,
+        // and one that went back to 1970 still is)
+        for packaged in [0, 1] {
+            assert!(!clock_is_wrong(built, packaged) && !clock_is_wrong(built + 5 * 365 * 86_400, packaged));
+            assert!(clock_is_wrong(90_000, packaged));
+        }
+    }
+
+    #[test]
+    fn a_click_on_a_download_opens_what_is_on_the_list_and_nothing_else() {
+        let opens = |name: &str, kind: &str, inside: &str| opens_on_click(Path::new(name), kind, inside);
+        for (name, kind, inside) in [
+            ("rapport.pdf", "application/pdf", "application/pdf"),
+            ("photo.JPG", "image/jpeg", "image/jpeg"),
+            ("archive.zip", "application/zip", "application/zip"),
+            ("notes (2).odt", "application/vnd.oasis.opendocument.text", "application/zip"),
+            ("ancien.doc", "application/msword", "application/x-ole-storage"),
+            ("liste.csv", "text/csv", "text/plain"),
+            ("chanson.mp3", "audio/mpeg", "application/octet-stream"),
+            ("sources.tar.gz", "application/x-compressed-tar", "application/gzip"),
+        ] {
+            assert!(opens(name, kind, inside), "{name}");
+        }
+        // a name that is not on the list, whatever the system and the content say
+        for ext in [
+            "exe",
+            "scr",
+            "com",
+            "cpl",
+            "lnk",
+            "pif",
+            "bat",
+            "cmd",
+            "vbs",
+            "vbe",
+            "wsf",
+            "hta",
+            "reg",
+            "msi",
+            "ps1",
+            "jnlp",
+            "jar",
+            "apk",
+            "sh",
+            "run",
+            "py",
+            "pl",
+            "appimage",
+            "deb",
+            "rpm",
+            "flatpakref",
+            "iso",
+            "html",
+            "docm",
+            "xlsm",
+            "desktop",
+            "download",
+            "tout-autre",
+        ] {
+            assert!(!opens(&format!("facture.{ext}"), "application/pdf", "application/pdf"), "{ext}");
+            assert!(!opens(&format!("facture.pdf.{ext}"), "application/octet-stream", "application/octet-stream"), "{ext}");
+        }
+        for name in ["sans-extension", ".pdf", "x.pkg.tar.zst", "x.pkg.zst", "facture.pdf.", "facture.pdf "] {
+            assert!(!opens(name, "application/pdf", "application/zip"), "{name}");
+        }
+        // a name on the list, and a type or a content that says something else
+        for other in [
+            "application/x-msdownload",
+            "application/vnd.microsoft.portable-executable",
+            "application/x-shellscript",
+            "application/x-desktop",
+            "application/x-java-archive",
+            "text/html",
+            "audio/x-mpegurl",
+            "inode/symlink",
+            "",
+        ] {
+            assert!(!opens("facture.pdf", other, "application/pdf"), "{other}");
+            assert!(!opens("facture.pdf", "application/pdf", other), "{other}");
+        }
+        assert!(!opens("facture.pdf", "application/octet-stream", "application/pdf"));
+    }
+
+    #[test]
+    fn a_file_asked_for_is_not_asked_about() {
+        // an address typed: however long the site takes, its file is asked for
+        let mut a = Asked::by_person("https://dl.example/setup.zip#top");
+        a.goes_to("https://dl.example/setup.zip", false, false);
+        a.goes_to("https://cdn.example/7/setup.zip", false, true);
+        assert!(a.take());
+        // (once)
+        assert!(!a.take());
+        // a link clicked, that says it is a file
+        let mut a = Asked::default();
+        a.goes_to("https://dl.example/a.pdf", true, false);
+        assert!(!a.take_file("https://dl.example/other.pdf") && a.take_file("https://dl.example/a.pdf"));
+        // https tried in place of what was typed
+        let mut a = Asked::by_person("http://dl.example");
+        a.sent_on("https://dl.example/");
+        a.goes_to("https://dl.example", false, false);
+        assert!(a.take());
+        // the page went elsewhere by itself meanwhile, or a page answered
+        let mut a = Asked::by_person("https://dl.example/slow");
+        a.goes_to("https://evil.example/x.deb", false, false);
+        assert!(!a.take());
+        let mut a = Asked::by_person("https://dl.example/");
+        a.answered();
+        a.goes_to("https://dl.example/x.deb", false, false);
+        assert!(!a.take());
+        // nothing was asked: being sent on gives no right
+        let mut a = Asked::default();
+        a.goes_to("https://a.example/", false, true);
+        a.sent_on("https://a.example/x");
+        assert!(!a.take());
+    }
+
+    #[test]
+    fn downloads_follow_the_persons_actions() {
         // a click, one download: no question
         assert!(!download_needs_ask(true, false, false));
         // no click: asked

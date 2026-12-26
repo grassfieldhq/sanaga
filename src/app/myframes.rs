@@ -142,7 +142,7 @@ pub(super) fn open_folder() {
     let _ = std::fs::create_dir_all(&dir);
     let howto = dir.join("LISEZ-MOI.txt");
     if !howto.exists() {
-        let text = crate::i18n::tr("Cadres d'appareils pour le simulateur mobile de Sanaga.\n\nDéposez ici une image PNG (ou WebP) par appareil : l'appareil avec son écran transparent.\nNommez le fichier comme l'appareil dans la liste, par exemple « iPhone 16.png » ou « Galaxy S20 Ultra.png ».\nSanaga trouve l'écran tout seul et y place la page. Utilisez des images que vous avez le droit d'utiliser.\nCliquez ensuite sur « Actualiser » dans la liste des appareils.\n");
+        let text = crate::i18n::tr("Cadres d’appareils pour le simulateur mobile de Sanaga.\n\nDéposez ici une image PNG (ou WebP) par appareil : l’appareil avec son écran transparent.\nNommez le fichier comme l’appareil dans la liste, par exemple « iPhone 16.png » ou « Galaxy S20 Ultra.png ».\nSanaga trouve l’écran tout seul et y place la page. Utilisez des images que vous avez le droit d’utiliser.\nCliquez ensuite sur « Actualiser » dans la liste des appareils.\n");
         let _ = std::fs::write(&howto, text);
     }
     let _ = std::process::Command::new("xdg-open").arg(&dir).spawn();

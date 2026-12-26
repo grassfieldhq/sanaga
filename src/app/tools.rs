@@ -187,7 +187,7 @@ impl Sanaga {
         self.on_battery = (now, on);
         self.battery_low = level.is_some_and(|l| l <= LOW_BATTERY_PERCENT);
         if self.low_power_active() && !was && matches!(self.store.settings.low_power, 1 | 3) && now > 5.0 {
-            self.notice = Some((tr("Sur batterie : mode économie d'énergie (onglets inactifs mis en veille plus tôt).").into(), now));
+            self.notice = Some((tr("Sur batterie : mode économie d’énergie (onglets inactifs mis en veille plus tôt).").into(), now));
         }
     }
 
@@ -219,7 +219,7 @@ impl Sanaga {
         // page sends by itself (a video it can't play, an answer, the error
         // page's buttons) never pull a background tab to the front
         if let Some(i) = self.tab_index(tab) {
-            if !matches!(what, "zap-done" | "pip-info" | "media-unsupported" | "probe" | "safe" | "tls-allow" | "danger-allow" | "no-webrtc") {
+            if !matches!(what, "zap-done" | "pip-info" | "media-unsupported" | "probe" | "safe" | "set-clock" | "tls-allow" | "danger-allow" | "no-webrtc") {
                 self.active = i;
             }
         }
@@ -261,6 +261,13 @@ impl Sanaga {
                             let _ = w.load_url(&e.url, true);
                         }
                     }
+                }
+            }
+            "set-clock" => {
+                let showing = self.tab_shows(tab);
+                let ok = self.error_pages.get(&tab).is_some_and(|e| e.shown && showing.as_deref() == Some(e.url.as_str()) && super::errors::error_action_arg(arg, e.token).is_some());
+                if ok {
+                    crate::desktop::open_date_settings();
                 }
             }
             "safe" => {
@@ -423,7 +430,7 @@ impl Sanaga {
             } else {
                 // a stream that only plays inside its page: it floats in the page
                 let _ = p.evaluate_own(PIP_IN_PAGE_JS);
-                self.notice = Some((tr("Cette vidéo ne peut pas quitter sa page : elle flotte dans un coin pendant que vous lisez.").into(), now));
+                self.notice = Some((tr("Cette vidéo ne peut pas quitter sa page : elle flotte dans un coin pendant que vous lisez.").into(), now));
             }
         }
     }
@@ -432,7 +439,7 @@ impl Sanaga {
     pub(super) fn start_zapper(&mut self) {
         let tab = self.tabs.get(self.active).map(|t| t.id);
         if let Some(w) = self.active_page() {
-            let tip = crate::keyring::js_str(tr("Cliquez sur ce qu'il faut retirer de la page — Échap pour annuler"));
+            let tip = crate::keyring::js_str(tr("Cliquez sur ce qu’il faut retirer de la page — Échap pour annuler"));
             let _ = w.evaluate_own(&format!("{ZAP_JS}({tip});"));
             // the element picked is awaited from this tab only
             self.zap_armed = tab;
@@ -457,7 +464,7 @@ impl Sanaga {
             prefs.hidden.push(selector.to_string());
         }
         self.save_site(&host, prefs, false);
-        self.notice = Some((tf("Élément retiré de {} (aussi les prochaines fois). Pour le revoir : Réglages de ce site.", &[&host]), self.ctx.input(|i| i.time)));
+        self.notice = Some((tf("Élément retiré de {} (aussi les prochaines fois). Pour le revoir : Réglages de ce site.", &[&host]), self.ctx.input(|i| i.time)));
     }
 
     /// Edit the page's text (for a screenshot or a mock-up); Escape ends it.
@@ -471,7 +478,7 @@ impl Sanaga {
             let _ = w.evaluate_own("document.designMode='on';window.__sanagaTool='edit';");
             w.webview().grab_focus();
             self.editing_text = Some(id);
-            self.notice = Some((tr("Modifiez le texte directement dans la page. Échap pour terminer ; tout revient au rechargement.").into(), self.ctx.input(|i| i.time)));
+            self.notice = Some((tr("Modifiez le texte directement dans la page. Échap pour terminer ; tout revient au rechargement.").into(), self.ctx.input(|i| i.time)));
         }
     }
 
@@ -539,19 +546,25 @@ impl Sanaga {
         self.web_context.clone()
     }
 
+    /// The tab in front is a private one that shows this site: what the
+    /// person chooses there about it is not kept.
+    pub(super) fn shown_in_private(&self, host: &str) -> bool {
+        self.tabs.get(self.active).is_some_and(|t| t.private && crate::site_prefs::key(&host_of(t.url())) == crate::site_prefs::key(host))
+    }
+
     /// Change one site's settings, keep them, and show them on its open pages.
     pub(super) fn save_site(&mut self, host: &str, prefs: SitePrefs, reload: bool) {
         let host = crate::site_prefs::key(host);
-        let mut list = crate::site_prefs::all();
-        list.retain(|(h, _)| *h != host);
-        if !prefs.is_default() {
-            list.push((host.clone(), prefs));
-        }
-        // (changed from a private tab showing that site: it holds until
-        // Sanaga closes, and the site's name is not written)
-        if self.tabs.get(self.active).is_some_and(|t| t.private && crate::site_prefs::key(&host_of(t.url())) == host) {
-            crate::site_prefs::set_all(list);
+        if self.shown_in_private(&host) {
+            // (it holds until the last private tab closes, in a list of its
+            // own: the site's name is never written)
+            crate::site_prefs::set_private(&host, prefs);
         } else {
+            let mut list = crate::site_prefs::all();
+            list.retain(|(h, _)| *h != host);
+            if !prefs.is_default() {
+                list.push((host.clone(), prefs));
+            }
             self.store.save_site_prefs(&list);
         }
         if reload {
@@ -623,24 +636,30 @@ impl Sanaga {
         let Some(dir) = icon_dir() else { return };
         let svg = dir.join("scalable/apps/sanaga.svg");
         if !svg.exists() {
-            self.notice = Some((tr("Icône changée dans Sanaga. Installez Sanaga (packaging/install.sh) pour la voir aussi dans vos applications.").into(), now));
+            self.notice = Some((tr("Icône changée dans Sanaga. Installez Sanaga (packaging/install.sh) pour la voir aussi dans vos apps.").into(), now));
             return;
         }
         let _ = now;
         // (drawing five pictures and the system's icon cache take a moment)
         self.off_thread(
             move || {
-                let _ = std::fs::write(&svg, crate::icons::logo_svg(style as usize, ""));
+                // (each one whole or not at all: on a full disk, half a
+                // picture under the application's name ends GTK, and so
+                // Sanaga, at every start)
+                let _ = crate::store::write_quietly(&svg, crate::icons::logo_svg(style as usize, ""));
                 for s in [48u32, 64, 128, 256, 512] {
                     let png = dir.join(format!("{s}x{s}/apps/sanaga.png"));
                     if png.exists() {
                         let icon = crate::icons::window_icon(s);
-                        let _ = image::save_buffer(&png, &icon.rgba, icon.width, icon.height, image::ColorType::Rgba8);
+                        let mut data = std::io::Cursor::new(Vec::new());
+                        if image::write_buffer_with_format(&mut data, &icon.rgba, icon.width, icon.height, image::ColorType::Rgba8, image::ImageFormat::Png).is_ok() {
+                            let _ = crate::store::write_quietly(&png, data.into_inner());
+                        }
                     }
                 }
                 let _ = std::process::Command::new("gtk-update-icon-cache").args(["-q", "-t"]).arg(&dir).status();
             },
-            |app, ()| app.say(tr("Icône changée. Le dock et le menu des applications la montrent au prochain démarrage.")),
+            |app, ()| app.say(tr("Icône changée. Le dock et le menu des apps la montrent au prochain démarrage.")),
         );
     }
 
@@ -670,7 +689,7 @@ impl Sanaga {
         );
         let _ = std::fs::create_dir_all(file.parent().unwrap_or(&data));
         match std::fs::write(&file, text) {
-            Ok(()) => self.notice = Some((tf("« {} » ajouté à vos applications.", &[&name]), now)),
+            Ok(()) => self.notice = Some((tf("« {} » ajouté à vos apps.", &[&name]), now)),
             Err(e) => self.notice = Some((e.to_string(), now)),
         }
     }

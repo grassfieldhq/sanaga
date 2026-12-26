@@ -80,7 +80,7 @@ pub(super) fn confirm_button(ui: &mut Ui, what: impl std::hash::Hash + std::fmt:
     let id = egui::Id::new(("confirm-button", what));
     let now = ui.input(|i| i.time);
     let armed = ui.ctx().data(|d| d.get_temp::<f64>(id)).is_some_and(|t| now - t < 4.0);
-    let button = if armed { egui::Button::new(egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B)) } else { egui::Button::new(label) };
+    let button = if armed { egui::Button::new(egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B)) } else { egui::Button::new(label) };
     if !ui.add(button).clicked() {
         return false;
     }
@@ -260,7 +260,7 @@ impl Sanaga {
         // search shortcut ("w ", "yt ", "m "...)
         if let Some((u, site)) = super::plus::keyword_search(q) {
             let rest = q.split_once(' ').map(|x| x.1).unwrap_or("").trim().to_string();
-            items.push((u, tf("Rechercher « {} » sur {}", &[&rest, &site]), true));
+            items.push((u, tf("Rechercher « {} » sur {}", &[&rest, &site]), true));
         }
         // open tabs: switch to them instead of opening the page again
         for (i, t) in self.tabs.iter().enumerate() {
@@ -269,7 +269,7 @@ impl Sanaga {
             }
             let title = t.title();
             if title.to_lowercase().contains(ql) || t.url().to_lowercase().contains(ql) {
-                items.push((format!("tab:{i}"), tf("Passer à l'onglet : {}", &[&title]), false));
+                items.push((format!("tab:{i}"), tf("Passer à l’onglet : {}", &[&title]), false));
             }
         }
         // (a completed site's name leads where the site was really visited)
@@ -282,7 +282,7 @@ impl Sanaga {
         // words that are not an address, with a model chosen: they can be
         // asked of the assistant instead ("ask:" = open it with them)
         if !self.store.settings.ai.is_empty() && is_search && q.split_whitespace().count() >= 2 {
-            items.push((format!("ask:{q}"), tf("{} — Demander à l'assistant (Maj+Entrée)", &[&q]), true));
+            items.push((format!("ask:{q}"), tf("{} — Demander à l’assistant (Maj+Entrée)", &[&q]), true));
         }
         // Visited pages and favourites, the best first: sites whose name
         // starts with what is typed, then those with a part of their name
@@ -490,7 +490,7 @@ fn menu_line(ui: &mut Ui, mark: Mark, label: &str, keys: &str) -> bool {
     if hovered {
         ui.painter().rect_filled(r, CornerRadius::same(6), accent);
     }
-    let col = if hovered { Color32::WHITE } else { ui.visuals().text_color() };
+    let col = if hovered { crate::theme::ink_on(accent) } else { ui.visuals().text_color() };
     match mark {
         Mark::Icon(icon) => icons::paint(ui.painter(), Rect::from_center_size(pos2(r.left() + 14.0, r.center().y), vec2(13.0, 13.0)), icon, col),
         Mark::Dot(dot) => {

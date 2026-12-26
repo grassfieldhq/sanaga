@@ -259,10 +259,10 @@ fn tool_read_allowed(policy: &crate::policy::Policy, asked: &str, now: Option<&s
 /// conversation already holds such a page (`kept`).
 fn question_model(local_only: bool, kept: bool, for_asked_tab: impl FnOnce() -> Result<Provider, String>) -> Result<Provider, String> {
     if kept {
-        return Err(tr("Cette conversation contient un site que l'administrateur garde de tout modèle : commencez une nouvelle conversation.").to_string());
+        return Err(tr("Cette conversation contient un site que l’administrateur garde de tout modèle : commencez une nouvelle conversation.").to_string());
     }
     if local_only {
-        return Err(tr("L'administrateur de cet ordinateur ne laisse pas l'assistant lire ce site.").to_string());
+        return Err(tr("L’administrateur de cet ordinateur ne laisse pas l’assistant lire ce site.").to_string());
     }
     for_asked_tab()
 }
@@ -457,7 +457,7 @@ fn source_name(s: &Source) -> String {
         _ => s.title.clone(),
     };
     match s.cut {
-        Some((shown, whole)) => tf("{} — texte trop long : {} % lus", &[&name, &(shown * 100 / whole.max(1))]),
+        Some((shown, whole)) => tf("{} — texte trop long : {} % lus", &[&name, &(shown * 100 / whole.max(1))]),
         None => name,
     }
 }
@@ -507,15 +507,15 @@ impl Sanaga {
             let policy = crate::policy::get();
             let here = self.tabs.iter().find(|t| t.id == tab).map(|t| t.url().to_string()).unwrap_or_default();
             if policy.ai_off {
-                return Err(tr("L'assistant est désactivé par l'administrateur de cet ordinateur.").to_string());
+                return Err(tr("L’assistant est désactivé par l’administrateur de cet ordinateur.").to_string());
             }
             if !policy.ai_allowed_on(&here) {
-                return Err(tr("L'administrateur de cet ordinateur ne laisse pas l'assistant lire ce site.").to_string());
+                return Err(tr("L’administrateur de cet ordinateur ne laisse pas l’assistant lire ce site.").to_string());
             }
             return Err(if chosen != Provider::Local {
-                tr("Dans un onglet privé, seul un modèle sur cet ordinateur (Ollama) peut répondre : le texte de la page ne sort pas.").to_string()
+                tr("Dans un onglet privé, seul un modèle sur cet ordinateur (Ollama) peut répondre : le texte de la page ne sort pas.").to_string()
             } else {
-                tr("Pour poser des questions, choisissez un modèle d'IA : Ollama sur cet ordinateur, ou Claude avec votre clé.").to_string()
+                tr("Pour poser des questions, choisissez un modèle d’IA : Ollama sur cet ordinateur, ou Claude avec votre clé.").to_string()
             });
         }
         ai::page_content_allowed(&provider)?;
@@ -782,7 +782,7 @@ impl Sanaga {
         if let Some(a) = self.assistant.as_mut() {
             a.private |= private;
             if !kept_out.is_empty() {
-                a.note = tf("Non lu, par réglage de l'administrateur : {}", &[&kept_out.join(", ")]);
+                a.note = tf("Non lu, par réglage de l’administrateur : {}", &[&kept_out.join(", ")]);
             }
             a.pending = Some(Pending { text, label, summary, pages, extra, since: now, tab: active, local_only });
         }
@@ -910,7 +910,7 @@ impl Sanaga {
         // (from now on the whole conversation is kept from models)
         a.kept_from_models |= local_only;
         if !unread.is_empty() && !p.summary {
-            a.note = tf("Non lu (page vide ou trop lente à charger) : {}", &[&unread.join(", ")]);
+            a.note = tf("Non lu (page vide ou trop lente à charger) : {}", &[&unread.join(", ")]);
         }
         if !p.label.is_empty() {
             a.labels.insert(a.questions(), p.label.clone());
@@ -1331,7 +1331,7 @@ impl Sanaga {
                     .inner_margin(Margin::symmetric(12, 9))
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        let title = if c.once { tr("L'assistant veut consulter votre navigateur") } else { tr("L'assistant veut agir") };
+                        let title = if c.once { tr("L’assistant veut consulter votre navigateur") } else { tr("L’assistant veut agir") };
                         ui.label(RichText::new(title).size(12.5).family(bold()).color(th.text));
                         for line in c.what.lines() {
                             ui.add(egui::Label::new(RichText::new(line).size(13.0).color(th.text)).wrap());
@@ -1348,11 +1348,11 @@ impl Sanaga {
                                 reached_end = seen_to_the_end(out.state.clamped_offset().y, out.inner_rect.height(), out.content_size.y);
                             });
                             if !c.seen_all && !reached_end {
-                                ui.add(egui::Label::new(RichText::new(tr("Faites défiler jusqu'au bout pour pouvoir accepter.")).size(11.5).color(th.sub)).wrap());
+                                ui.add(egui::Label::new(RichText::new(tr("Faites défiler jusqu’au bout pour pouvoir accepter.")).size(11.5).color(th.sub)).wrap());
                             }
                         }
                         if c.once {
-                            ui.add(egui::Label::new(RichText::new(tr("Ce qu'il y trouve est envoyé au modèle, hors de cet ordinateur.")).size(11.5).color(th.sub)).wrap());
+                            ui.add(egui::Label::new(RichText::new(tr("Ce qu’il y trouve est envoyé au modèle, hors de cet ordinateur.")).size(11.5).color(th.sub)).wrap());
                         }
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
@@ -1363,7 +1363,7 @@ impl Sanaga {
                             if !waited {
                                 ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64((shown + ARM_DELAY - now).max(0.01)));
                             }
-                            let accept = ui.add_enabled(readable && waited, egui::Button::new(RichText::new(yes).color(Color32::WHITE)).fill(th.accent).corner_radius(CornerRadius::same(9)));
+                            let accept = ui.add_enabled(readable && waited, egui::Button::new(RichText::new(yes).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(9)));
                             if accept.clicked() && accept_armed(shown, now, press, accept.clicked_by(egui::PointerButton::Primary)) {
                                 allow = Some(true);
                             }
@@ -1388,7 +1388,7 @@ impl Sanaga {
                 if a.note != *why && !steps.is_empty() || steps.is_empty() {
                     ui.add(egui::Label::new(RichText::new(why).size(12.5).color(th.sub)).wrap());
                 }
-                if ui.link(RichText::new(if no_model { tr("Choisir une IA…") } else { tr("Paramètres › Intelligence…") }).size(12.5)).clicked() {
+                if ui.link(RichText::new(if no_model { tr("Choisir une IA…") } else { tr("Réglages › Intelligence…") }).size(12.5)).clicked() {
                     choose = true;
                 }
                 ui.add_space(4.0);
@@ -1399,12 +1399,12 @@ impl Sanaga {
                 if page_can {
                     let on = a.with_page;
                     let name: String = active_title.chars().take(30).collect();
-                    let label = if on { tf("Avec cette page : {}", &[&name]) } else { tr("Sans la page").to_string() };
+                    let label = if on { tf("Avec cette page : {}", &[&name]) } else { tr("Sans la page").to_string() };
                     let chip = egui::Button::new(RichText::new(label).size(12.0).color(if on { th.text } else { th.sub }))
                         .fill(if on { th.accent.gamma_multiply(0.16) } else { th.card })
                         .corner_radius(CornerRadius::same(10));
                     let tip =
-                        if on { tr("Le texte de la page part avec la question. Cliquer pour ne pas l'envoyer.") } else { tr("La question part seule. Cliquer pour joindre le texte de la page.") };
+                        if on { tr("Le texte de la page part avec la question. Cliquer pour ne pas l’envoyer.") } else { tr("La question part seule. Cliquer pour joindre le texte de la page.") };
                     if ui.add_enabled(!working, chip).tip(tip).clicked() {
                         a.with_page = !on;
                     }
@@ -1417,7 +1417,7 @@ impl Sanaga {
                     }
                 }
                 let more = egui::Button::new(RichText::new(tr("+ Joindre")).size(12.0).color(th.sub)).fill(th.card).corner_radius(CornerRadius::same(10));
-                if ui.add_enabled(!working && available.is_ok(), more).tip(tr("Joindre un autre onglet (ou tapez @) ou un fichier : texte, image, PDF")).clicked() {
+                if ui.add_enabled(!working && available.is_ok(), more).tip(tr("Joindre un autre onglet (ou tapez @) ou un fichier : texte, image, PDF")).clicked() {
                     a.picker = !a.picker;
                 }
             });
@@ -1480,7 +1480,7 @@ impl Sanaga {
                 });
             }
             ui.add_space(4.0);
-            let hint = if steps.is_empty() { tr("Posez une question sur cette page… (« / » : demandes enregistrées)") } else { tr("Poursuivre la conversation…") };
+            let hint = if steps.is_empty() { tr("Posez une question sur cette page… (« / » : demandes enregistrées)") } else { tr("Poursuivre la conversation…") };
             let id = egui::Id::new("assistant-input");
             let field = TextEdit::multiline(&mut a.input)
                 .id(id)
@@ -1490,7 +1490,7 @@ impl Sanaga {
                 // (Enter sends; Shift+Enter starts a new line)
                 .return_key(Some(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, Key::Enter)));
             let resp = ui.add_enabled(available.is_ok(), field);
-            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::MultilineTextInput, true, tr("Question à l'assistant")));
+            resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::MultilineTextInput, true, tr("Question à l’assistant")));
             if a.focus && available.is_ok() {
                 resp.request_focus();
                 a.focus = false;
@@ -1528,12 +1528,12 @@ impl Sanaga {
                     }
                 } else {
                     let ready = available.is_ok() && !a.input.trim().is_empty();
-                    let b = egui::Button::new(RichText::new(tr("Envoyer")).color(Color32::WHITE)).fill(if ready { th.accent } else { th.sub }).corner_radius(CornerRadius::same(9));
+                    let b = egui::Button::new(RichText::new(tr("Envoyer")).color(th.on_accent)).fill(if ready { th.accent } else { th.sub }).corner_radius(CornerRadius::same(9));
                     if ui.add_enabled(ready, b).clicked() || (ready && enter) {
                         send = true;
                     }
                     if !a.by.is_empty() {
-                        ui.label(RichText::new(tf("Par : {}", &[&a.by])).size(11.5).color(th.sub));
+                        ui.label(RichText::new(tf("Par : {}", &[&a.by])).size(11.5).color(th.sub));
                     }
                 }
             });

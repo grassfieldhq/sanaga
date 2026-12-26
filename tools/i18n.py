@@ -45,13 +45,21 @@ def build():
 
 def check():
     known = {r[0] for r in rows()}
-    pattern = re.compile(r'\b(?:tr|tf)\(\s*"((?:[^"\\]|\\.)*)"')
+    text_in_code = r'"((?:[^"\\]|\\.)*)"'
+    patterns = [
+        re.compile(r"\b(?:tr|tf)\(\s*" + text_in_code),
+        # tn(how many, "one", "several", …)
+        re.compile(r"\btn\([^\"]*?" + text_in_code + r",\s*" + text_in_code),
+    ]
     missing = []
     for f in sorted((ROOT / "src").rglob("*.rs")):
-        for m in pattern.finditer(f.read_text(encoding="utf-8")):
-            text = m.group(1).replace('\\"', '"')
-            if text not in known and text not in missing:
-                missing.append(text)
+        source = f.read_text(encoding="utf-8")
+        for pattern in patterns:
+            for m in pattern.finditer(source):
+                for text in m.groups():
+                    text = text.replace('\\"', '"')
+                    if text not in known and text not in missing:
+                        missing.append(text)
     for text in missing:
         print(text)
     if missing:

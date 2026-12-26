@@ -65,6 +65,17 @@ loads `tests/smoke.html` and asks the page its title through Sanaga's own
 channel. CI runs it under a virtual display (job `window`), and a failure
 there stops the merge.
 
+## Downloads, for real
+
+```sh
+tools/downloads-test.py   # the debug build; SLOW=3 on a slow machine
+```
+
+The real window downloads from a small site of its own, in a normal tab, in a
+private one and in a second private session: a file that is already in
+Downloads is never replaced, and a page that starts a download by itself
+writes nothing before the person answers. Also part of CI's `window` job.
+
 ## Driven by test software
 
 ```sh

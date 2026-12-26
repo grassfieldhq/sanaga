@@ -22,12 +22,12 @@ pub(super) fn commands() -> Vec<(&'static str, &'static str)> {
         ("window", tr("Nouvelle fenêtre")),
         ("private", tr("Onglet privé")),
         ("container", tr("Nouvel onglet dans un conteneur…")),
-        ("reopen", tr("Rouvrir l'onglet fermé")),
+        ("reopen", tr("Rouvrir l’onglet fermé")),
         ("history", tr("Historique")),
         ("downloads", tr("Téléchargements")),
-        ("settings", tr("Paramètres")),
+        ("settings", tr("Réglages")),
         ("reader", tr("Lecteur")),
-        ("ask", tr("Poser une question à l'assistant")),
+        ("ask", tr("Poser une question à l’assistant")),
         ("notes", tr("Notes")),
         ("copymd", tr("Copier le lien en Markdown")),
         ("summary", tr("Résumer la page")),
@@ -51,9 +51,9 @@ pub(super) fn commands() -> Vec<(&'static str, &'static str)> {
         ("readinglist", tr("Ajouter à la liste de lecture")),
         ("fullscreen", tr("Plein écran")),
         ("cleardata", tr("Effacer les données de navigation…")),
-        ("activity", tr("Activité : mémoire et processeur")),
+        ("activity", tr("Activité : mémoire et processeur")),
         ("crashes", tr("Rapports de plantage")),
-        ("split", tr("Vue partagée : deux onglets côte à côte")),
+        ("split", tr("Vue partagée : deux onglets côte à côte")),
         ("mobileside", tr("Aperçu mobile à côté de la page")),
     ]
 }
@@ -165,7 +165,7 @@ impl Sanaga {
                         if resp.hovered() {
                             ui.painter().rect_filled(r, CornerRadius::same(7), th.accent);
                         }
-                        let col = if resp.hovered() { Color32::WHITE } else { th.text };
+                        let col = if resp.hovered() { th.on_accent } else { th.text };
                         let label = super::toolbar::toolbar_button_label(k);
                         let short = label.split(',').next().unwrap_or(label);
                         ui.painter().text(pos2(r.left() + 12.0, r.center().y), Align2::LEFT_CENTER, short, FontId::proportional(13.5), col);
@@ -176,7 +176,7 @@ impl Sanaga {
                         }
                     }
                     if keys.is_empty() {
-                        ui.label(RichText::new(tr("Rien ici pour l'instant.")).color(th.sub));
+                        ui.label(RichText::new(tr("Rien ici pour l’instant.")).color(th.sub));
                     }
                     ui.separator();
                     if ui.small_button(tr("Choisir les boutons…")).clicked() {
@@ -257,8 +257,7 @@ impl Sanaga {
             }
         }
         let ready = !f.label.trim().is_empty() && !f.value.trim().is_empty();
-        if ui.add_enabled(ready, egui::Button::new(RichText::new(tr("Ajouter le bouton")).color(if ready { Color32::WHITE } else { th.sub })).fill(if ready { th.accent } else { th.track })).clicked()
-        {
+        if ui.add_enabled(ready, egui::Button::new(RichText::new(tr("Ajouter le bouton")).color(if ready { th.on_accent } else { th.sub })).fill(if ready { th.accent } else { th.track })).clicked() {
             let b = CustomButton { label: f.label.trim().to_string(), symbol: f.symbol.trim().to_string(), kind: f.kind, value: f.value.trim().to_string() };
             *f = ButtonForm::default();
             self.store.buttons.push(b);

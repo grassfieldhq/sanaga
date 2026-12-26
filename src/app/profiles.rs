@@ -259,7 +259,7 @@ impl Sanaga {
                     ui.vertical_centered(|ui| {
                         ui.label(RichText::new(&me.name).size(16.5).family(bold()).color(th.text));
                         ui.add_space(2.0);
-                        let sub = if me.key == GUEST { tr("Rien n'est gardé après la fermeture de la fenêtre") } else { tr("Favoris, historique, mots de passe et cookies à part") };
+                        let sub = if me.key == GUEST { tr("Rien n’est gardé après la fermeture de la fenêtre") } else { tr("Favoris, historique, mots de passe et cookies à part") };
                         ui.label(RichText::new(sub).size(12.0).color(th.sub));
                         ui.add_space(10.0);
                         if me.key != GUEST {
@@ -367,9 +367,9 @@ impl Sanaga {
         super::pages::centered_column(ui, |ui| {
             ui.add_space(30.0);
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new(tr("Qui utilise Sanaga ?")).size(28.0).family(bold()).color(th.text));
+                ui.label(RichText::new(tr("Qui utilise Sanaga ?")).size(28.0).family(bold()).color(th.text));
                 ui.add_space(6.0);
-                ui.label(RichText::new(tr("Chaque profil a ses favoris, son historique, ses mots de passe et ses cookies, et s'ouvre dans ses propres fenêtres.")).size(13.0).color(th.sub));
+                ui.label(RichText::new(tr("Chaque profil a ses favoris, son historique, ses mots de passe et ses cookies, et s’ouvre dans ses propres fenêtres.")).size(13.0).color(th.sub));
             });
             ui.add_space(24.0);
             // the cards, centred, as many per row as fit
@@ -446,10 +446,10 @@ impl Sanaga {
             if let Some(key) = self.profile_delete.clone() {
                 let name = all.iter().find(|p| p.key == key).map(|p| p.name.clone()).unwrap_or_else(|| key.clone());
                 section(ui, th, |ui| {
-                    ui.label(RichText::new(tf("Supprimer le profil « {} » ?", &[&name])).size(15.0).family(bold()).color(th.text));
+                    ui.label(RichText::new(tf("Supprimer le profil « {} » ?", &[&name])).size(15.0).family(bold()).color(th.text));
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(tr("Ses favoris, son historique, ses mots de passe enregistrés dans Sanaga et ses cookies seront effacés de cet ordinateur. Fermez d'abord ses fenêtres."))
+                        RichText::new(tr("Ses favoris, son historique, ses mots de passe enregistrés dans Sanaga et ses cookies seront effacés de cet ordinateur. Fermez d’abord ses fenêtres."))
                             .size(12.5)
                             .color(th.sub),
                     );
@@ -508,7 +508,7 @@ impl Sanaga {
                     });
                     ui.add_space(10.0);
                     ui.horizontal(|ui| {
-                        let b = egui::Button::new(RichText::new(tr("Créer et ouvrir")).color(Color32::WHITE)).fill(th.accent);
+                        let b = egui::Button::new(RichText::new(tr("Créer et ouvrir")).color(th.on_accent)).fill(th.accent);
                         if ui.add(b).clicked() {
                             create = true;
                         }
@@ -526,8 +526,9 @@ impl Sanaga {
                         // its name, colour and this window's language and look
                         let st = &self.store.settings;
                         let first = format!(
-                            "language={}\ntheme={}\naccent={}\nprofile_name={}\nprofile_color={}\n",
+                            "language={}\nlanguage_chosen={}\ntheme={}\naccent={}\nprofile_name={}\nprofile_color={}\n",
                             st.language,
+                            if st.language == crate::i18n::AUTO { 0 } else { 1 },
                             st.theme,
                             st.accent,
                             self.new_profile_name.trim().replace('\n', " "),

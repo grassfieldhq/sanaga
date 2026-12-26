@@ -328,7 +328,7 @@ impl Default for Settings {
             passwords: true,
             sync_dir: String::new(),
             memory_saver: 2,
-            language: crate::i18n::system_language().to_string(),
+            language: crate::i18n::AUTO.to_string(),
             toolbar: default_toolbar(),
             accent: 0,
             theme: 0,
@@ -385,6 +385,25 @@ pub struct Download {
     pub ok: bool,
     pub time: u64,
     pub error: String,
+    /// Made in a private tab: listed while one is open, written nowhere.
+    pub private: bool,
+}
+
+/// How many downloads the list keeps.
+const DOWNLOADS_KEPT: usize = 200;
+
+impl Download {
+    /// One line of `downloads.tsv`: when, size, done, file, what went wrong.
+    fn to_line(&self) -> String {
+        format!("{}\t{}\t{}\t{}\t{}\n", self.time, self.bytes, u8::from(self.ok), clean(&self.path.to_string_lossy()).replace('\t', " "), clean(&self.error).replace('\t', " "))
+    }
+
+    fn from_line(line: &str) -> Option<Download> {
+        let mut p = line.split('\t');
+        let (time, bytes, ok, path) = (p.next()?.parse().ok()?, p.next()?.parse().ok()?, p.next()? == "1", PathBuf::from(p.next()?));
+        let name = path.file_name()?.to_string_lossy().to_string();
+        Some(Download { name, path, bytes, ok, time, error: p.next().unwrap_or("").to_string(), private: false })
+    }
 }
 
 /// A profile as shown in the profile menu and on the profiles page.
@@ -645,9 +664,8 @@ impl Store {
 
     /// The files of this profile that could not be read (their names:
     /// "bookmarks.tsv", "settings.txt"…): what they hold is missing from
-    /// this window, and what is changed there meanwhile is not saved.
-    /// (For the window to say so; nothing shows it yet.)
-    #[allow(dead_code)]
+    /// this window, and what is changed there meanwhile is not saved (the
+    /// window says so: see `app/unread.rs`).
     pub fn unreadable(&self) -> &[&'static str] {
         &self.unreadable
     }
@@ -716,6 +734,9 @@ impl Store {
         if let Some(t) = s.text_of("logins.tsv") {
             s.logins = t.lines().filter_map(|l| l.split_once('\t')).map(|(a, b)| (a.to_string(), b.to_string())).collect();
         }
+        if let Some(t) = s.text_of("downloads.tsv") {
+            s.downloads = t.lines().filter_map(Download::from_line).collect();
+        }
         match s.text_of("extensions.txt") {
             Some(t) => s.extensions_on = t.lines().filter(|l| !l.trim().is_empty()).map(|l| l.to_string()).collect(),
             // (the two Sanaga starts with: for a profile that has no list
@@ -739,6 +760,7 @@ impl Store {
             if !t.lines().any(|l| l.starts_with("language=")) {
                 s.settings.language = "fr".into();
             }
+            let mut chosen = false;
             for line in t.lines() {
                 if let Some((k, v)) = line.split_once('=') {
                     let st = &mut s.settings;
@@ -765,6 +787,7 @@ impl Store {
                         "sync_dir" => st.sync_dir = v.to_string(),
                         "memory_saver" => st.memory_saver = v.parse().unwrap_or(2),
                         "language" => st.language = v.to_string(),
+                        "language_chosen" => chosen = v == "1",
                         "accent" => st.accent = v.parse().unwrap_or(0),
                         "theme" => st.theme = v.parse().unwrap_or(0),
                         "tabs_pos" => st.tabs_pos = v.parse().unwrap_or(0),
@@ -814,6 +837,13 @@ impl Store {
                         _ => {}
                     }
                 }
+            }
+            // earlier versions wrote the computer's language here at their
+            // first start, as if the person had chosen it: the computer's
+            // language again, unless it is another one (chosen, for all we
+            // know: Settings › General puts it back to the computer's)
+            if !chosen && s.settings.language == crate::i18n::system_language() {
+                s.settings.language = crate::i18n::AUTO.into();
             }
         }
         match s.text_of("bookmarks.tsv") {
@@ -867,7 +897,8 @@ impl Store {
             clean(&st.engine_warned)
         );
         let network = format!(
-            "download_dir={}\ndownload_ask={}\nhttps_first={}\nproxy={}\nupdate_check={}\nsafe_sites={}\ndoh={}\n",
+            "language_chosen={}\ndownload_dir={}\ndownload_ask={}\nhttps_first={}\nproxy={}\nupdate_check={}\nsafe_sites={}\ndoh={}\n",
+            b(st.language != crate::i18n::AUTO),
             clean(&st.download_dir),
             b(st.download_ask),
             b(st.https_first),
@@ -899,6 +930,23 @@ impl Store {
         let t: String = list.iter().filter(|(_, p)| !p.is_default()).map(|(h, p)| p.to_line(h) + "\n").collect();
         save_soon(&path, t);
         CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// A download ended: listed, and kept for the next sessions (not a
+    /// private tab's).
+    pub fn add_download(&mut self, d: Download) {
+        let keep = !d.private;
+        self.downloads.push(d);
+        if keep {
+            self.save_downloads();
+        }
+    }
+
+    pub fn save_downloads(&self) {
+        let Some(path) = self.file("downloads.tsv") else { return };
+        let kept: Vec<&Download> = self.downloads.iter().filter(|d| !d.private).collect();
+        let t: String = kept[kept.len().saturating_sub(DOWNLOADS_KEPT)..].iter().map(|d| d.to_line()).collect();
+        save_soon(&path, t);
     }
 
     /// A page was visited. (Not asked of a private tab; a window that
@@ -1075,7 +1123,7 @@ impl Store {
     pub fn load_session(&self, slot: usize) -> Vec<String> {
         let Some(dir) = &self.dir else { return Vec::new() };
         flush_files();
-        read_lines(&Self::session_file(dir, slot))
+        read_session(&Self::session_file(dir, slot))
     }
 
     /// A window was closed while others stay open: its tabs are not reopened.
@@ -1104,7 +1152,7 @@ impl Store {
         found.sort();
         let mut out = Vec::new();
         for (_, path) in found {
-            let tabs = read_lines(&path);
+            let tabs = read_session(&path);
             let _ = std::fs::remove_file(&path);
             if !tabs.is_empty() {
                 out.push(tabs);
@@ -1114,8 +1162,18 @@ impl Store {
     }
 }
 
-fn read_lines(path: &Path) -> Vec<String> {
-    read_text(path).map(|t| t.lines().filter(|l| !l.trim().is_empty()).map(|l| l.to_string()).collect()).unwrap_or_default()
+/// The tabs written in a session file. A file that is there and cannot be
+/// read is put aside first (`<file>.unreadable`): the tabs open now are
+/// about to be written in its place.
+fn read_session(path: &Path) -> Vec<String> {
+    match find(path) {
+        Found::Text(t) => t.lines().filter(|l| !l.trim().is_empty()).map(|l| l.to_string()).collect(),
+        Found::Missing => Vec::new(),
+        Found::Unreadable => {
+            let _ = std::fs::rename(path, with_end(path, ".unreadable"));
+            Vec::new()
+        }
+    }
 }
 
 /// The first line of `buttons.tsv` since the scripts of the person's
@@ -1317,7 +1375,7 @@ fn sweep_copies(dir: &Path) {
 /// never the history: what the person removes from it must be gone.
 fn keeps_backup(path: &Path) -> bool {
     let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    !name.starts_with("session") && name != "history.tsv"
+    !name.starts_with("session") && name != "history.tsv" && name != "downloads.tsv"
 }
 
 /// Before a data file is replaced for the first time in a run, what it held
@@ -1513,7 +1571,7 @@ fn default_bookmarks(lang: &str) -> Vec<Bookmark> {
 pub fn relative_time(t: u64) -> String {
     let d = now().saturating_sub(t);
     if d < 60 {
-        tr("à l'instant").into()
+        tr("à l’instant").into()
     } else if d < 3600 {
         tf("il y a {} min", &[&(d / 60)])
     } else if d < 86400 {
@@ -1534,7 +1592,7 @@ pub const DAY_GROUPS: [u64; 4] = [86400, 2 * 86400, 7 * 86400, 30 * 86400];
 /// The name of the group `k` of `DAY_GROUPS`.
 pub fn day_group_name(k: usize) -> &'static str {
     match k {
-        0 => tr("Aujourd'hui"),
+        0 => tr("Aujourd’hui"),
         1 => tr("Hier"),
         2 => tr("Cette semaine"),
         3 => tr("Ce mois-ci"),
@@ -1689,6 +1747,12 @@ mod write_tests {
             assert!(untouched(name), "{name} was replaced");
         }
         assert_eq!(std::fs::read_to_string(dir.join("permissions.tsv")).unwrap(), "https://a.example\tcamera\t1\n");
+        // the tabs of a session file that cannot be read: put aside, whole
+        std::os::unix::fs::symlink("session.txt", dir.join("session.txt")).unwrap();
+        assert!(s.load_session(0).is_empty());
+        s.save_session(0, &["https://a.example/".into()]);
+        super::flush_saves();
+        assert!(untouched("session.txt.unreadable") && !untouched("session.txt"));
         // read again once it can be: the favourites are back, and saved again
         std::fs::remove_file(dir.join("bookmarks.tsv")).unwrap();
         std::fs::write(dir.join("bookmarks.tsv"), "https://kept.example/\tKept\n").unwrap();
@@ -1705,6 +1769,58 @@ mod write_tests {
         super::flush_saves();
         assert_eq!(s.history.count(), 0);
         assert!(std::fs::symlink_metadata(dir.join("history.tsv")).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Until the person chooses one, the language is the computer's: asked
+    /// at each start, never written as a choice.
+    #[test]
+    fn the_language_is_the_computers_until_one_is_chosen() {
+        use crate::i18n::{system_language, AUTO};
+        let dir = temp("language");
+        let settings = |t: &str| {
+            std::fs::write(dir.join("settings.txt"), t).unwrap();
+            super::Store::load_from(dir.clone(), "")
+        };
+        // a first start
+        let s = super::Store::load_from(dir.clone(), "");
+        super::flush_saves();
+        assert_eq!(s.settings.language, AUTO);
+        let written = std::fs::read_to_string(dir.join("settings.txt")).unwrap();
+        assert!(written.contains("language=auto\nto") && written.contains("language_chosen=0\n"), "{written}");
+        // an earlier version wrote the computer's language there by itself
+        assert_eq!(settings(&format!("language={}\n", system_language())).settings.language, AUTO);
+        // another one was chosen
+        let other = if system_language() == "de" { "es" } else { "de" };
+        assert_eq!(settings(&format!("language={other}\n")).settings.language, other);
+        // chosen, even when it is the computer's
+        let mut s = settings(&format!("language={}\nlanguage_chosen=1\n", system_language()));
+        assert_eq!(s.settings.language, system_language());
+        s.settings.compact = true;
+        s.save_settings();
+        super::flush_saves();
+        assert_eq!(super::Store::load_from(dir.clone(), "").settings.language, system_language());
+        // (before there were languages, Sanaga was in French)
+        assert_eq!(settings("home=x\n").settings.language, if system_language() == "fr" { AUTO } else { "fr" });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The downloads are listed again at the next start; a private tab's are
+    /// written nowhere.
+    #[test]
+    fn downloads_are_kept_except_a_private_tabs() {
+        let dir = temp("downloads");
+        let mut s = super::Store::load_from(dir.clone(), "");
+        let d = |name: &str, private: bool| super::Download { name: name.into(), path: dir.join(name), bytes: 7, ok: true, time: 42, error: String::new(), private };
+        s.add_download(d("secret.pdf", true));
+        super::flush_saves();
+        assert!(!dir.join("downloads.tsv").exists());
+        s.add_download(d("rapport (2).pdf", false));
+        super::flush_saves();
+        assert!(!std::fs::read_to_string(dir.join("downloads.tsv")).unwrap().contains("secret"));
+        let s = super::Store::load_from(dir.clone(), "");
+        assert_eq!(s.downloads.len(), 1);
+        assert_eq!((s.downloads[0].name.as_str(), s.downloads[0].bytes, s.downloads[0].time), ("rapport (2).pdf", 7, 42));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

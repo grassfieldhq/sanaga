@@ -61,7 +61,7 @@ impl Sanaga {
             super::pages::page_title(ui, th, tr("Demandes enregistrées"));
             ui.add(
                 egui::Label::new(
-                    RichText::new(tr("Une demande que vous faites souvent à l'assistant, gardée sous un nom : tapez « / » puis ce nom dans son champ. Ce que vous tapez ensuite part avec elle."))
+                    RichText::new(tr("Une demande que vous faites souvent à l’assistant, gardée sous un nom : tapez « / » puis ce nom dans son champ. Ce que vous tapez ensuite part avec elle."))
                         .size(14.0)
                         .color(th.sub),
                 )
@@ -97,7 +97,7 @@ impl Sanaga {
                 ui.horizontal(|ui| {
                     if dir.is_some()
                         && ui
-                            .add(egui::Button::new(RichText::new(tr("Nouvelle demande")).color(Color32::WHITE)).fill(th.accent).min_size(vec2(150.0, 32.0)).corner_radius(CornerRadius::same(10)))
+                            .add(egui::Button::new(RichText::new(tr("Nouvelle demande")).color(th.on_accent)).fill(th.accent).min_size(vec2(150.0, 32.0)).corner_radius(CornerRadius::same(10)))
                             .clicked()
                     {
                         *f = SkillForm { page: true, open: true, ..Default::default() };
@@ -107,33 +107,33 @@ impl Sanaga {
                     }
                 });
                 if dir.is_none() {
-                    ui.label(RichText::new(tr("Une fenêtre d'invité ne garde pas de demandes.")).size(12.5).color(th.sub));
+                    ui.label(RichText::new(tr("Une fenêtre d’invité ne garde pas de demandes.")).size(12.5).color(th.sub));
                 }
             } else {
                 ui.label(RichText::new(if f.editing.is_some() { tr("Modifier la demande") } else { tr("Nouvelle demande") }).size(17.0).family(bold()).color(th.text));
                 ui.add_space(8.0);
-                ui.label(RichText::new(tr("Nom (ce que vous taperez après « / »)")).family(bold()).color(th.text));
-                ui.add_enabled(f.editing.is_none(), TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : avis")).desired_width(260.0));
+                ui.label(RichText::new(tr("Nom (ce que vous taperez après « / »)")).family(bold()).color(th.text));
+                ui.add_enabled(f.editing.is_none(), TextEdit::singleline(&mut f.name).hint_text(tr("Ex. : avis")).desired_width(260.0));
                 ui.add_space(8.0);
-                ui.label(RichText::new(tr("Ce qu'elle fait, en quelques mots")).family(bold()).color(th.text));
-                ui.add(TextEdit::singleline(&mut f.description).hint_text(tr("Ex. : les points faibles d'un texte")).desired_width(f32::INFINITY));
+                ui.label(RichText::new(tr("Ce qu’elle fait, en quelques mots")).family(bold()).color(th.text));
+                ui.add(TextEdit::singleline(&mut f.description).hint_text(tr("Ex. : les points faibles d’un texte")).desired_width(f32::INFINITY));
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     super::settings::switch(ui, th, &mut f.page);
                     ui.label(RichText::new(tr("Joindre la page affichée")).color(th.text));
                 });
                 ui.add_space(8.0);
-                ui.label(RichText::new(tr("La demande, telle qu'elle part au modèle")).family(bold()).color(th.text));
+                ui.label(RichText::new(tr("La demande, telle qu’elle part au modèle")).family(bold()).color(th.text));
                 ui.add(
                     TextEdit::multiline(&mut f.prompt)
-                        .hint_text(tr("Ex. : Relis ce texte comme un lecteur exigeant : dis ce qui n'est pas clair, ce qui manque, et ce qui est de trop."))
+                        .hint_text(tr("Ex. : Relis ce texte comme un lecteur exigeant : dis ce qui n’est pas clair, ce qui manque, et ce qui est de trop."))
                         .desired_rows(6)
                         .desired_width(f32::INFINITY),
                 );
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let ready = !skills::slug(&f.name).is_empty() && !f.prompt.trim().is_empty() && !f.busy;
-                    let b = egui::Button::new(RichText::new(tr("Enregistrer")).color(Color32::WHITE))
+                    let b = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent))
                         .fill(if ready { th.accent } else { th.sub })
                         .min_size(vec2(130.0, 32.0))
                         .corner_radius(CornerRadius::same(10));
@@ -150,7 +150,7 @@ impl Sanaga {
                     } else if ui
                         .add_enabled(
                             has_model && !f.description.trim().is_empty(),
-                            egui::Button::new(tr("Écrire la demande avec l'IA")).min_size(vec2(0.0, 32.0)).corner_radius(CornerRadius::same(10)),
+                            egui::Button::new(tr("Écrire la demande avec l’IA")).min_size(vec2(0.0, 32.0)).corner_radius(CornerRadius::same(10)),
                         )
                         .clicked()
                     {
@@ -194,7 +194,7 @@ impl Sanaga {
                 move || skills::delete(&dir, &name).map(|()| name).map_err(|e| e.to_string()),
                 |app, done| {
                     match done {
-                        Ok(name) => (app.skill_form.status, app.skill_form.failed) = (tf("« /{} » est supprimée.", &[&name]), false),
+                        Ok(name) => (app.skill_form.status, app.skill_form.failed) = (tf("« /{} » est supprimée.", &[&name]), false),
                         Err(e) => (app.skill_form.status, app.skill_form.failed) = (e, true),
                     }
                     app.reload_skills();
@@ -208,7 +208,7 @@ impl Sanaga {
                 move || skills::save(&dir, &skill).map(|()| skill.name).map_err(|e| e.to_string()),
                 |app, done| {
                     match done {
-                        Ok(name) => app.skill_form = SkillForm { status: tf("« /{} » est enregistrée : tapez-la dans le champ de l'assistant.", &[&name]), ..Default::default() },
+                        Ok(name) => app.skill_form = SkillForm { status: tf("« /{} » est enregistrée : tapez-la dans le champ de l’assistant.", &[&name]), ..Default::default() },
                         Err(e) => (app.skill_form.status, app.skill_form.failed) = (e, true),
                     }
                     app.reload_skills();
