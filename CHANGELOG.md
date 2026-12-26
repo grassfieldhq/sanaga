@@ -6,7 +6,12 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
-The security review and the functional review of 0.6.0.
+## [0.7.0] — 2026-12-26
+
+The security review and the functional review of 0.6.0, and the window in
+Grassfield's form. The packages of 0.5.0 and 0.6.0 never reached the Releases
+page: for someone coming from 0.4.0, this version brings what those two list
+below as well.
 
 ### Security
 - **A download never replaces a file, in a private tab either**: each private
@@ -58,7 +63,6 @@ The security review and the functional review of 0.6.0.
   must be real folders, held open for the whole round; saved requests travel only through a folder
   encrypted with a secret phrase — in a plain folder anyone who can write
   in it could slip one in.
-
 - **`url` 2.5.9** (RUSTSEC-2026-0592): a page address made of thousands of
   nested `blob:` prefixes overflowed the stack when its origin was read
   (saving a password reads it), stopping the whole browser.
@@ -98,7 +102,12 @@ The security review and the functional review of 0.6.0.
   too low by the height of the bars).
 - In a Grassfield session, the zoom button and a double click on the bar give
   the system's zoom, with its margins.
-- The packages carry the licence of the fonts built into Sanaga (Inter, Noto).
+- **Ctrl+1 to Ctrl+9 on a French keyboard**: &, ", ' and ( are the digit
+  keys without Shift; Ctrl with them did nothing.
+- The packages, the Flatpak among them, carry the licence of the fonts built
+  into Sanaga (Inter, Noto).
+- The Flatpak is built again when Flathub has newer runtimes than the build's
+  image (it stopped the release of 0.6.0).
 - Clearing the history no longer opens the conversations' database on the
   window's thread when the assistant had not opened it yet.
 - A Sanaga packaged by a distribution (`SANAGA_DISTRO`) no longer offers to
@@ -127,10 +136,6 @@ The security review and the functional review of 0.6.0.
   was too pale on the dark look's green (2.8:1).
 - **A new icon**: a white river on lake blue, as large as the other icons of a
   Dock. The green one stays in Settings › Appearance ("Meadow").
-
-### Fixed
-- **Ctrl+1 to Ctrl+9 on a French keyboard**: &, ", ' and ( are the digit
-  keys without Shift; Ctrl with them did nothing.
 
 ## [0.6.0] — 2026-11-17
 
