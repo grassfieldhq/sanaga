@@ -278,7 +278,9 @@ fn host() -> Option<Rc<Host>> {
 }
 
 /// The mark password managers put on what they copy: clipboard histories
-/// (Grassfield's, KDE's Klipper…) keep nothing that carries it.
+/// that heed it (Grassfield's, those built on wl-paste) keep nothing that
+/// carries it. (Its presence says it: GTK hands over no content for a type
+/// without a "/", so a history that reads the value, KDE's, is not told.)
 const SECRET_MARK: &str = "x-kde-passwordManagerHint";
 
 /// The tab in front is a private one: what is copied from it carries the

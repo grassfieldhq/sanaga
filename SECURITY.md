@@ -67,9 +67,9 @@ The last security audit and its fixes are in
   settings, the identity shown to it) is held in memory and forgotten with
   the last private tab, as is the list of its downloads.
 - **Copied passwords** are marked as secrets
-  (`x-kde-passwordManagerHint`), so that clipboard histories do not keep
-  them, and leave the clipboard after a minute. What is copied in a private
-  tab carries the same mark.
+  (`x-kde-passwordManagerHint`), so that clipboard histories that heed it
+  (Grassfield's) do not keep them, and leave the clipboard after a minute.
+  What is copied in a private tab carries the same mark.
 - **Crash reports** stay on the computer (`crashes/`, closed to other
   users) until the person sends one themselves; they hold where Sanaga
   stopped and the system's version, never a page's address, and the home
