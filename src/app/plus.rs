@@ -8,7 +8,7 @@ use super::*;
 use crate::icons::{self, Icon};
 use eframe::egui::{Align, Align2, Color32, Layout, Margin, RichText, Sense, TextEdit};
 use gtk::glib::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
 use webkit6::prelude::*;
@@ -21,6 +21,11 @@ pub(super) struct PermAsk {
     pub req: webkit6::PermissionRequest,
     /// For "storage": the site asking to use its cookies inside this page.
     pub asking: String,
+    /// The page that asks, and the one its view shows now (each page a view
+    /// opens has the next number): another page, even of the same site, did
+    /// not ask.
+    pub page: u32,
+    pub shown: Rc<Cell<u32>>,
 }
 
 /// A site that wants to start downloads by itself, waiting for the answer.
@@ -36,7 +41,8 @@ pub(super) struct DownloadAsk {
 
 /// The page of tab `tab` is no longer there — the tab closed (`now` is None)
 /// or shows the page `now` of another site: the questions it asked are over,
-/// answered no.
+/// answered no. (Another page of the same site ends a permission's question
+/// too: `PermAsk::is_over`.)
 pub(super) fn leave_questions(perms: &mut Vec<PermAsk>, downloads: &mut Vec<DownloadAsk>, tab: u64, now: Option<&str>) {
     let host = now.map(crate::guard::host_of);
     perms.retain(|a| {
@@ -58,6 +64,11 @@ pub(super) fn leave_questions(perms: &mut Vec<PermAsk>, downloads: &mut Vec<Down
 pub(super) type PermQueue = Rc<RefCell<VecDeque<PermAsk>>>;
 
 impl PermAsk {
+    /// The page that asked is no longer the one shown.
+    fn is_over(&self) -> bool {
+        self.page != self.shown.get()
+    }
+
     /// The name the answer is remembered under. A site's cookies inside
     /// another page ("storage") are remembered for that site only: one
     /// "always allow" for a comment box did not let every other site
@@ -91,6 +102,13 @@ use crate::guard::sign_in_provider;
 
 /// Listen to WebKit's permission requests for one tab.
 pub(super) fn watch_permissions(w: &crate::page::PageView, tab: u64, queue: PermQueue, ctx: egui::Context) {
+    let shown = Rc::new(Cell::new(0u32));
+    let page = shown.clone();
+    w.webview().connect_load_changed(move |_, ev| {
+        if ev == webkit6::LoadEvent::Committed {
+            page.set(page.get().wrapping_add(1));
+        }
+    });
     w.webview().connect_permission_request(move |wv, req| {
         let kind: &'static str = if let Some(m) = req.downcast_ref::<webkit6::UserMediaPermissionRequest>() {
             // (sharing the screen in a call: asked each time, never
@@ -124,7 +142,7 @@ pub(super) fn watch_permissions(w: &crate::page::PageView, tab: u64, queue: Perm
                 return true;
             }
             let site = url::Url::parse(&crate::page::shown_uri(wv)).ok().map(|p| p.origin().ascii_serialization()).unwrap_or_default();
-            queue.borrow_mut().push_back(PermAsk { tab, site, kind: "storage", req: req.clone(), asking });
+            queue.borrow_mut().push_back(PermAsk { tab, site, kind: "storage", req: req.clone(), asking, page: shown.get(), shown: shown.clone() });
             ctx.request_repaint();
             return true;
         } else {
@@ -133,9 +151,9 @@ pub(super) fn watch_permissions(w: &crate::page::PageView, tab: u64, queue: Perm
         // (the page that asks is the one shown: while another page is on
         // its way, the view's address is already that one's, and its
         // "always allow" would answer for the page being left)
-        let shown = crate::page::shown_uri(wv);
-        let site = url::Url::parse(&shown).ok().map(|p| p.origin().ascii_serialization()).unwrap_or(shown);
-        queue.borrow_mut().push_back(PermAsk { tab, site, kind, req: req.clone(), asking: String::new() });
+        let uri = crate::page::shown_uri(wv);
+        let site = url::Url::parse(&uri).ok().map(|p| p.origin().ascii_serialization()).unwrap_or(uri);
+        queue.borrow_mut().push_back(PermAsk { tab, site, kind, req: req.clone(), asking: String::new(), page: shown.get(), shown: shown.clone() });
         ctx.request_repaint();
         true
     });
@@ -359,7 +377,7 @@ impl Sanaga {
     pub(super) fn permission_step(&mut self) {
         loop {
             let Some(ask) = self.perm_queue.borrow_mut().pop_front() else { break };
-            let Some(private) = self.tabs.iter().find(|t| t.id == ask.tab).map(|t| t.private) else {
+            let Some(private) = self.tabs.iter().find(|t| t.id == ask.tab && !ask.is_over()).map(|t| t.private) else {
                 ask.req.deny();
                 continue;
             };
@@ -380,11 +398,11 @@ impl Sanaga {
                 None => self.perm_asks.push(ask),
             }
         }
-        // (a page that ended — its tab asleep, or showing something else —
-        // no longer waits for an answer)
+        // (a page that ended — its tab asleep, or showing something else or
+        // the next page — no longer waits for an answer)
         let tabs = &self.tabs;
         self.perm_asks.retain(|a| {
-            let there = tabs.iter().any(|t| t.id == a.tab && t.web.is_some());
+            let there = !a.is_over() && tabs.iter().any(|t| t.id == a.tab && t.web.is_some());
             if !there {
                 a.req.deny();
             }
