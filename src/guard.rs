@@ -344,11 +344,20 @@ fn same_form(address: &str) -> String {
     without_fragment(&full).to_string()
 }
 
+/// No Sanaga that checks the clock was built before that day (1 December
+/// 2026, seconds since 1970).
+const CLOCK_FLOOR: u64 = 1_796_083_200;
+
 /// Can `now` be the date, for a Sanaga built at `built` (seconds since
-/// 1970)? Not before that day (a day is left for the time zones), nor
-/// twenty years after.
+/// 1970, as its file says)? Not before that day (a day is left for the time
+/// zones), nor twenty years after. A Flatpak dates every file of an app
+/// 1970, and some systems do the same with their packages: such a date says
+/// nothing of when Sanaga was built, and the floor takes its place. (Taken
+/// as it is, every certificate a site cannot prove was blamed on a clock
+/// that is right.)
 pub fn clock_is_wrong(now: u64, built: u64) -> bool {
     const DAY: u64 = 86_400;
+    let built = built.max(CLOCK_FLOOR);
     now + DAY < built || now > built + 20 * 365 * DAY
 }
 
@@ -996,6 +1005,12 @@ mod tests {
         assert!(clock_is_wrong(90_000, built) && clock_is_wrong(built - 3 * 86_400, built));
         assert!(!clock_is_wrong(built - 3600, built) && !clock_is_wrong(built + 5 * 365 * 86_400, built));
         assert!(clock_is_wrong(built + 30 * 365 * 86_400, built));
+        // (a Flatpak's files are dated 1970: the clock is not wrong for that,
+        // and one that went back to 1970 still is)
+        for packaged in [0, 1] {
+            assert!(!clock_is_wrong(built, packaged) && !clock_is_wrong(built + 5 * 365 * 86_400, packaged));
+            assert!(clock_is_wrong(90_000, packaged));
+        }
     }
 
     #[test]
