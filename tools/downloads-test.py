@@ -21,8 +21,12 @@ program = sys.argv[1] if len(sys.argv) > 1 else "target/debug/sanaga"
 MINE = b"my own document"
 
 
+asked = []
+
+
 class Site(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        asked.append(self.path)
         if self.path.startswith("/file"):
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
@@ -56,6 +60,7 @@ def run(name, steps, seconds):
     data = home / "data" / "sanaga"
     data.mkdir(parents=True)
     (data / "settings.txt").write_text("language=en\nlanguage_chosen=1\nhome=sanaga://newtab\n")
+    asked.clear()
     script = ",".join(f"{t * slow:.1f}:{what}" for t, what in steps + [(seconds, "quit")])
     env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"), XDG_CONFIG_HOME=str(home / "config"), XDG_CACHE_HOME=str(home / "cache"), SANAGA_LIVE_TEST=script)
     subprocess.run([program, "sanaga://newtab"], env=env, timeout=seconds * slow + 60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
@@ -95,6 +100,7 @@ check(found.get("report (2).pdf") == b"from the site", "and the file asked for i
 for name, steps in (("normal tab", []), ("private tab", [(4, "private")]), ("second private session", [(4, "private"), (6, "close"), (8, "private")])):
     start = steps[-1][0] + 1 if steps else 4
     found, _, _ = run(name + ", a page that downloads by itself", steps + go(start, "/"), start + 14)
+    check("/" in asked and "/file" in asked, f"{name}: the page was opened and asked for its file")
     check(found == {"report.pdf": MINE}, f"{name}: nothing is written before the person answers")
 
 server.shutdown()

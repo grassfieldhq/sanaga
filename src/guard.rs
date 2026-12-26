@@ -27,7 +27,7 @@ const PROGRAM_EXTENSIONS: [&str; 22] =
 /// archives; not a program.)
 pub fn opens_on_click(path: &Path) -> bool {
     let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    !ext.is_empty() && !PROGRAM_EXTENSIONS.contains(&ext.as_str()) && !is_executable(path)
+    !ext.is_empty() && !PROGRAM_EXTENSIONS.contains(&ext.as_str()) && !INERT_EXTENSIONS.contains(&ext.as_str()) && !is_executable(path)
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -930,7 +930,7 @@ mod tests {
         for name in ["rapport.pdf", "photo.JPG", "archive.zip", "notes (2).odt"] {
             assert!(opens_on_click(Path::new(name)), "{name}");
         }
-        for name in ["setup.sh", "Jeu.AppImage", "paquet.deb", "x.pkg.tar.zst", "AUTO.desktop.download", "sans-extension", "outil.py"] {
+        for name in ["setup.sh", "Jeu.AppImage", "paquet.deb", "x.pkg.tar.zst", "AUTO.desktop.download", "ancien.desktop", "sans-extension", "outil.py"] {
             assert!(!opens_on_click(Path::new(name)), "{name}");
         }
     }
