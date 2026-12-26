@@ -42,6 +42,11 @@ impl Sanaga {
         let mut body = ui.new_child(egui::UiBuilder::new().max_rect(above).id_salt("onb-card"));
         let least = (above.height() - 60.0 - 32.0).clamp(0.0, 360.0);
         let shown = egui::ScrollArea::vertical().id_salt(("onb-scroll", step)).auto_shrink([false, true]).show(&mut body, |ui| {
+            // (a card that fits: its shadow is not cut above the buttons)
+            let whole = ui.ctx().data(|d| d.get_temp::<f32>(egui::Id::new(("onb-card-h", step)))).is_some_and(|h| h <= above.height());
+            if whole {
+                ui.set_clip_rect(full);
+            }
             ui.vertical_centered(|ui| {
                 ui.add_space((full.height() * 0.06).clamp(16.0, 60.0));
                 egui::Frame::new()
@@ -245,6 +250,7 @@ impl Sanaga {
                     });
             });
         });
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("onb-card-h", step)), shown.content_size.y));
         let place = foot_place(full, shown.inner_rect.top() + shown.content_size.y.min(shown.inner_rect.height()));
         let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(place).id_salt("onb-foot"));
         foot.vertical_centered(|ui| {
