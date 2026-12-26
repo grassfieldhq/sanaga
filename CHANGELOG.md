@@ -83,6 +83,8 @@ The security review and the functional review of 0.6.0.
   alone).
 
 ### Fixed
+- **The application's icon in another colour** is written whole or not at all: on
+  a full disk, an empty picture could keep Sanaga from starting (GTK 4.24).
 - **The first start's buttons are always in the window**: on a 14-inch laptop
   they were below its edge.
 - A file you ask for yourself (an address, a link) downloads without a

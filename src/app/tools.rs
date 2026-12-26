@@ -643,12 +643,18 @@ impl Sanaga {
         // (drawing five pictures and the system's icon cache take a moment)
         self.off_thread(
             move || {
-                let _ = std::fs::write(&svg, crate::icons::logo_svg(style as usize, ""));
+                // (each one whole or not at all: on a full disk, half a
+                // picture under the application's name ends GTK, and so
+                // Sanaga, at every start)
+                let _ = crate::store::write_quietly(&svg, crate::icons::logo_svg(style as usize, ""));
                 for s in [48u32, 64, 128, 256, 512] {
                     let png = dir.join(format!("{s}x{s}/apps/sanaga.png"));
                     if png.exists() {
                         let icon = crate::icons::window_icon(s);
-                        let _ = image::save_buffer(&png, &icon.rgba, icon.width, icon.height, image::ColorType::Rgba8);
+                        let mut data = std::io::Cursor::new(Vec::new());
+                        if image::write_buffer_with_format(&mut data, &icon.rgba, icon.width, icon.height, image::ColorType::Rgba8, image::ImageFormat::Png).is_ok() {
+                            let _ = crate::store::write_quietly(&png, data.into_inner());
+                        }
                     }
                 }
                 let _ = std::process::Command::new("gtk-update-icon-cache").args(["-q", "-t"]).arg(&dir).status();
