@@ -176,6 +176,12 @@ jobs:
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50@sha256:1de59efef01a946d9f28f1ec3458bf6f61dcee3507d7fecdd473f8134da4ec77
       options: --privileged
+      # The image holds the GNOME runtimes. When Flathub has newer ones, the
+      # build updates them, and in the image's own layers a folder cannot be
+      # renamed ("Invalid cross-device link": it stopped release 0.6.0). A
+      # volume starts as a copy of the folder, outside those layers.
+      volumes:
+        - /var/lib/flatpak
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Rust sources for the offline build

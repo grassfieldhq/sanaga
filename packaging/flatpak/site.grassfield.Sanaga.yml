@@ -69,6 +69,9 @@ modules:
       - sed -e 's|<launchable type="desktop-id">sanaga.desktop</launchable>|<launchable type="desktop-id">site.grassfield.Sanaga.desktop</launchable>|' packaging/site.grassfield.Sanaga.metainfo.xml > site.grassfield.Sanaga.metainfo.xml
       - grep -q 'site.grassfield.Sanaga.desktop' site.grassfield.Sanaga.metainfo.xml
       - install -Dm644 site.grassfield.Sanaga.metainfo.xml /app/share/metainfo/site.grassfield.Sanaga.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/site.grassfield.Sanaga/LICENSE
+      # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
+      - install -Dm644 assets/FONTS-LICENSE.md /app/share/licenses/site.grassfield.Sanaga/FONTS-LICENSE.md
     sources:
       - type: dir
         path: ../..
