@@ -321,7 +321,7 @@ impl Sanaga {
             ui.add_space(6.0);
             let text = match &state {
                 TrState::Running if parts == 0 => tf("Traduction en {} avec {}…", &[&lang, &by]),
-                TrState::Running => tf("Traduction en {} avec {}… ({} parties faites)", &[&lang, &by, &parts]),
+                TrState::Running => tn(parts, "Traduction en {} avec {}… ({} partie faite)", "Traduction en {} avec {}… ({} parties faites)", &[&lang, &by, &parts]),
                 TrState::Done => tf("Page traduite en {} par {}.", &[&lang, &by]),
                 TrState::Stopped(why) if why.is_empty() => tr("Traduction arrêtée.").to_string(),
                 TrState::Stopped(why) => why.clone(),

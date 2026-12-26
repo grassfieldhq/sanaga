@@ -333,7 +333,6 @@ Dupliquer	Duplicar
 {} o	{} B
 Import depuis {} en cours…	A importar de {}…
 Import des mots de passe en cours…	A importar palavras-passe…
-Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.	Importado de {}: {} favoritos, {} páginas de histórico, {} palavras-passe.
 {} mots de passe n’ont pas pu aller dans le Coffre.	{} palavras-passe não puderam ir para o porta-chaves.
 Importer depuis un autre navigateur	Importar de outro navegador
 Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.	Recupere os seus favoritos, histórico e palavras-passe. Nada é alterado no outro navegador; as palavras-passe vão para o porta-chaves do sistema.
@@ -637,7 +636,7 @@ Effacer…	Limpar…
 Pages isolées (bac à sable)	Páginas isoladas (sandbox)
 Chaque page s’exécute isolée du reste de l’ordinateur.	Cada página é executada isolada do resto do computador.
 Dans le Coffre du système	No porta-chaves do sistema
-1 compte	1 conta
+{} compte	{} conta
 {} comptes	{} contas
 Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	As palavras-passe ficam no porta-chaves do sistema (Secret Service), nunca nos ficheiros do Sanaga. Uma só conta para um site: o Sanaga preenche-a sozinho.
 Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	Para preencher formulários: menu principal › Preencher com os meus dados, ou Ctrl+Shift+F.
@@ -1178,7 +1177,7 @@ L’essayer d’abord sur :	Experimentar primeiro em:
 Confirmer ?	Confirmar?
 Moteur web	Motor web
 Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous	Criar uma extensão: descreva o que quer, o Sanaga escreve-a por si
-1 résultat	1 resultado
+{} résultat	{} resultado
 {} résultats	{} resultados
 Plus de 999 résultats	Mais de 999 resultados
 Fichier	Ficheiro
@@ -1260,7 +1259,7 @@ Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erre
 Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.	As listas vêm de malware-filter (OpenPhish, PhishTank, URLhaus); são consultadas neste computador, o endereço não é enviado para lado nenhum. O Sanaga só se lembrará da sua escolha até ser fechado.
 Avertir avant un site dangereux	Avisar antes de um site perigoso
 Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée	Phishing e software malicioso: listas obtidas uma vez por dia (malware-filter), consultadas neste computador — nenhum endereço é enviado
-1 visite	1 visita
+{} visite	{} visita
 {} visites	{} visitas
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)	O nome dos sites visitados é pedido à rede sem cifra (o DNS do sistema)
 Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.	Este endereço não é o de um resolvedor (https://…): é usado o DNS do sistema.
@@ -1491,3 +1490,14 @@ fichier vide	ficheiro vazio
 colonne « url » introuvable	coluna «url» não encontrada
 colonne « username » introuvable	coluna «username» não encontrada
 colonne « password » introuvable	coluna «password» não encontrada
+Importé depuis {} : {}, {}, {}.	Importado de {}: {}, {}, {}.
+{} favori	{} favorito
+{} favoris	{} favoritos
+{} page d’historique	{} página de histórico
+{} pages d’historique	{} páginas de histórico
+{} mot de passe	{} palavra-passe
+{} mots de passe	{} palavras-passe
+{} mot de passe n’a pas pu aller dans le Coffre.	{} palavra-passe não pôde ir para o porta-chaves.
+{} ligne · {}	{} linha · {}
+Traduction en {} avec {}… ({} partie faite)	A traduzir para {} com {}… ({} parte feita)
+Pages actives : {} sur {} onglet	Páginas ativas: {} de {} separador

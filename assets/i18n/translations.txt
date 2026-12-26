@@ -336,7 +336,6 @@ Dupliquer⟂Duplicate⟂Duplicar⟂Duplicar⟂Duplizieren
 {} o⟂{} B⟂{} B⟂{} B⟂{} B
 Import depuis {} en cours…⟂Importing from {}…⟂Importando desde {}…⟂A importar de {}…⟂Import aus {} läuft…
 Import des mots de passe en cours…⟂Importing passwords…⟂Importando contraseñas…⟂A importar palavras-passe…⟂Passwörter werden importiert…
-Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.⟂Imported from {}: {} favourites, {} history pages, {} passwords.⟂Importado desde {}: {} favoritos, {} páginas de historial, {} contraseñas.⟂Importado de {}: {} favoritos, {} páginas de histórico, {} palavras-passe.⟂Aus {} importiert: {} Favoriten, {} Verlaufseinträge, {} Passwörter.
 {} mots de passe n’ont pas pu aller dans le Coffre.⟂{} passwords could not be put in the keyring.⟂{} contraseñas no se pudieron guardar en el llavero.⟂{} palavras-passe não puderam ir para o porta-chaves.⟂{} Passwörter konnten nicht im Schlüsselbund gespeichert werden.
 Importer depuis un autre navigateur⟂Import from another browser⟂Importar desde otro navegador⟂Importar de outro navegador⟂Aus einem anderen Browser importieren
 Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.⟂Bring over your favourites, history and passwords. Nothing is changed in the other browser; passwords go into your system's keyring.⟂Recupera tus favoritos, tu historial y tus contraseñas. No se cambia nada en el otro navegador; las contraseñas van al llavero de tu sistema.⟂Recupere os seus favoritos, histórico e palavras-passe. Nada é alterado no outro navegador; as palavras-passe vão para o porta-chaves do sistema.⟂Übernehmen Sie Favoriten, Verlauf und Passwörter. Im anderen Browser wird nichts verändert; Passwörter kommen in den Schlüsselbund Ihres Systems.
@@ -640,7 +639,7 @@ Effacer…⟂Clear…⟂Borrar…⟂Limpar…⟂Löschen…
 Pages isolées (bac à sable)⟂Isolated pages (sandbox)⟂Páginas aisladas (entorno aislado)⟂Páginas isoladas (sandbox)⟂Isolierte Seiten (Sandbox)
 Chaque page s’exécute isolée du reste de l’ordinateur.⟂Each page runs isolated from the rest of the computer.⟂Cada página se ejecuta aislada del resto del ordenador.⟂Cada página é executada isolada do resto do computador.⟂Jede Seite läuft isoliert vom Rest des Computers.
 Dans le Coffre du système⟂In the system keyring⟂En el llavero del sistema⟂No porta-chaves do sistema⟂Im Systemschlüsselbund
-1 compte⟂1 account⟂1 cuenta⟂1 conta⟂1 Konto
+{} compte⟂{} account⟂{} cuenta⟂{} conta⟂{} Konto
 {} comptes⟂{} accounts⟂{} cuentas⟂{} contas⟂{} Konten
 Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.⟂Passwords are saved in the system keyring (Secret Service), never in Sanaga's files. One account for a site: Sanaga fills it in by itself.⟂Las contraseñas se guardan en el llavero del sistema (Secret Service), nunca en los archivos de Sanaga. Una sola cuenta para un sitio: Sanaga la rellena sola.⟂As palavras-passe ficam no porta-chaves do sistema (Secret Service), nunca nos ficheiros do Sanaga. Uma só conta para um site: o Sanaga preenche-a sozinho.⟂Passwörter werden im Systemschlüsselbund (Secret Service) gespeichert, nie in Sanagas Dateien. Ein Konto für eine Website: Sanaga füllt es selbst aus.
 Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.⟂To fill in forms: main menu › Fill in my details, or Ctrl+Shift+F.⟂Para rellenar formularios: menú principal › Rellenar con mis datos, o Ctrl+Mayús+F.⟂Para preencher formulários: menu principal › Preencher com os meus dados, ou Ctrl+Shift+F.⟂Zum Ausfüllen von Formularen: Hauptmenü › Mit meinen Daten ausfüllen, oder Strg+Umschalt+F.
@@ -1182,7 +1181,7 @@ L’essayer d’abord sur :⟂Try it first on:⟂Probarla primero en:⟂Experim
 Confirmer ?⟂Confirm?⟂¿Confirmar?⟂Confirmar?⟂Bestätigen?
 Moteur web⟂Web engine⟂Motor web⟂Motor web⟂Web-Engine
 Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous⟂Create an extension: describe what you want, Sanaga writes it for you⟂Crear una extensión: describa lo que quiere, Sanaga la escribe por usted⟂Criar uma extensão: descreva o que quer, o Sanaga escreve-a por si⟂Erweiterung erstellen: Beschreiben Sie, was Sie möchten, Sanaga schreibt sie für Sie
-1 résultat⟂1 result⟂1 resultado⟂1 resultado⟂1 Treffer
+{} résultat⟂{} result⟂{} resultado⟂{} resultado⟂{} Treffer
 {} résultats⟂{} results⟂{} resultados⟂{} resultados⟂{} Treffer
 Plus de 999 résultats⟂More than 999 results⟂Más de 999 resultados⟂Mais de 999 resultados⟂Mehr als 999 Treffer
 Fichier⟂File⟂Archivo⟂Ficheiro⟂Datei
@@ -1264,7 +1263,7 @@ Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erre
 Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.⟂The lists come from malware-filter (OpenPhish, PhishTank, URLhaus); they are looked up on this computer, the address is sent nowhere. Sanaga will remember your choice only until it is closed.⟂Las listas vienen de malware-filter (OpenPhish, PhishTank, URLhaus); se consultan en este ordenador, la dirección no se envía a ninguna parte. Sanaga solo recordará su elección hasta que se cierre.⟂As listas vêm de malware-filter (OpenPhish, PhishTank, URLhaus); são consultadas neste computador, o endereço não é enviado para lado nenhum. O Sanaga só se lembrará da sua escolha até ser fechado.⟂Die Listen stammen von malware-filter (OpenPhish, PhishTank, URLhaus); sie werden auf diesem Computer abgefragt, die Adresse wird nirgendwohin gesendet. Sanaga merkt sich Ihre Wahl nur bis zum Schließen.
 Avertir avant un site dangereux⟂Warn before a dangerous site⟂Avisar antes de un sitio peligroso⟂Avisar antes de um site perigoso⟂Vor gefährlichen Websites warnen
 Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée⟂Phishing and malware: lists fetched once a day (malware-filter), looked up on this computer — no address is sent⟂Phishing y software malicioso: listas descargadas una vez al día (malware-filter), consultadas en este ordenador — no se envía ninguna dirección⟂Phishing e software malicioso: listas obtidas uma vez por dia (malware-filter), consultadas neste computador — nenhum endereço é enviado⟂Phishing und Schadsoftware: Listen werden einmal täglich abgerufen (malware-filter) und auf diesem Computer abgefragt — keine Adresse wird gesendet
-1 visite⟂1 visit⟂1 visita⟂1 visita⟂1 Besuch
+{} visite⟂{} visit⟂{} visita⟂{} visita⟂{} Besuch
 {} visites⟂{} visits⟂{} visitas⟂{} visitas⟂{} Besuche
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)⟂The names of the sites visited are asked of the network in clear (the system's DNS)⟂El nombre de los sitios visitados se pide a la red sin cifrar (el DNS del sistema)⟂O nome dos sites visitados é pedido à rede sem cifra (o DNS do sistema)⟂Die Namen der besuchten Websites werden unverschlüsselt beim Netzwerk erfragt (DNS des Systems)
 Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.⟂This is not a resolver's address (https://…): the system's DNS is used.⟂Esta dirección no es la de un resolvedor (https://…): se usa el DNS del sistema.⟂Este endereço não é o de um resolvedor (https://…): é usado o DNS do sistema.⟂Das ist keine Resolver-Adresse (https://…): Das DNS des Systems wird verwendet.
@@ -1496,3 +1495,14 @@ fichier vide⟂empty file⟂archivo vacío⟂ficheiro vazio⟂leere Datei
 colonne « url » introuvable⟂column “url” not found⟂no se encontró la columna «url»⟂coluna «url» não encontrada⟂Spalte „url“ nicht gefunden
 colonne « username » introuvable⟂column “username” not found⟂no se encontró la columna «username»⟂coluna «username» não encontrada⟂Spalte „username“ nicht gefunden
 colonne « password » introuvable⟂column “password” not found⟂no se encontró la columna «password»⟂coluna «password» não encontrada⟂Spalte „password“ nicht gefunden
+Importé depuis {} : {}, {}, {}.⟂Imported from {}: {}, {}, {}.⟂Importado desde {}: {}, {}, {}.⟂Importado de {}: {}, {}, {}.⟂Aus {} importiert: {}, {}, {}.
+{} favori⟂{} favourite⟂{} favorito⟂{} favorito⟂{} Favorit
+{} favoris⟂{} favourites⟂{} favoritos⟂{} favoritos⟂{} Favoriten
+{} page d’historique⟂{} history page⟂{} página de historial⟂{} página de histórico⟂{} Verlaufseintrag
+{} pages d’historique⟂{} history pages⟂{} páginas de historial⟂{} páginas de histórico⟂{} Verlaufseinträge
+{} mot de passe⟂{} password⟂{} contraseña⟂{} palavra-passe⟂{} Passwort
+{} mots de passe⟂{} passwords⟂{} contraseñas⟂{} palavras-passe⟂{} Passwörter
+{} mot de passe n’a pas pu aller dans le Coffre.⟂{} password could not be put in the keyring.⟂{} contraseña no se pudo guardar en el llavero.⟂{} palavra-passe não pôde ir para o porta-chaves.⟂{} Passwort konnte nicht im Schlüsselbund gespeichert werden.
+{} ligne · {}⟂{} line · {}⟂{} línea · {}⟂{} linha · {}⟂{} Zeile · {}
+Traduction en {} avec {}… ({} partie faite)⟂Translating into {} with {}… ({} part done)⟂Traduciendo al {} con {}… ({} parte hecha)⟂A traduzir para {} com {}… ({} parte feita)⟂Übersetzung auf {} mit {}… ({} Teil fertig)
+Pages actives : {} sur {} onglet⟂Running pages: {} of {} tab⟂Páginas activas: {} de {} pestaña⟂Páginas ativas: {} de {} separador⟂Aktive Seiten: {} von {} Tab

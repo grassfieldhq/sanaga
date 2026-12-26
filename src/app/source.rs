@@ -227,7 +227,7 @@ pub(super) fn page(url: &str, src: &str) -> String {
     let size = crate::net::human_bytes(src.len() as u64);
     let title = esc(&format!("view-source:{url}"));
     let wrap = crate::i18n::tr("Retour à la ligne");
-    let info = crate::i18n::tf("{} lignes · {}", &[&lines, &size]);
+    let info = crate::i18n::tn(lines, "{} ligne · {}", "{} lignes · {}", &[&lines, &size]);
     let heading = esc(crate::i18n::tr("Code source de"));
     let gutter = (lines.to_string().len() as f32 * 0.62 + 1.6).max(2.8);
     format!(

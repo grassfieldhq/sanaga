@@ -136,11 +136,9 @@ impl Sanaga {
                 ui.add(TextEdit::singleline(hf).hint_text(tr("Rechercher dans l’historique")).desired_width(320.0));
                 if listing.total > 0 {
                     let n = listing.total;
-                    let count = match (filter.is_empty(), n) {
-                        (true, 1) => tr("1 visite").to_string(),
-                        (true, _) => tf("{} visites", &[&n]),
-                        (false, 1) => tr("1 résultat").to_string(),
-                        (false, _) => tf("{} résultats", &[&n]),
+                    let count = match filter.is_empty() {
+                        true => tn(n, "{} visite", "{} visites", &[&n]),
+                        false => tn(n, "{} résultat", "{} résultats", &[&n]),
                     };
                     ui.label(RichText::new(count).size(12.5).color(th.sub));
                 }

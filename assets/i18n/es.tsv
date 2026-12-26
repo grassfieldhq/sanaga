@@ -333,7 +333,6 @@ Dupliquer	Duplicar
 {} o	{} B
 Import depuis {} en cours…	Importando desde {}…
 Import des mots de passe en cours…	Importando contraseñas…
-Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.	Importado desde {}: {} favoritos, {} páginas de historial, {} contraseñas.
 {} mots de passe n’ont pas pu aller dans le Coffre.	{} contraseñas no se pudieron guardar en el llavero.
 Importer depuis un autre navigateur	Importar desde otro navegador
 Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.	Recupera tus favoritos, tu historial y tus contraseñas. No se cambia nada en el otro navegador; las contraseñas van al llavero de tu sistema.
@@ -637,7 +636,7 @@ Effacer…	Borrar…
 Pages isolées (bac à sable)	Páginas aisladas (entorno aislado)
 Chaque page s’exécute isolée du reste de l’ordinateur.	Cada página se ejecuta aislada del resto del ordenador.
 Dans le Coffre du système	En el llavero del sistema
-1 compte	1 cuenta
+{} compte	{} cuenta
 {} comptes	{} cuentas
 Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	Las contraseñas se guardan en el llavero del sistema (Secret Service), nunca en los archivos de Sanaga. Una sola cuenta para un sitio: Sanaga la rellena sola.
 Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	Para rellenar formularios: menú principal › Rellenar con mis datos, o Ctrl+Mayús+F.
@@ -1178,7 +1177,7 @@ L’essayer d’abord sur :	Probarla primero en:
 Confirmer ?	¿Confirmar?
 Moteur web	Motor web
 Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous	Crear una extensión: describa lo que quiere, Sanaga la escribe por usted
-1 résultat	1 resultado
+{} résultat	{} resultado
 {} résultats	{} resultados
 Plus de 999 résultats	Más de 999 resultados
 Fichier	Archivo
@@ -1260,7 +1259,7 @@ Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erre
 Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.	Las listas vienen de malware-filter (OpenPhish, PhishTank, URLhaus); se consultan en este ordenador, la dirección no se envía a ninguna parte. Sanaga solo recordará su elección hasta que se cierre.
 Avertir avant un site dangereux	Avisar antes de un sitio peligroso
 Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée	Phishing y software malicioso: listas descargadas una vez al día (malware-filter), consultadas en este ordenador — no se envía ninguna dirección
-1 visite	1 visita
+{} visite	{} visita
 {} visites	{} visitas
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)	El nombre de los sitios visitados se pide a la red sin cifrar (el DNS del sistema)
 Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.	Esta dirección no es la de un resolvedor (https://…): se usa el DNS del sistema.
@@ -1491,3 +1490,14 @@ fichier vide	archivo vacío
 colonne « url » introuvable	no se encontró la columna «url»
 colonne « username » introuvable	no se encontró la columna «username»
 colonne « password » introuvable	no se encontró la columna «password»
+Importé depuis {} : {}, {}, {}.	Importado desde {}: {}, {}, {}.
+{} favori	{} favorito
+{} favoris	{} favoritos
+{} page d’historique	{} página de historial
+{} pages d’historique	{} páginas de historial
+{} mot de passe	{} contraseña
+{} mots de passe	{} contraseñas
+{} mot de passe n’a pas pu aller dans le Coffre.	{} contraseña no se pudo guardar en el llavero.
+{} ligne · {}	{} línea · {}
+Traduction en {} avec {}… ({} partie faite)	Traduciendo al {} con {}… ({} parte hecha)
+Pages actives : {} sur {} onglet	Páginas activas: {} de {} pestaña

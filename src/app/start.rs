@@ -68,7 +68,7 @@ impl Sanaga {
         let engine_txt = if webkit_on { tr("WebKit, sites complets") } else { tr("Sanaga Léger, pages simplifiées") };
         let report = [
             tf("{} de mémoire", &[&net::human_bytes(self.mem.1)]),
-            tf("Pages actives : {} sur {} onglets", &[&self.tabs.iter().filter(|t| t.web.is_some()).count().max(1), &self.tabs.len()]),
+            tn(self.tabs.len(), "Pages actives : {} sur {} onglet", "Pages actives : {} sur {} onglets", &[&self.tabs.iter().filter(|t| t.web.is_some()).count().max(1), &self.tabs.len()]),
             tf("Moteur d’affichage : {}.", &[&engine_txt]),
             tf("Pages chargées depuis le démarrage : {}", &[&self.pages_loaded]),
         ];

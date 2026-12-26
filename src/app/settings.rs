@@ -1640,7 +1640,7 @@ impl Sanaga {
             any = true;
             group(ui, th, "", |ui, rows| {
                 changed |= rows.switch(ui, tr("Proposer d’enregistrer et de remplir les mots de passe"), "", &mut st.passwords);
-                let count = if logins == 1 { tr("1 compte").to_string() } else { tf("{} comptes", &[&logins]) };
+                let count = tn(logins, "{} compte", "{} comptes", &[&logins]);
                 if rows.reaches(&account_words.iter().map(String::as_str).collect::<Vec<_>>()).link(ui, tr("Gérer les mots de passe enregistrés"), "", &count) {
                     acts.push(Act::Go("sanaga://passwords"));
                 }

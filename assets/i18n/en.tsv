@@ -333,7 +333,6 @@ Dupliquer	Duplicate
 {} o	{} B
 Import depuis {} en cours…	Importing from {}…
 Import des mots de passe en cours…	Importing passwords…
-Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.	Imported from {}: {} favourites, {} history pages, {} passwords.
 {} mots de passe n’ont pas pu aller dans le Coffre.	{} passwords could not be put in the keyring.
 Importer depuis un autre navigateur	Import from another browser
 Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.	Bring over your favourites, history and passwords. Nothing is changed in the other browser; passwords go into your system's keyring.
@@ -637,7 +636,7 @@ Effacer…	Clear…
 Pages isolées (bac à sable)	Isolated pages (sandbox)
 Chaque page s’exécute isolée du reste de l’ordinateur.	Each page runs isolated from the rest of the computer.
 Dans le Coffre du système	In the system keyring
-1 compte	1 account
+{} compte	{} account
 {} comptes	{} accounts
 Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	Passwords are saved in the system keyring (Secret Service), never in Sanaga's files. One account for a site: Sanaga fills it in by itself.
 Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	To fill in forms: main menu › Fill in my details, or Ctrl+Shift+F.
@@ -1178,7 +1177,7 @@ L’essayer d’abord sur :	Try it first on:
 Confirmer ?	Confirm?
 Moteur web	Web engine
 Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous	Create an extension: describe what you want, Sanaga writes it for you
-1 résultat	1 result
+{} résultat	{} result
 {} résultats	{} results
 Plus de 999 résultats	More than 999 results
 Fichier	File
@@ -1260,7 +1259,7 @@ Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erre
 Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.	The lists come from malware-filter (OpenPhish, PhishTank, URLhaus); they are looked up on this computer, the address is sent nowhere. Sanaga will remember your choice only until it is closed.
 Avertir avant un site dangereux	Warn before a dangerous site
 Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée	Phishing and malware: lists fetched once a day (malware-filter), looked up on this computer — no address is sent
-1 visite	1 visit
+{} visite	{} visit
 {} visites	{} visits
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)	The names of the sites visited are asked of the network in clear (the system's DNS)
 Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.	This is not a resolver's address (https://…): the system's DNS is used.
@@ -1491,3 +1490,14 @@ fichier vide	empty file
 colonne « url » introuvable	column “url” not found
 colonne « username » introuvable	column “username” not found
 colonne « password » introuvable	column “password” not found
+Importé depuis {} : {}, {}, {}.	Imported from {}: {}, {}, {}.
+{} favori	{} favourite
+{} favoris	{} favourites
+{} page d’historique	{} history page
+{} pages d’historique	{} history pages
+{} mot de passe	{} password
+{} mots de passe	{} passwords
+{} mot de passe n’a pas pu aller dans le Coffre.	{} password could not be put in the keyring.
+{} ligne · {}	{} line · {}
+Traduction en {} avec {}… ({} partie faite)	Translating into {} with {}… ({} part done)
+Pages actives : {} sur {} onglet	Running pages: {} of {} tab

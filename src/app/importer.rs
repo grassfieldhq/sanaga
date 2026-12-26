@@ -108,10 +108,19 @@ impl Sanaga {
         if n_pw > 0 {
             self.store.save_logins();
         }
-        let mut msg = tf("Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.", &[&done.source, &n_bm, &n_hist, &n_pw]);
+        let mut msg = tf(
+            "Importé depuis {} : {}, {}, {}.",
+            &[
+                &done.source,
+                &tn(n_bm, "{} favori", "{} favoris", &[&n_bm]),
+                &tn(n_hist, "{} page d’historique", "{} pages d’historique", &[&n_hist]),
+                &tn(n_pw, "{} mot de passe", "{} mots de passe", &[&n_pw]),
+            ],
+        );
         if done.keyring_failed > 0 {
             msg.push(' ');
-            msg.push_str(&tf("{} mots de passe n’ont pas pu aller dans le Coffre.", &[&done.keyring_failed]));
+            let n = done.keyring_failed;
+            msg.push_str(&tn(n, "{} mot de passe n’a pas pu aller dans le Coffre.", "{} mots de passe n’ont pas pu aller dans le Coffre.", &[&n]));
         }
         for p in done.problems {
             msg.push_str("\n• ");

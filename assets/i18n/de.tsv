@@ -333,7 +333,6 @@ Dupliquer	Duplizieren
 {} o	{} B
 Import depuis {} en cours…	Import aus {} läuft…
 Import des mots de passe en cours…	Passwörter werden importiert…
-Importé depuis {} : {} favoris, {} pages d’historique, {} mots de passe.	Aus {} importiert: {} Favoriten, {} Verlaufseinträge, {} Passwörter.
 {} mots de passe n’ont pas pu aller dans le Coffre.	{} Passwörter konnten nicht im Schlüsselbund gespeichert werden.
 Importer depuis un autre navigateur	Aus einem anderen Browser importieren
 Reprenez vos favoris, votre historique et vos mots de passe. Rien n’est modifié dans l’autre navigateur ; les mots de passe vont dans le Coffre de votre système.	Übernehmen Sie Favoriten, Verlauf und Passwörter. Im anderen Browser wird nichts verändert; Passwörter kommen in den Schlüsselbund Ihres Systems.
@@ -637,7 +636,7 @@ Effacer…	Löschen…
 Pages isolées (bac à sable)	Isolierte Seiten (Sandbox)
 Chaque page s’exécute isolée du reste de l’ordinateur.	Jede Seite läuft isoliert vom Rest des Computers.
 Dans le Coffre du système	Im Systemschlüsselbund
-1 compte	1 Konto
+{} compte	{} Konto
 {} comptes	{} Konten
 Les mots de passe sont enregistrés dans le Coffre du système (Secret Service), jamais dans les fichiers de Sanaga. Un seul compte pour un site : Sanaga le remplit tout seul.	Passwörter werden im Systemschlüsselbund (Secret Service) gespeichert, nie in Sanagas Dateien. Ein Konto für eine Website: Sanaga füllt es selbst aus.
 Pour remplir les formulaires : menu principal › Remplir avec mes coordonnées, ou Ctrl+Maj+F.	Zum Ausfüllen von Formularen: Hauptmenü › Mit meinen Daten ausfüllen, oder Strg+Umschalt+F.
@@ -1178,7 +1177,7 @@ L’essayer d’abord sur :	Zuerst ausprobieren auf:
 Confirmer ?	Bestätigen?
 Moteur web	Web-Engine
 Créer une extension : décrivez ce que vous voulez, Sanaga l’écrit pour vous	Erweiterung erstellen: Beschreiben Sie, was Sie möchten, Sanaga schreibt sie für Sie
-1 résultat	1 Treffer
+{} résultat	{} Treffer
 {} résultats	{} Treffer
 Plus de 999 résultats	Mehr als 999 Treffer
 Fichier	Datei
@@ -1260,7 +1259,7 @@ Revenez en lieu sûr, sauf si vous êtes certain que ce signalement est une erre
 Les listes viennent de malware-filter (OpenPhish, PhishTank, URLhaus) ; elles sont consultées sur cet ordinateur, l’adresse n’est envoyée nulle part. Sanaga ne se souviendra de votre choix que jusqu’à sa fermeture.	Die Listen stammen von malware-filter (OpenPhish, PhishTank, URLhaus); sie werden auf diesem Computer abgefragt, die Adresse wird nirgendwohin gesendet. Sanaga merkt sich Ihre Wahl nur bis zum Schließen.
 Avertir avant un site dangereux	Vor gefährlichen Websites warnen
 Hameçonnage et logiciels malveillants : listes récupérées une fois par jour (malware-filter), consultées sur cet ordinateur — aucune adresse n’est envoyée	Phishing und Schadsoftware: Listen werden einmal täglich abgerufen (malware-filter) und auf diesem Computer abgefragt — keine Adresse wird gesendet
-1 visite	1 Besuch
+{} visite	{} Besuch
 {} visites	{} Besuche
 Le nom des sites visités est demandé en clair au réseau (le DNS du système)	Die Namen der besuchten Websites werden unverschlüsselt beim Netzwerk erfragt (DNS des Systems)
 Cette adresse n’est pas celle d’un résolveur (https://…) : le DNS du système est utilisé.	Das ist keine Resolver-Adresse (https://…): Das DNS des Systems wird verwendet.
@@ -1491,3 +1490,14 @@ fichier vide	leere Datei
 colonne « url » introuvable	Spalte „url“ nicht gefunden
 colonne « username » introuvable	Spalte „username“ nicht gefunden
 colonne « password » introuvable	Spalte „password“ nicht gefunden
+Importé depuis {} : {}, {}, {}.	Aus {} importiert: {}, {}, {}.
+{} favori	{} Favorit
+{} favoris	{} Favoriten
+{} page d’historique	{} Verlaufseintrag
+{} pages d’historique	{} Verlaufseinträge
+{} mot de passe	{} Passwort
+{} mots de passe	{} Passwörter
+{} mot de passe n’a pas pu aller dans le Coffre.	{} Passwort konnte nicht im Schlüsselbund gespeichert werden.
+{} ligne · {}	{} Zeile · {}
+Traduction en {} avec {}… ({} partie faite)	Übersetzung auf {} mit {}… ({} Teil fertig)
+Pages actives : {} sur {} onglet	Aktive Seiten: {} von {} Tab
