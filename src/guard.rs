@@ -18,16 +18,89 @@ pub fn host_of(uri: &str) -> String {
 /// with one of them gets ".download" added, so opening it never runs it.
 const INERT_EXTENSIONS: [&str; 9] = ["desktop", "service", "socket", "timer", "path", "mount", "automount", "target", "directory"];
 
-/// Files that are programs or install some: a click on such a download shows
-/// it in its folder, where the file manager asks before anything runs.
-const PROGRAM_EXTENSIONS: [&str; 22] =
-    ["appimage", "bash", "bin", "bundle", "deb", "download", "exe", "flatpak", "flatpakref", "jar", "msi", "pl", "pkg", "ps1", "py", "rpm", "run", "sh", "snap", "tar", "zsh", "zst"];
+/// The files a click on a finished download opens, by the end of their name:
+/// documents, pictures, sound, video and archives. Every other one is shown
+/// in its folder, where the file manager asks before anything runs — a list
+/// of what is dangerous would always miss some (another system's programs,
+/// which a compatibility layer or a virtual machine may run).
+const OPENED_EXTENSIONS: &[&str] = &[
+    "pdf", "epub", "djvu", "txt", "md", "csv", "tsv", "rtf", "odt", "ods", "odp", "odg", "doc", "docx", "xls", "xlsx", "ppt", "pptx", // documents
+    "png", "jpg", "jpeg", "jpe", "jfif", "gif", "webp", "avif", "heic", "heif", "bmp", "tif", "tiff", "ico", "svg", "jxl", // pictures
+    "mp3", "ogg", "oga", "opus", "flac", "wav", "m4a", "aac", "wma", "aif", "aiff", // sound
+    "mp4", "m4v", "mkv", "webm", "mov", "avi", "ogv", "mpg", "mpeg", "wmv", "3gp", // video
+    "zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz2", "xz", "txz", "zst", "lz", "lzma", "lz4", // archives
+];
 
-/// May a click on a finished download open it? (Documents, pictures,
-/// archives; not a program.)
-pub fn opens_on_click(path: &Path) -> bool {
-    let ext = path.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-    !ext.is_empty() && !PROGRAM_EXTENSIONS.contains(&ext.as_str()) && !INERT_EXTENSIONS.contains(&ext.as_str()) && !is_executable(path)
+/// The content types of those files, other than pictures, sound and video.
+const OPENED_TYPES: &[&str] = &[
+    "application/pdf",
+    "application/epub+zip",
+    "text/plain",
+    "text/markdown",
+    "text/x-markdown",
+    "text/csv",
+    "text/tab-separated-values",
+    "text/rtf",
+    "application/rtf",
+    "application/vnd.oasis.opendocument.text",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.presentation",
+    "application/vnd.oasis.opendocument.graphics",
+    "application/msword",
+    "application/vnd.ms-excel",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/ogg",
+    "application/x-matroska",
+    "application/vnd.ms-asf",
+    "application/zip",
+    "application/x-7z-compressed",
+    "application/vnd.rar",
+    "application/x-rar",
+    "application/x-rar-compressed",
+    "application/x-tar",
+    "application/gzip",
+    "application/x-gzip",
+    "application/x-compressed-tar",
+    "application/x-bzip",
+    "application/x-bzip2",
+    "application/x-bzip-compressed-tar",
+    "application/x-bzip2-compressed-tar",
+    "application/x-xz",
+    "application/x-xz-compressed-tar",
+    "application/zstd",
+    "application/x-zstd-compressed-tar",
+    "application/x-lzip",
+    "application/x-lzip-compressed-tar",
+    "application/x-lzma",
+    "application/x-lzma-compressed-tar",
+    "application/x-lz4",
+    "application/x-lz4-compressed-tar",
+    "application/x-compress",
+];
+
+/// A content type of the list above. (Not the lists of sounds and videos to
+/// play: they name other files.)
+fn is_opened_type(kind: &str) -> bool {
+    let kind = kind.to_ascii_lowercase();
+    let media = ["image/", "audio/", "video/"].iter().any(|k| kind.starts_with(k)) && !kind.contains("url") && !kind.contains("scpls");
+    media || OPENED_TYPES.contains(&kind.as_str())
+}
+
+/// May a click on a finished download open it? Only when its name, the type
+/// the system gives it (`kind`: the app that opens is chosen from it) and
+/// what is in it (`inside`: its type by its content alone) all say a
+/// document, a picture, sound, video or an archive. A content nothing
+/// recognises says nothing against the two others.
+pub fn opens_on_click(path: &Path, kind: &str, inside: &str) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let (stem, ext) = split_ext(&name);
+    // (a system's package is an archive by its last extension)
+    let package = stem.ends_with(".pkg") || stem.ends_with(".pkg.tar");
+    let unknown = matches!(inside, "application/octet-stream" | "application/x-ole-storage");
+    OPENED_EXTENSIONS.contains(&ext.trim_start_matches('.')) && !package && is_opened_type(kind) && (unknown || is_opened_type(inside)) && !is_executable(path)
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -926,13 +999,78 @@ mod tests {
     }
 
     #[test]
-    fn a_click_on_a_download_never_runs_a_program() {
-        for name in ["rapport.pdf", "photo.JPG", "archive.zip", "notes (2).odt"] {
-            assert!(opens_on_click(Path::new(name)), "{name}");
+    fn a_click_on_a_download_opens_what_is_on_the_list_and_nothing_else() {
+        let opens = |name: &str, kind: &str, inside: &str| opens_on_click(Path::new(name), kind, inside);
+        for (name, kind, inside) in [
+            ("rapport.pdf", "application/pdf", "application/pdf"),
+            ("photo.JPG", "image/jpeg", "image/jpeg"),
+            ("archive.zip", "application/zip", "application/zip"),
+            ("notes (2).odt", "application/vnd.oasis.opendocument.text", "application/zip"),
+            ("ancien.doc", "application/msword", "application/x-ole-storage"),
+            ("liste.csv", "text/csv", "text/plain"),
+            ("chanson.mp3", "audio/mpeg", "application/octet-stream"),
+            ("sources.tar.gz", "application/x-compressed-tar", "application/gzip"),
+        ] {
+            assert!(opens(name, kind, inside), "{name}");
         }
-        for name in ["setup.sh", "Jeu.AppImage", "paquet.deb", "x.pkg.tar.zst", "AUTO.desktop.download", "ancien.desktop", "sans-extension", "outil.py"] {
-            assert!(!opens_on_click(Path::new(name)), "{name}");
+        // a name that is not on the list, whatever the system and the content say
+        for ext in [
+            "exe",
+            "scr",
+            "com",
+            "cpl",
+            "lnk",
+            "pif",
+            "bat",
+            "cmd",
+            "vbs",
+            "vbe",
+            "wsf",
+            "hta",
+            "reg",
+            "msi",
+            "ps1",
+            "jnlp",
+            "jar",
+            "apk",
+            "sh",
+            "run",
+            "py",
+            "pl",
+            "appimage",
+            "deb",
+            "rpm",
+            "flatpakref",
+            "iso",
+            "html",
+            "docm",
+            "xlsm",
+            "desktop",
+            "download",
+            "tout-autre",
+        ] {
+            assert!(!opens(&format!("facture.{ext}"), "application/pdf", "application/pdf"), "{ext}");
+            assert!(!opens(&format!("facture.pdf.{ext}"), "application/octet-stream", "application/octet-stream"), "{ext}");
         }
+        for name in ["sans-extension", ".pdf", "x.pkg.tar.zst", "x.pkg.zst", "facture.pdf.", "facture.pdf "] {
+            assert!(!opens(name, "application/pdf", "application/zip"), "{name}");
+        }
+        // a name on the list, and a type or a content that says something else
+        for other in [
+            "application/x-msdownload",
+            "application/vnd.microsoft.portable-executable",
+            "application/x-shellscript",
+            "application/x-desktop",
+            "application/x-java-archive",
+            "text/html",
+            "audio/x-mpegurl",
+            "inode/symlink",
+            "",
+        ] {
+            assert!(!opens("facture.pdf", other, "application/pdf"), "{other}");
+            assert!(!opens("facture.pdf", "application/pdf", other), "{other}");
+        }
+        assert!(!opens("facture.pdf", "application/octet-stream", "application/pdf"));
     }
 
     #[test]

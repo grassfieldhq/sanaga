@@ -56,7 +56,8 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
   with colours, line numbers and line wrapping (Ctrl+U).
 - Built-in PDF reader (search in the whole document, zoom, print, annotations).
 - Files the browser can't show (archives, installers…) are downloaded; a
-  downloads bar and page, where a click on a finished one opens it.
+  downloads bar and page, where a click on a finished one opens it (documents,
+  pictures, sound, video, archives; any other file is shown in its folder).
 - The ✦ button: the assistant (below), and the page translated into the
   language you choose (20 languages; Google, or in place with the AI of your
   choice: Claude Code run with no tools, Claude, a local Ollama model —

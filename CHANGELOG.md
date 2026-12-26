@@ -74,7 +74,9 @@ The security review and the functional review of 0.6.0.
   Settings › General has "The computer's".
 
 ### Added
-- A finished download opens with a click on its name; "Show in folder" shows
+- A finished download opens with a click on its name when it is a document, a
+  picture, sound, video or an archive, by its name, its type and its content;
+  any other file is shown in its folder. "Show in folder" shows
   the file itself, chosen in the file manager. The bar shows downloads under
   way, and the list is kept for the next sessions (not a private tab's).
 - **A wrong clock is said**: when the computer's date is before Sanaga was

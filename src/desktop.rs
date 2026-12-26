@@ -312,6 +312,38 @@ pub fn toggle_maximize(ctx: &egui::Context) {
     ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(now));
 }
 
+/// What the system says a file is: by its name and its content (the app that
+/// opens it is chosen from that), then by its content alone. Nothing for
+/// what is not a plain file.
+fn kinds_of(path: &std::path::Path) -> Option<(String, String)> {
+    use gtk::gio::{self, prelude::FileExt};
+    use std::io::Read;
+    let info = gio::File::for_path(path).query_info("standard::type,standard::content-type", gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS, gio::Cancellable::NONE).ok()?;
+    if info.file_type() != gio::FileType::Regular {
+        return None;
+    }
+    let mut head = Vec::new();
+    std::fs::File::open(path).ok()?.take(64 * 1024).read_to_end(&mut head).ok()?;
+    let (inside, _) = gio::content_type_guess(None::<&std::path::Path>, head.as_slice());
+    Some((info.content_type()?.to_string(), inside.to_string()))
+}
+
+/// A finished download was clicked: it opens when it is a document, a
+/// picture, sound, video or an archive (see `guard::opens_on_click`); any
+/// other file is shown in its folder, so that nothing downloaded runs at a
+/// click.
+pub fn open_download(path: &std::path::Path) {
+    if opens_on_click(path) {
+        open_file(path);
+    } else {
+        show_file(path);
+    }
+}
+
+fn opens_on_click(path: &std::path::Path) -> bool {
+    kinds_of(path).is_some_and(|(kind, inside)| crate::guard::opens_on_click(path, &kind, &inside))
+}
+
 /// Open a file with the app chosen for its kind.
 pub fn open_file(path: &std::path::Path) {
     let _ = Command::new("xdg-open").arg(path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
@@ -465,6 +497,44 @@ pub use crate::guard::{desktop_value, exec_arg};
 
 #[cfg(test)]
 mod tests {
+    /// The files themselves, as the system reads them: the names a click never
+    /// opens, and the contents that are not what the name says.
+    #[test]
+    fn a_click_opens_a_download_that_is_what_its_name_says() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("sanaga-opens-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let opens = |name: &str, content: &[u8]| {
+            let path = dir.join(name);
+            std::fs::write(&path, content).unwrap();
+            super::opens_on_click(&path)
+        };
+        let pdf = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n".as_slice();
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x02\0\0\0".as_slice();
+        let zip = b"PK\x03\x04\x14\0\0\0\0\0\0\0!\0".as_slice();
+        let program = b"MZ\x90\0\x03\0\0\0\x04\0\0\0\xff\xff\0\0".as_slice();
+        let script = b"#!/bin/sh\necho bonjour\n".as_slice();
+        for (name, content) in [("rapport.pdf", pdf), ("Photo.PNG", png), ("archive.zip", zip), ("lisez-moi.txt", b"Bonjour a tous.\n".as_slice())] {
+            assert!(opens(name, content), "{name}: {:?}", super::kinds_of(&dir.join(name)));
+        }
+        for ext in ["exe", "scr", "com", "cpl", "lnk", "bat", "cmd", "vbs", "vbe", "wsf", "hta", "reg", "jnlp", "jar", "msi", "tout-autre"] {
+            for content in [program, script, pdf, zip] {
+                assert!(!opens(&format!("facture.{ext}"), content), "{ext}");
+            }
+        }
+        for (name, content) in [("facture.pdf", program), ("facture2.pdf", script), ("photo2.png", script), ("notes.txt", script), ("facture", pdf), ("vide.pdf", b"".as_slice())] {
+            assert!(!opens(name, content), "{name}: {:?}", super::kinds_of(&dir.join(name)));
+        }
+        // a link, a folder, a file that may run: never opened either
+        std::os::unix::fs::symlink(dir.join("rapport.pdf"), dir.join("lien.pdf")).unwrap();
+        std::fs::create_dir(dir.join("dossier.pdf")).unwrap();
+        assert!(!super::opens_on_click(&dir.join("lien.pdf")) && !super::opens_on_click(&dir.join("dossier.pdf")));
+        std::fs::set_permissions(dir.join("rapport.pdf"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(!super::opens_on_click(&dir.join("rapport.pdf")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     /// Two windows of one Sanaga (process 4242) and one of another program,
     /// as `hyprctl clients -j` lists them.
     const CLIENTS: &str = r#"[{

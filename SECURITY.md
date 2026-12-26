@@ -58,8 +58,10 @@ The last security audit and its fixes are in
   several at once must be allowed first. The rule holds for every session: a
   profile's, a container's, a guest window's and each private one. A file
   saved from a private tab carries a neutral mark (`about:internet`) in place
-  of its address. A click on a finished download opens documents, pictures
-  and archives; a program is shown in its folder instead.
+  of its address. A click on a finished download opens documents, pictures,
+  sound, video and archives, when the file's name, the type the system gives
+  it and its content all agree; every other file is shown in its folder
+  instead.
 - **Questions of pages** (camera, location, downloads…) are shown on their own
   tab only, and are answered no when that tab closes or goes to another site;
   a private tab offers no answer that would be remembered.

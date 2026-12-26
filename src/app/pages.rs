@@ -306,17 +306,13 @@ impl Sanaga {
         }
     }
 
-    /// A finished download was clicked: it opens, in the app for its kind (a
-    /// program is shown in its folder instead: nothing downloaded runs at a
-    /// click).
+    /// A finished download was clicked (see `desktop::open_download`).
     pub(super) fn open_download(&mut self, path: &std::path::Path) {
         if !path.exists() {
             let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             self.say(&tf("« {} » n’est plus à sa place : le fichier a été déplacé ou supprimé.", &[&name]));
-        } else if crate::guard::opens_on_click(path) {
-            crate::desktop::open_file(path);
         } else {
-            crate::desktop::show_file(path);
+            crate::desktop::open_download(path);
         }
     }
 
