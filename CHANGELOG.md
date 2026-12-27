@@ -6,6 +6,10 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Every package carries the notices of the libraries built into Sanaga
+  (`THIRD-PARTY-NOTICES.txt`, written by `tools/notices.py`).
+
 ## [0.7.0] — 2026-12-27
 
 The security review and the functional review of 0.6.0, and the window in

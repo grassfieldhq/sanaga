@@ -79,6 +79,9 @@ jobs:
         run: |
           cargo build --release --locked
           cargo test --release --locked
+      # the notices the licences of the libraries ask for (target/THIRD-PARTY-NOTICES.txt)
+      - name: Notices of the libraries
+        run: python3 tools/notices.py --target x86_64-unknown-linux-gnu
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2
         with:
           tool: cargo-deb
@@ -93,7 +96,7 @@ jobs:
           mkdir -p "$name/target/release" "$name/packaging"
           cp target/release/sanaga target/release/libsanaga_page_helper.so "$name/target/release/"
           cp packaging/install.sh packaging/sanaga.desktop packaging/sanaga.svg "$name/packaging/"
-          cp README.md LICENSE CHANGELOG.md assets/FONTS-LICENSE.md "$name/"
+          cp README.md LICENSE CHANGELOG.md assets/FONTS-LICENSE.md target/THIRD-PARTY-NOTICES.txt "$name/"
           printf '#!/bin/sh\nexec "$(dirname "$0")/packaging/install.sh" "$@"\n' > "$name/install.sh"
           chmod +x "$name/install.sh" "$name/packaging/install.sh"
           tar czf "dist/$name.tar.gz" "$name"
@@ -110,7 +113,7 @@ jobs:
     container: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
     steps:
       - name: System libraries
-        run: dnf install -y --allowerasing git gcc pkgconf-pkg-config gtk4-devel webkitgtk6.0-devel libsoup3-devel curl tar gzip xz
+        run: dnf install -y --allowerasing git gcc pkgconf-pkg-config gtk4-devel webkitgtk6.0-devel libsoup3-devel curl tar gzip xz python3
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
@@ -119,6 +122,8 @@ jobs:
         # (the package brings the codecs as dependencies: Sanaga never offers
         # to install them)
         run: SANAGA_DISTRO=fedora cargo build --release --locked
+      - name: Notices of the libraries
+        run: python3 tools/notices.py --target x86_64-unknown-linux-gnu
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2
         with:
           tool: cargo-generate-rpm
@@ -139,7 +144,7 @@ jobs:
     container: archlinux:latest@sha256:b1c2fe6e717bfd5673af8fc217e1e1c3ce0dcbb1d53c3414c8425e7ce79fc6d9
     steps:
       - name: System libraries
-        run: pacman -Syu --noconfirm --needed base-devel git rust gtk4 webkitgtk-6.0 gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav libsecret hicolor-icon-theme
+        run: pacman -Syu --noconfirm --needed base-devel git rust python gtk4 webkitgtk-6.0 gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav libsecret hicolor-icon-theme
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
