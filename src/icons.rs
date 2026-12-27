@@ -470,6 +470,21 @@ fn bank_y(t: f32) -> f32 {
     a + (c - a) * t + (b - (a + c) / 2.0 + 0.05) * (PI * t).sin() + 0.035 * (2.0 * PI * t).sin()
 }
 
+/// The part of a closed shape above the line `y`.
+fn above(shape: &[(f32, f32)], y: f32) -> Vec<(f32, f32)> {
+    let mut out = Vec::with_capacity(shape.len());
+    for (i, &b) in shape.iter().enumerate() {
+        let a = shape[(i + shape.len() - 1) % shape.len()];
+        if (a.1 <= y) != (b.1 <= y) {
+            out.push((a.0 + (b.0 - a.0) * (y - a.1) / (b.1 - a.1), y));
+        }
+        if b.1 <= y {
+            out.push(b);
+        }
+    }
+    out
+}
+
 /// The logo as an SVG picture in a style, with an optional badge (an emoji,
 /// for a profile's own launcher). `packaging/sanaga.svg` is this, in the
 /// default style.
@@ -485,11 +500,15 @@ pub fn logo_svg(style_index: usize, badge: &str) -> String {
         let (a, b) = (line[i.saturating_sub(1)], line[(i + 1).min(line.len() - 1)]);
         let (dx, dy) = (b.0 - a.0, b.1 - a.1);
         let len = dx.hypot(dy).max(1e-6);
-        left.push(format!("{:.1},{:.1}", at(x - dy / len * w), at(y + dx / len * w)));
-        right.push(format!("{:.1},{:.1}", at(x + dy / len * w), at(y - dx / len * w)));
+        left.push((at(x - dy / len * w), at(y + dx / len * w)));
+        right.push((at(x + dy / len * w), at(y - dx / len * w)));
     }
     right.reverse();
     left.append(&mut right);
+    // (the shapes stop at the shore and at the square's corners themselves:
+    // the desktops that draw icons with Qt know no clip-path; half of the
+    // 3 px line around the river goes on to the shore)
+    let left = above(&left, at(SHORE) - 1.5);
     let bank: Vec<String> = (0..=24).map(|i| i as f32 / 24.0).map(|t| format!("{:.1},{:.1}", at(t), at(bank_y(t)))).collect();
     let badge_svg = if badge.trim().is_empty() {
         String::new()
@@ -497,21 +516,23 @@ pub fn logo_svg(style_index: usize, badge: &str) -> String {
         let b = badge.replace('&', "&amp;").replace('<', "&lt;");
         format!("<circle cx=\"196\" cy=\"196\" r=\"54\" fill=\"#FFFFFF\" stroke=\"{}\" stroke-width=\"6\"/><text x=\"196\" y=\"214\" font-size=\"60\" text-anchor=\"middle\">{b}</text>", hex(bottom))
     };
+    let r = 224.0 * CORNER;
     format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient>\
-<clipPath id=\"s\"><rect x=\"16\" y=\"16\" width=\"224\" height=\"224\" rx=\"{:.1}\"/></clipPath><clipPath id=\"w\"><rect x=\"16\" y=\"16\" width=\"224\" height=\"{:.1}\"/></clipPath></defs>\
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 256 256\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient></defs>\
 <rect x=\"16\" y=\"16\" width=\"224\" height=\"224\" rx=\"{:.1}\" fill=\"url(#g)\"/>\
-<polygon clip-path=\"url(#s)\" points=\"{} 240,240 16,240\" fill=\"#000000\" fill-opacity=\"{BANK_SHADE}\"/>\
-<polygon clip-path=\"url(#w)\" points=\"{}\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\
+<path d=\"M{} V{:.1} A{r:.1} {r:.1} 0 0 1 {:.1} 240 H{:.1} A{r:.1} {r:.1} 0 0 1 16 {:.1} Z\" fill=\"#000000\" fill-opacity=\"{BANK_SHADE}\"/>\
+<polygon points=\"{}\" fill=\"#FFFFFF\" stroke=\"#FFFFFF\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\
 <rect x=\"17\" y=\"17\" width=\"222\" height=\"222\" rx=\"{:.1}\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.35\" stroke-width=\"2\"/>{badge_svg}</svg>\n",
         hex(top),
         hex(bottom),
-        224.0 * CORNER,
-        224.0 * SHORE,
-        224.0 * CORNER,
-        bank.join(" "),
-        left.join(" "),
-        224.0 * CORNER - 1.0,
+        r,
+        bank.join(" L"),
+        240.0 - r,
+        240.0 - r,
+        16.0 + r,
+        240.0 - r,
+        left.iter().map(|(x, y)| format!("{x:.1},{y:.1}")).collect::<Vec<_>>().join(" "),
+        r - 1.0,
     )
 }
 
@@ -652,6 +673,17 @@ mod tests {
             std::fs::write(file, &logo).unwrap();
         }
         assert_eq!(std::fs::read_to_string(file).unwrap(), logo);
+    }
+
+    /// Qt draws the icons of Grassfield's and KDE's docks, and knows no
+    /// clip-path: the river would run out of the square.
+    #[test]
+    fn the_icon_needs_no_clip() {
+        let logo = logo_svg(0, "");
+        assert!(!logo.contains("clip"));
+        let river = logo.split("<polygon points=\"").nth(1).and_then(|s| s.split('"').next()).unwrap();
+        let lowest = river.split(' ').map(|p| p.split(',').nth(1).unwrap().parse::<f32>().unwrap()).fold(0.0, f32::max);
+        assert!((lowest + 1.5 - (16.0 + 224.0 * SHORE)).abs() < 0.1, "{lowest}");
     }
 
     #[test]

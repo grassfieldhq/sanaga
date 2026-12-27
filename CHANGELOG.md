@@ -179,7 +179,9 @@ below as well.
   buttons, the line pointed at in a menu) are dark on a light accent: white
   was too pale on the dark look's green (2.8:1).
 - **A new icon**: a white river on lake blue, as large as the other icons of a
-  Dock. The green one stays in Settings › Appearance ("Meadow").
+  Dock. The green one stays in Settings › Appearance ("Meadow"). It is drawn the same
+  by every desktop (the river no longer runs out of the square where Qt draws
+  the icons).
 
 ## [0.6.0] — 2026-11-17
 
