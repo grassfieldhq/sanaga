@@ -73,7 +73,7 @@ impl Sanaga {
         let screen = ctx.content_rect();
         // the page under it, dimmed
         ctx.layer_painter(egui::LayerId::new(egui::Order::Middle, egui::Id::new("dialog-dim"))).rect_filled(screen, 0.0, Color32::from_black_alpha(if self.store.settings.dark { 110 } else { 70 }));
-        let w = 440.0;
+        let w = (screen.width() - 24.0).min(440.0);
         let (mut ok, mut cancel) = (false, false);
         // (the question's own text fields, as drawn in this frame)
         let mut fields: Vec<egui::Id> = Vec::new();
@@ -98,14 +98,20 @@ impl Sanaga {
                         let (r, _) = ui.allocate_exact_size(vec2(22.0, 22.0), egui::Sense::hover());
                         super::chrome::site_badge(ui.painter(), r.center(), 10.0, &format!("https://{}/", info.host), &site);
                         ui.add_space(4.0);
-                        let head = match &info.kind {
+                        let head = |site: &str| match &info.kind {
                             DialogKind::Login(_) => tf("{} demande de vous connecter", &[&site]),
                             DialogKind::Leave => tf("Quitter {} ?", &[&site]),
                             // (it may come from a frame of another site
                             // inside the page: WebKit doesn't say which)
                             _ => tf("Une page sur {} dit :", &[&site]),
                         };
-                        ui.label(RichText::new(head).size(14.5).family(bold()).color(th.text));
+                        // (on two lines at the most, and the end of the
+                        // site's name always among them)
+                        let (room, font) = (ui.available_width(), FontId::new(14.5, bold()));
+                        let tall = |text: String, w: f32| ui.painter().layout(text, font.clone(), th.text, w).size().y;
+                        let two = 2.5 * tall("X".into(), room);
+                        let shown = super::question::names_that_fit(std::slice::from_ref(&site), |n| tall(head(&n[0]), room) < two);
+                        ui.add(egui::Label::new(RichText::new(head(&shown[0])).font(font.clone()).color(th.text)).wrap());
                     });
                     ui.add_space(10.0);
                     let message = match &info.kind {

@@ -66,6 +66,10 @@ below as well.
 - **`url` 2.5.9** (RUSTSEC-2026-0592): a page address made of thousands of
   nested `blob:` prefixes overflowed the stack when its origin was read
   (saving a password reads it), stopping the whole browser.
+- **The end of a site's name is always read** in its questions (camera,
+  location, downloads, a password to keep, a page's messages, its login):
+  a long name loses its beginning, not its end, and in a narrow window the
+  answers go under the sentence.
 
 ### Changed
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own

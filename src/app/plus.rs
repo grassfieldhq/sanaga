@@ -4,8 +4,9 @@
 
 use super::chrome::site_badge;
 use super::chrome::Fit as _;
+use super::question::{self, Question};
 use super::*;
-use crate::icons::{self, Icon};
+use crate::icons::Icon;
 use eframe::egui::{Align, Align2, Color32, Layout, Margin, RichText, Sense, TextEdit};
 use gtk::glib::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -427,34 +428,18 @@ impl Sanaga {
         // (a private tab's answers are for this time only — the site's name
         // would stay on the disk —, so no other answer is offered)
         let private = self.tabs.get(self.active).is_some_and(|t| t.private);
-        let mut answer: Option<(bool, bool)> = None; // (allow, remember)
-        let text = if ask.kind == "storage" {
-            tf("{} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).", &[&ask.asking, &host_of(&ask.site)])
-        } else if ask.kind == "notifications" {
-            tf("{} souhaite vous envoyer des notifications.", &[&host_of(&ask.site)])
-        } else {
-            tf("{} souhaite accéder à {}.", &[&host_of(&ask.site), &kind_label(ask.kind)])
+        let names = if ask.kind == "storage" { vec![ask.asking.clone(), host_of(&ask.site)] } else { vec![host_of(&ask.site)] };
+        let sentence = |names: &[String]| match ask.kind {
+            "storage" => tf("{} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).", &[&names[0], &names[1]]),
+            "notifications" => tf("{} souhaite vous envoyer des notifications.", &[&names[0]]),
+            kind => tf("{} souhaite accéder à {}.", &[&names[0], &kind_label(kind)]),
         };
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Shield, th.accent);
-            ui.add_space(6.0);
-            ui.label(RichText::new(text).size(13.0).color(th.text));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(12.0);
-                if ui.button(tr("Bloquer")).clicked() {
-                    answer = Some((false, true));
-                }
-                if ui.button(tr("Autoriser cette fois")).clicked() {
-                    answer = Some((true, false));
-                }
-                let b = egui::Button::new(RichText::new(tr("Toujours autoriser")).color(th.on_accent)).fill(th.accent);
-                if ask.kind != "screen" && !private && ui.add(b).clicked() {
-                    answer = Some((true, true));
-                }
-            });
-        });
+        let mut answers = vec![(tr("Bloquer").to_string(), false), (tr("Autoriser cette fois").to_string(), false)];
+        if ask.kind != "screen" && !private {
+            answers.push((tr("Toujours autoriser").to_string(), true));
+        }
+        // (allow, remember)
+        let answer = question::bar(ui, th, "permbar", &Question { icon: Icon::Shield, names: &names, sentence: &sentence, answers: &answers }).map(|k| [(false, true), (true, false), (true, true)][k]);
         if let Some((allow, remember)) = answer {
             let ask = self.perm_asks.remove(at);
             if allow {
@@ -480,25 +465,9 @@ impl Sanaga {
     pub(super) fn download_ask_bar(&mut self, ui: &mut Ui, th: &Theme) {
         let Some(at) = self.download_ask_shown() else { return };
         let site = self.download_asks[at].site.clone();
-        let mut answer: Option<bool> = None;
-        let text = tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&site]);
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Shield, th.accent);
-            ui.add_space(6.0);
-            ui.label(RichText::new(text).size(13.0).color(th.text));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(12.0);
-                if ui.button(tr("Ne pas autoriser")).clicked() {
-                    answer = Some(false);
-                }
-                let b = egui::Button::new(RichText::new(tr("Autoriser")).color(th.on_accent)).fill(th.accent);
-                if ui.add(b).clicked() {
-                    answer = Some(true);
-                }
-            });
-        });
+        let sentence = |names: &[String]| tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&names[0]]);
+        let answers = [(tr("Ne pas autoriser").to_string(), false), (tr("Autoriser").to_string(), true)];
+        let answer = question::bar(ui, th, "downloadaskbar", &Question { icon: Icon::Shield, names: std::slice::from_ref(&site), sentence: &sentence, answers: &answers }).map(|k| k == 1);
         if let Some(allow) = answer {
             let asked = self.download_asks.remove(at);
             crate::page::answer_downloads(&asked.asks, allow);

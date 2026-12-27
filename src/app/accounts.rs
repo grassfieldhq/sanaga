@@ -2,8 +2,9 @@
 //! extensions and profiles — the parts of Safari that look after the person's
 //! own data.
 
+use super::question::{self, Question};
 use super::*;
-use crate::icons::{self, Icon};
+use crate::icons::Icon;
 use crate::keyring;
 use eframe::egui::{Align, Color32, Layout, Margin, RichText, Sense, TextEdit};
 
@@ -147,64 +148,56 @@ impl Sanaga {
     pub(super) fn password_bar(&mut self, ui: &mut Ui, th: &Theme) {
         let Some(prompt) = self.pw_prompt.take() else { return };
         let mut keep = true;
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Lock, th.accent);
-            ui.add_space(6.0);
-            match &prompt {
-                PwPrompt::Save { tab: _, site, user, pass } => {
-                    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
-                    ui.label(RichText::new(tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &host_of(site)])).size(13.0).color(th.text));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add_space(12.0);
-                        if ui.button(tr("Pas maintenant")).clicked() {
-                            keep = false;
-                        }
-                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent);
-                        if ui.add(save).clicked() {
-                            keep = false;
-                            let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
-                            let (s, u) = (site.clone(), user.clone());
-                            self.off_thread(
-                                move || keyring::store(&profile, &s, &u, &pass),
-                                move |app, ok| {
-                                    if ok {
-                                        if !app.store.logins.iter().any(|(s, u)| *s == site && *u == user) {
-                                            app.store.logins.push((site, user));
-                                            app.store.save_logins();
-                                        }
-                                        app.say(tr("Mot de passe enregistré dans le Coffre."));
-                                    } else {
-                                        app.say(tr("Le Coffre du système n’est pas disponible."));
+        match &prompt {
+            PwPrompt::Save { tab: _, site, user, pass } => {
+                // (a name typed in the page: not longer than a name)
+                let short: String = if user.chars().count() > 40 { user.chars().take(39).chain(['…']).collect() } else { user.clone() };
+                let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&short]) };
+                let sentence = |names: &[String]| tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &names[0]]);
+                let answers = [(tr("Pas maintenant").to_string(), false), (tr("Enregistrer").to_string(), true)];
+                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[host_of(site)], sentence: &sentence, answers: &answers }) {
+                    Some(0) => keep = false,
+                    Some(_) => {
+                        keep = false;
+                        let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
+                        let (s, u) = (site.clone(), user.clone());
+                        self.off_thread(
+                            move || keyring::store(&profile, &s, &u, &pass),
+                            move |app, ok| {
+                                if ok {
+                                    if !app.store.logins.iter().any(|(s, u)| *s == site && *u == user) {
+                                        app.store.logins.push((site, user));
+                                        app.store.save_logins();
                                     }
-                                },
-                            );
-                        }
-                    });
-                }
-                PwPrompt::Fill { tab, site, users } => {
-                    ui.label(RichText::new(tf("Mot de passe enregistré pour {}", &[&host_of(site)])).size(13.0).color(th.text));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add_space(12.0);
-                        if ui.button(tr("Ignorer")).clicked() {
-                            keep = false;
-                            // not offered again on this site in this tab
-                            self.pw_fill_dismissed = Some((*tab, site.clone()));
-                        }
-                        for u in users.iter().take(3) {
-                            let label = if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) };
-                            let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(th.accent);
-                            if ui.add(b).clicked() {
-                                keep = false;
-                                let (tab, site, u) = (*tab, site.clone(), u.clone());
-                                self.fill_login(tab, &site, &u);
-                            }
-                        }
-                    });
+                                    app.say(tr("Mot de passe enregistré dans le Coffre."));
+                                } else {
+                                    app.say(tr("Le Coffre du système n’est pas disponible."));
+                                }
+                            },
+                        );
+                    }
+                    None => {}
                 }
             }
-        });
+            PwPrompt::Fill { tab, site, users } => {
+                let sentence = |names: &[String]| tf("Mot de passe enregistré pour {}", &[&names[0]]);
+                let fill = |u: &String| (if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) }, true);
+                let answers: Vec<(String, bool)> = std::iter::once((tr("Ignorer").to_string(), false)).chain(users.iter().take(3).map(fill)).collect();
+                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[host_of(site)], sentence: &sentence, answers: &answers }) {
+                    Some(0) => {
+                        keep = false;
+                        // not offered again on this site in this tab
+                        self.pw_fill_dismissed = Some((*tab, site.clone()));
+                    }
+                    Some(k) => {
+                        keep = false;
+                        let (tab, site, u) = (*tab, site.clone(), users[k - 1].clone());
+                        self.fill_login(tab, &site, &u);
+                    }
+                    None => {}
+                }
+            }
+        }
         if keep && self.pw_prompt.is_none() {
             self.pw_prompt = Some(prompt);
         }

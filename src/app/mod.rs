@@ -31,6 +31,7 @@ mod onboarding;
 mod pages;
 mod plus;
 mod profiles;
+mod question;
 mod recorder;
 mod render;
 #[cfg(test)]
@@ -2337,9 +2338,7 @@ impl Sanaga {
             self.window_parts(ui, &th, &base_th);
         }
         if self.permission_bar_visible() {
-            egui::Panel::top("permbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
-                self.permission_bar(ui, &th);
-            });
+            self.permission_bar(ui, &th);
         }
         if self.automation {
             egui::Panel::top("automationbar").exact_size(30.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
@@ -2375,9 +2374,7 @@ impl Sanaga {
             });
         }
         if self.download_ask_shown().is_some() {
-            egui::Panel::top("downloadaskbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
-                self.download_ask_bar(ui, &th);
-            });
+            self.download_ask_bar(ui, &th);
         }
         self.media_step();
         if self.frame == 1 {
@@ -2394,9 +2391,7 @@ impl Sanaga {
             });
         }
         if self.password_bar_visible() {
-            egui::Panel::top("pwbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.card).stroke(Stroke::new(1.0, th.border))).show(ui, |ui| {
-                self.password_bar(ui, &th);
-            });
+            self.password_bar(ui, &th);
         }
         if self.find_open {
             egui::Panel::top("findbar").exact_size(40.0).show_separator_line(false).frame(Frame::NONE.fill(th.toolbar)).show(ui, |ui| {
