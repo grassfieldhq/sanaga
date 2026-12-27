@@ -6,7 +6,7 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.7.0] — 2026-12-26
+## [0.7.0] — 2026-12-27
 
 The security review and the functional review of 0.6.0, and the window in
 Grassfield's form. The packages of 0.5.0 and 0.6.0 never reached the Releases
