@@ -30,6 +30,10 @@ below as well.
 - `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4;
   `serde` 1.0.230 and `pin-project-lite` 0.2.19, in place of versions withdrawn
   from crates.io.
+- `zbus` ignores what it does not know in a message's header, instead of
+  cutting Sanaga off from the screen reader (RUSTSEC-2026-0724): the repair of
+  6.9.0, brought back to the 5.19.0 that the screen reader support is built
+  with (`vendor/zbus/BACKPORT.md`).
 - **An outside tool's call is shown whole before it is accepted**: what is
   sent is shown in full, in a box of its own (monospace, wrapped), with the
   characters that draw nothing written out; "Accept" waits until the box

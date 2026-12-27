@@ -17,7 +17,7 @@ exclude = ["shots/", "docs/screenshots/*.xcf"]
 [workspace]
 members = ["page-helper"]
 default-members = [".", "page-helper"]
-exclude = ["tools/guard-tests", "fuzz"]
+exclude = ["tools/guard-tests", "fuzz", "vendor/zbus"]
 
 [[bin]]
 name = "sanaga"
@@ -133,9 +133,18 @@ libloading = "0.8"
 accesskit = "0.25"
 accesskit_unix = "0.24"
 
+# (tests/dbus_header.rs: the repair of vendor/zbus)
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { version = "5.19", default-features = false, features = ["async-io"] }
+
 # (`fuzzing` is set by cargo-fuzz: see fuzz/ and docs/FUZZING.md)
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
+
+# zbus 5.19.0 with one repair brought back from 6.9.0 (vendor/zbus/BACKPORT.md):
+# the crates that speak to screen readers take no other version yet
+[patch.crates-io]
+zbus = { path = "vendor/zbus" }
 
 [profile.release]
 opt-level = 3
