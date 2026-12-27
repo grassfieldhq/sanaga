@@ -33,7 +33,7 @@ optdepends=(
   'chromium: Netflix, Disney+, Spotify web (Widevine) opened from Sanaga'
   'spotify-launcher: open.spotify.com opened in the Spotify app'
 )
-makedepends=('cargo' 'git')
+makedepends=('cargo' 'git' 'python')
 # (makepkg's link-time optimisation breaks the C parts of Rust crates)
 options=('!lto')
 source=("git+https://github.com/grassfieldhq/sanaga.git#tag=${pkgver}")

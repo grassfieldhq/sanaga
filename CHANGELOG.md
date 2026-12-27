@@ -6,10 +6,6 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
-### Changed
-- Every package carries the notices of the libraries built into Sanaga
-  (`THIRD-PARTY-NOTICES.txt`, written by `tools/notices.py`).
-
 ## [0.7.0] — 2026-12-27
 
 The security review and the functional review of 0.6.0, and the window in
@@ -103,6 +99,8 @@ below as well.
   called "This page", and nothing is remembered for it.
 
 ### Changed
+- Every package carries the notices of the libraries built into Sanaga
+  (`THIRD-PARTY-NOTICES.txt`, written by `tools/notices.py`).
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
   names in a Grassfield session: *Coffre*, *Vault*), typographic apostrophes
   and spaces, "1 onglet" and "3 onglets". Sizes are written as the system's
