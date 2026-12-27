@@ -55,4 +55,5 @@ codecs.
 Things that use desktop tools behave differently in the sandbox: Hyprland
 window placement (keep on top, floating video corner) and opening links in
 other installed browsers need host access (`flatpak-spawn --host`) that the
-manifest does not grant yet.
+manifest does not grant yet. The computer's applications are not seen from
+inside it either: a click on a finished download shows the file in its folder.

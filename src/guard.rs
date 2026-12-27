@@ -103,6 +103,43 @@ pub fn opens_on_click(path: &Path, kind: &str, inside: &str) -> bool {
     OPENED_EXTENSIONS.contains(&ext.trim_start_matches('.')) && !package && is_opened_type(kind) && (unknown || is_opened_type(inside)) && !is_executable(path)
 }
 
+/// Programs that run the file they are given (or what is inside it), and
+/// those that only look for another application to give it to.
+const RUNNERS: [&str; 4] = [
+    // languages
+    "java javaw javaws jexec jarwrapper dotnet mono python pypy perl ruby node nodejs deno bun lua luajit php tclsh wish rscript",
+    // shells
+    "sh bash dash ash zsh fish ksh mksh csh tcsh nu elvish xonsh pwsh busybox",
+    // another system's programs (Wine's own: see below)
+    "proton umu-run bottles bottles-cli com.usebottles.bottles lutris playonlinux crossover cxrun cxstart dosbox dosbox-x dosbox-staging",
+    // openers
+    "xdg-open gio kde-open kioclient exo-open gnome-open gvfs-open run-mailcap mimeopen mimeo handlr rifle",
+];
+
+/// May a finished download be given to the application started with `exec`
+/// (the command of its desktop entry)? Not to a program that runs files, nor
+/// to one that would choose an application again, nor back to Sanaga (`me`:
+/// the name of its program), which would download it once more.
+pub fn takes_downloads(exec: &str, me: &str) -> bool {
+    let runner = |name: &str| RUNNERS.iter().any(|line| line.split(' ').any(|r| r == name));
+    let me = me.to_ascii_lowercase();
+    let mut any = false;
+    for word in exec.split(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '`' | '=' | ';' | '|' | '&' | '(' | ')' | '$')) {
+        let name = word.rsplit(['/', '\\']).next().unwrap_or("").to_ascii_lowercase();
+        if name.is_empty() {
+            continue;
+        }
+        any = true;
+        // ("python3.14", "kde-open5": the same programs with their version)
+        let plain = name.trim_end_matches(|c: char| c.is_ascii_digit() || matches!(c, '.' | '-'));
+        let itself = matches!(name.as_str(), "sanaga" | "site.grassfield.sanaga") || name == me;
+        if itself || name.starts_with("wine") || runner(&name) || runner(plain) {
+            return false;
+        }
+    }
+    any
+}
+
 fn is_executable(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
     std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
@@ -1086,6 +1123,47 @@ mod tests {
             assert!(!opens("facture.pdf", "application/pdf", other), "{other}");
         }
         assert!(!opens("facture.pdf", "application/octet-stream", "application/pdf"));
+    }
+
+    #[test]
+    fn a_download_is_given_to_an_application_that_shows_it() {
+        let takes = |exec: &str| takes_downloads(exec, "sanaga-dev");
+        for exec in [
+            "grassfield-preview %U",
+            "/usr/bin/evince %U",
+            "libreoffice --writer %U",
+            "mpv --player-operation-mode=pseudo-gui -- %U",
+            "env LC_ALL=fr_FR.UTF-8 /snap/bin/libreoffice.writer %U",
+            "/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=papers --file-forwarding org.gnome.Papers @@u %U @@",
+            "nvim %F",
+            "\"/opt/Vue rapide/vue\" %f",
+        ] {
+            assert!(takes(exec), "{exec}");
+        }
+        for exec in [
+            "/usr/lib/jvm/java-27-openjdk/bin/java -jar",
+            "java -jar %f",
+            "env WINEPREFIX=/home/a/.wine wine start /unix %f",
+            "wine64 start %f",
+            "/usr/bin/python3.14 %f",
+            "\"/bin/sh\" -c \"exec %f\"",
+            "sh -c 'viewer %f'",
+            "xterm -e bash %f",
+            "/usr/bin/flatpak run --command=bottles-cli com.usebottles.bottles run %u",
+            "xdg-open %u",
+            "kde-open5 %u",
+            "gio open %u",
+            // (Sanaga itself, whatever its program is called)
+            "sanaga %U",
+            "/opt/bin/sanaga --profile=Travail %U",
+            "/usr/bin/flatpak run --file-forwarding site.grassfield.Sanaga @@u %U @@",
+            "/home/a/sanaga-dev %U",
+            // (nothing to judge)
+            "",
+            "  ",
+        ] {
+            assert!(!takes(exec), "{exec}");
+        }
     }
 
     #[test]

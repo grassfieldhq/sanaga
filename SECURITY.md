@@ -60,8 +60,10 @@ The last security audit and its fixes are in
   saved from a private tab carries a neutral mark (`about:internet`) in place
   of its address. A click on a finished download opens documents, pictures,
   sound, video and archives, when the file's name, the type the system gives
-  it and its content all agree; every other file is shown in its folder
-  instead.
+  it and its content all agree, with the application the system has for the
+  very type that was checked. Every other file is shown in its folder
+  instead, and so is one whose application is a program that runs files
+  (Java, Wine, a shell, an interpreter).
 - **Questions of pages** (camera, location, downloads…) are shown on their own
   tab only, and are answered no when that tab closes or goes to another site;
   a private tab offers no answer that would be remembered.

@@ -80,9 +80,11 @@ below as well.
 ### Added
 - A finished download opens with a click on its name when it is a document, a
   picture, sound, video or an archive, by its name, its type and its content;
-  any other file is shown in its folder. "Show in folder" shows
-  the file itself, chosen in the file manager. The bar shows downloads under
-  way, and the list is kept for the next sessions (not a private tab's).
+  any other file is shown in its folder. It opens with the application your
+  system has for that very type — never with a program that runs files (Java,
+  Wine, a shell…); without one, it is shown in its folder. "Show in folder"
+  shows the file itself, chosen in the file manager. The bar shows downloads
+  under way, and the list is kept for the next sessions (not a private tab's).
 - **A wrong clock is said**: when the computer's date is before Sanaga was
   made, the page about certificates names that cause, with "Set the Date…".
 - A bar says when a file of the profile could not be read (it was only left
