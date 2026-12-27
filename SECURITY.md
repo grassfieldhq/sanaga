@@ -68,8 +68,9 @@ The last security audit and its fixes are in
   tab only, and are answered no when that tab closes or goes to another site;
   a private tab offers no answer that would be remembered.
 - **Private tabs** keep nothing: what is chosen in one about a site (its
-  settings, the identity shown to it) is held in memory and forgotten with
-  the last private tab, as is the list of its downloads.
+  settings, the identity shown to it) is held in memory, counts in private
+  tabs only and is forgotten with the last one, as is the list of its
+  downloads.
 - **Copied passwords** are marked as secrets
   (`x-kde-passwordManagerHint`), so that clipboard histories that heed it
   (Grassfield's) do not keep them, and leave the clipboard after a minute.

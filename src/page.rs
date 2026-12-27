@@ -929,10 +929,17 @@ pub fn prepare_filters(dir: &Path) {
     });
 }
 
+/// Is this a private tab's page? (What is chosen about a site in private
+/// tabs is for them only.)
+fn in_private(v: &WebView) -> bool {
+    let session = v.network_session();
+    session.is_some() && PRIVATE.with(|p| *p.borrow() == session)
+}
+
 /// The website settings of `host` go into the page about to load: its
 /// JavaScript, the blocker, its fonts, and its look.
 fn apply_site(v: &WebView, host: &str) {
-    let prefs = crate::site_prefs::for_host(host);
+    let prefs = crate::site_prefs::for_host(host, in_private(v));
     if let Some(st) = WebViewExt::settings(v) {
         // (Sanaga's own scripts keep working: only the page's are stopped)
         if st.enables_javascript_markup() != prefs.js {
@@ -972,7 +979,7 @@ fn apply_site(v: &WebView, host: &str) {
 /// Would `host`'s settings change something a page's process only takes
 /// when it starts (JavaScript on or off, the video formats)?
 fn starts_with_process(v: &WebView, host: &str) -> bool {
-    let prefs = crate::site_prefs::for_host(host);
+    let prefs = crate::site_prefs::for_host(host, in_private(v));
     WebViewExt::settings(v).is_some_and(|st| {
         st.enables_javascript_markup() != prefs.js || st.media_content_types_requiring_hardware_support().map(|g| g.to_string()) != crate::codecs::hardware_only_types(is_video_site(host))
     })
@@ -1195,7 +1202,7 @@ fn set_identity(v: &WebView, host: &str, default_ua: &str) -> bool {
     let Some(st) = WebViewExt::settings(v) else { return false };
     let current = st.user_agent().map(|u| u.to_string()).unwrap_or_default();
     let ours = current == default_ua || crate::identity::Identity::ALL.iter().any(|i| i.user_agent() == Some(current.as_str()));
-    let want = crate::identity::for_host(host).user_agent().unwrap_or(default_ua).to_string();
+    let want = crate::identity::for_host(host, in_private(v)).user_agent().unwrap_or(default_ua).to_string();
     if !ours || want == current {
         return false;
     }
@@ -1996,7 +2003,7 @@ impl PageView {
                     st.typed.set(None);
                     st.asked.borrow_mut().answered();
                     st.asked_file.set(false);
-                    let js = crate::site_prefs::for_host(&host_of_uri(&uri)).script();
+                    let js = crate::site_prefs::for_host(&host_of_uri(&uri), in_private(v)).script();
                     if !js.is_empty() {
                         v.evaluate_javascript(&js, None, None, None::<&gtk::gio::Cancellable>, |_| {});
                     }

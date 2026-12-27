@@ -454,16 +454,17 @@ impl Sanaga {
         if self.zap_armed.take() != Some(tab) {
             return;
         }
-        let Some(url) = self.tabs.iter().find(|t| t.id == tab).map(|t| t.url().to_string()) else { return };
+        let Some((url, private)) = self.tabs.iter().find(|t| t.id == tab).map(|t| (t.url().to_string(), t.private)) else { return };
         let host = crate::site_prefs::key(&host_of(&url));
         if host.is_empty() || !plausible_selector(selector) {
             return;
         }
-        let mut prefs = crate::site_prefs::for_host(&host);
+        let mut prefs = crate::site_prefs::for_host(&host, private);
         if !prefs.hidden.iter().any(|s| s == selector) {
             prefs.hidden.push(selector.to_string());
         }
-        self.save_site(&host, prefs, false);
+        // (kept as that tab's choice, whichever tab is in front by now)
+        self.keep_site(&host, prefs, private, false);
         self.notice = Some((tf("Élément retiré de {} (aussi les prochaines fois). Pour le revoir : Réglages de ce site.", &[&host]), self.ctx.input(|i| i.time)));
     }
 
@@ -489,7 +490,7 @@ impl Sanaga {
             return;
         }
         let host = crate::site_prefs::key(&host_of(&url));
-        let mut prefs = crate::site_prefs::for_host(&host);
+        let mut prefs = crate::site_prefs::for_host(&host, self.tabs[self.active].private);
         prefs.unlock = !prefs.unlock;
         let on = prefs.unlock;
         self.save_site(&host, prefs, true);
@@ -552,10 +553,17 @@ impl Sanaga {
         self.tabs.get(self.active).is_some_and(|t| t.private && crate::site_prefs::key(&host_of(t.url())) == crate::site_prefs::key(host))
     }
 
-    /// Change one site's settings, keep them, and show them on its open pages.
+    /// Change one site's settings from the tab in front, keep them, and show
+    /// them on its open pages.
     pub(super) fn save_site(&mut self, host: &str, prefs: SitePrefs, reload: bool) {
+        let private = self.shown_in_private(host);
+        self.keep_site(host, prefs, private, reload);
+    }
+
+    /// The same, as a private tab's choice or as an ordinary one's.
+    fn keep_site(&mut self, host: &str, prefs: SitePrefs, private: bool, reload: bool) {
         let host = crate::site_prefs::key(host);
-        if self.shown_in_private(&host) {
+        if private {
             // (it holds until the last private tab closes, in a list of its
             // own: the site's name is never written)
             crate::site_prefs::set_private(&host, prefs);
@@ -568,7 +576,8 @@ impl Sanaga {
             self.store.save_site_prefs(&list);
         }
         if reload {
-            for t in &self.tabs {
+            // (the tabs it counts in)
+            for t in self.tabs.iter().filter(|t| t.private == private) {
                 if let Some(w) = &t.web {
                     if crate::site_prefs::key(&host_of(t.url())) == host {
                         let _ = w.reload();

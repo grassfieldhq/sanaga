@@ -81,7 +81,7 @@ impl Sanaga {
             self.identity_ask = false;
             return;
         }
-        let current = identity::for_host(&host);
+        let current = identity::for_host(&host, self.tabs[self.active].private);
         let mut pick: Option<Identity> = None;
         let mut close = false;
         let screen = ctx.content_rect();

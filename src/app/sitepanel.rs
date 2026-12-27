@@ -48,9 +48,11 @@ impl Sanaga {
             return;
         }
         let host = crate::site_prefs::key(&host_of(&url));
-        let before = crate::site_prefs::for_host(&host);
+        // (as this tab has them: an ordinary one's are those that are saved)
+        let private = self.tabs[self.active].private;
+        let before = crate::site_prefs::for_host(&host, private);
         let mut p = before.clone();
-        let mut identity = crate::identity::for_host(&host);
+        let mut identity = crate::identity::for_host(&host, private);
         let identity_before = identity;
         // (nothing to reset on a site left as it came)
         let changed = before != SitePrefs::default() || identity != Identity::Auto;

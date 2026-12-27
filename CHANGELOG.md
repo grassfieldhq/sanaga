@@ -23,8 +23,8 @@ below as well.
   no longer shown over another tab's page, nor left behind by a tab that
   closed. In a private tab, "Always allow" is not offered.
 - **What is chosen in a private tab about a site is never written**: site
-  settings, removed elements and the identity shown to it are kept apart and
-  forgotten with the last private tab.
+  settings, removed elements and the identity shown to it are kept apart,
+  count in private tabs only, and are forgotten with the last one.
 - **A copied password is marked as a secret** for clipboard histories and
   leaves the clipboard after a minute; so is what is copied in a private tab.
 - `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4.
