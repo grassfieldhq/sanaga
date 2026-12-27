@@ -95,9 +95,11 @@ below as well.
   a full disk, an empty picture could keep Sanaga from starting (GTK 4.24).
 - **The first start's buttons are always in the window**: on a 14-inch laptop
   they were below its edge.
-- A file you ask for yourself (an address, a link) downloads without a
-  question, however long the site takes to answer; its tab shows the
-  downloads instead of an empty page.
+- A file you ask for yourself (an address, a link that the tab follows)
+  downloads without a question, however long the site takes to answer; its
+  tab shows the downloads instead of an empty page. A click that only
+  changes a frame of the page counts for ten seconds, like any other action
+  in the page.
 - **Find in a PDF searches the whole document**, not only the pages drawn, and
   no longer covers the words it finds.
 - Japanese and Chinese suggestions open next to the text in a page (they were

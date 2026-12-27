@@ -321,36 +321,63 @@ pub fn download_needs_ask(gesture_fresh: bool, gesture_used: bool, site_allowed:
     !site_allowed && (!gesture_fresh || gesture_used)
 }
 
+/// How long after the person's action a page may start its download.
+pub const GESTURE_WINDOW: Duration = Duration::from_secs(10);
+
 /// The address the person asked a tab for (typed, a favourite, a link they
 /// clicked), from the moment they asked until a page answers. When a file
 /// answers instead, it is the file they asked for: downloaded without a
 /// question, however long the site took. A page that goes elsewhere by
 /// itself meanwhile ends it: what comes then is not what the person asked.
+///
+/// A click in the page asks for an address when the tab itself goes there.
+/// The engine does not say, of a click, whether it sends the tab or only a
+/// frame of the page: the tab's own load, which follows at once, does
+/// (`loads`). Without one the click counts for `GESTURE_WINDOW`, like any
+/// other action in the page.
 #[derive(Default, Debug, Clone, PartialEq)]
 pub struct Asked {
     address: Option<String>,
+    clicked: Option<(String, Instant)>,
 }
 
 impl Asked {
     /// The person opens `address`.
     pub fn by_person(address: &str) -> Self {
-        Self { address: Some(same_form(address)) }
+        Self { address: Some(same_form(address)), clicked: None }
     }
 
-    /// The tab (or a frame in it) goes to `address`: a click of the person's
-    /// (`gesture`), the site sending on what was asked (`redirect`), or the
-    /// page by itself.
-    pub fn goes_to(&mut self, address: &str, gesture: bool, redirect: bool) {
+    /// The tab, or a frame in it, is about to go to `address`: by a click of
+    /// the person's (`gesture`), or by the page itself. (Not where a site
+    /// sends on what was asked: see `sent_on`.)
+    pub fn goes_to(&mut self, address: &str, gesture: bool, now: Instant) {
         let address = same_form(address);
-        if gesture || (redirect && self.address.is_some()) {
-            self.address = Some(address);
-        } else if self.address.as_ref() != Some(&address) {
+        if gesture {
+            self.clicked = Some((address, now));
+            return;
+        }
+        // (the page's own doing, even where a click sent a frame)
+        self.clicked.take_if(|(clicked, _)| *clicked == address);
+        if self.address.as_ref() != Some(&address) {
             self.address = None;
         }
     }
 
-    /// Sanaga itself asks for `address` in place of the one asked (https
-    /// first, another identity): still what the person asked.
+    /// The tab itself (not a frame) now loads `address`: when a click just
+    /// asked for it, that is what the person asked this tab for.
+    pub fn loads(&mut self, address: &str, now: Instant) {
+        if self.just_clicked(&same_form(address), now) {
+            self.address = self.clicked.take().map(|(address, _)| address);
+        }
+    }
+
+    fn just_clicked(&self, address: &str, now: Instant) -> bool {
+        self.clicked.as_ref().is_some_and(|(clicked, at)| clicked == address && now.saturating_duration_since(*at) <= GESTURE_WINDOW)
+    }
+
+    /// The site sends the tab on, or Sanaga itself asks for `address` in
+    /// place of the one asked (https first, another identity): still what
+    /// the person asked.
     pub fn sent_on(&mut self, address: &str) {
         if self.address.is_some() {
             self.address = Some(same_form(address));
@@ -359,7 +386,7 @@ impl Asked {
 
     /// A page answered.
     pub fn answered(&mut self) {
-        self.address = None;
+        *self = Self::default();
     }
 
     /// What the tab was going to is a file: was it asked by the person?
@@ -370,8 +397,13 @@ impl Asked {
 
     /// The file at `address` starts to download (a link that says so): was
     /// it asked by the person? (Once.)
-    pub fn take_file(&mut self, address: &str) -> bool {
-        self.address.as_ref() == Some(&same_form(address)) && self.take()
+    pub fn take_file(&mut self, address: &str, now: Instant) -> bool {
+        let address = same_form(address);
+        if self.just_clicked(&address, now) {
+            self.clicked = None;
+            return true;
+        }
+        self.address.as_ref() == Some(&address) && self.take()
     }
 }
 
@@ -1168,35 +1200,69 @@ mod tests {
 
     #[test]
     fn a_file_asked_for_is_not_asked_about() {
+        let start = Instant::now();
+        let at = |s: u64| start + Duration::from_secs(s);
         // an address typed: however long the site takes, its file is asked for
         let mut a = Asked::by_person("https://dl.example/setup.zip#top");
-        a.goes_to("https://dl.example/setup.zip", false, false);
-        a.goes_to("https://cdn.example/7/setup.zip", false, true);
+        a.goes_to("https://dl.example/setup.zip", false, at(0));
+        a.loads("https://dl.example/setup.zip", at(0));
+        a.sent_on("https://cdn.example/7/setup.zip");
         assert!(a.take());
         // (once)
         assert!(!a.take());
+        // a link clicked, that the tab then loads: the same
+        let mut a = Asked::default();
+        a.goes_to("https://dl.example/a.zip", true, at(0));
+        a.loads("https://dl.example/a.zip", at(0));
+        a.sent_on("https://cdn.example/a.zip");
+        assert!(!a.take_file("https://dl.example/other.zip", at(90)) && a.take_file("https://cdn.example/a.zip", at(90)));
         // a link clicked, that says it is a file
         let mut a = Asked::default();
-        a.goes_to("https://dl.example/a.pdf", true, false);
-        assert!(!a.take_file("https://dl.example/other.pdf") && a.take_file("https://dl.example/a.pdf"));
+        a.goes_to("https://dl.example/a.pdf", true, at(0));
+        assert!(!a.take_file("https://dl.example/other.pdf", at(0)) && a.take_file("https://dl.example/a.pdf", at(0)) && !a.take_file("https://dl.example/a.pdf", at(0)));
         // https tried in place of what was typed
         let mut a = Asked::by_person("http://dl.example");
         a.sent_on("https://dl.example/");
-        a.goes_to("https://dl.example", false, false);
+        a.goes_to("https://dl.example", false, at(0));
         assert!(a.take());
         // the page went elsewhere by itself meanwhile, or a page answered
         let mut a = Asked::by_person("https://dl.example/slow");
-        a.goes_to("https://evil.example/x.deb", false, false);
+        a.goes_to("https://evil.example/x.deb", false, at(5));
+        a.loads("https://evil.example/x.deb", at(5));
         assert!(!a.take());
         let mut a = Asked::by_person("https://dl.example/");
+        a.goes_to("https://dl.example/x.deb", true, at(0));
         a.answered();
-        a.goes_to("https://dl.example/x.deb", false, false);
-        assert!(!a.take());
+        a.goes_to("https://dl.example/x.deb", false, at(1));
+        a.loads("https://dl.example/x.deb", at(1));
+        assert!(!a.take() && !a.take_file("https://dl.example/x.deb", at(1)));
         // nothing was asked: being sent on gives no right
         let mut a = Asked::default();
-        a.goes_to("https://a.example/", false, true);
         a.sent_on("https://a.example/x");
         assert!(!a.take());
+    }
+
+    #[test]
+    fn a_click_that_only_moves_a_frame_asks_nothing_of_the_tab() {
+        let start = Instant::now();
+        let at = |s: u64| start + Duration::from_secs(s);
+        // a click sends a frame of the page to an address; the tab goes
+        // there by itself then or later, or a file comes from there
+        for later in [1, 60] {
+            let mut a = Asked::default();
+            a.goes_to("https://site.example/x.deb", true, at(0));
+            assert!(!a.take());
+            a.goes_to("https://site.example/x.deb", false, at(later));
+            a.loads("https://site.example/x.deb", at(later));
+            assert!(!a.take() && !a.take_file("https://site.example/x.deb", at(later)));
+        }
+        let mut a = Asked::default();
+        a.goes_to("https://site.example/x.deb", true, at(0));
+        assert!(!a.take_file("https://site.example/x.deb", at(60)));
+        // what the person typed before that click is still what they asked
+        let mut a = Asked::by_person("https://dl.example/slow.zip");
+        a.goes_to("https://site.example/menu", true, at(3));
+        assert!(!a.take_file("https://site.example/menu", at(60)) && a.take());
     }
 
     #[test]

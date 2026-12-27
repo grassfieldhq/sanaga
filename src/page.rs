@@ -690,11 +690,33 @@ fn mark_gesture(v: &WebView) {
     }
 }
 
-/// How long after the person's action a page may start its download.
-const GESTURE_WINDOW: Duration = Duration::from_secs(10);
+/// This view, or a frame of its page, is about to go somewhere (see
+/// `guard::Asked`; where a site sends on comes with `follow_loads`).
+fn about_to_go(v: &WebView, action: &webkit6::NavigationAction) {
+    if let (false, Some(st), Some(uri)) = (action.is_redirect(), view_state(v), action.request().and_then(|r| r.uri())) {
+        st.asked.borrow_mut().goes_to(&uri, action.is_user_gesture(), Instant::now());
+    }
+}
+
+/// What this view itself loads, never a frame of its page: only there does
+/// the engine name a main resource, or say that a site sent the tab on.
+fn follow_loads(view: &WebView) {
+    view.connect_resource_load_started(|v, resource, request| {
+        if v.main_resource().as_ref() == Some(resource) {
+            if let (Some(st), Some(uri)) = (view_state(v), request.uri()) {
+                st.asked.borrow_mut().loads(&uri, Instant::now());
+            }
+        }
+    });
+    view.connect_load_changed(|v, ev| {
+        if let (LoadEvent::Redirected, Some(st), Some(uri)) = (ev, view_state(v), v.uri()) {
+            st.asked.borrow_mut().sent_on(&uri);
+        }
+    });
+}
 
 // (pure rules: see guard.rs, testable without GTK)
-pub use crate::guard::{download_needs_ask, download_site, is_shortcut_message, message_body};
+pub use crate::guard::{download_needs_ask, download_site, is_shortcut_message, message_body, GESTURE_WINDOW};
 
 /// A download waiting for the person's answer.
 struct PendingDownload {
@@ -1605,6 +1627,12 @@ fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBu
         // meanwhile does not become a download nobody is asked about)
         let state = view.as_ref().and_then(view_state);
         let from_page = view.is_some();
+        // the address the person asked for turning into a download? (Known
+        // as it starts: the file itself may take its time.)
+        let asked = state.as_ref().is_some_and(|s| {
+            let uri = download.request().and_then(|r| r.uri()).map(|u| u.to_string()).unwrap_or_default();
+            s.asked_file.take() || s.asked.borrow_mut().take_file(&uri, Instant::now())
+        });
         let denied = Rc::new(Cell::new(false));
         let (d2, denied2, site_ref, state2) = (dest.clone(), denied.clone(), referrer.clone(), state);
         let kept = session.downgrade();
@@ -1620,7 +1648,6 @@ fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBu
                 let fresh = state2.as_ref().is_some_and(|state| {
                     let recent = |t: Option<Instant>| t.is_some_and(|t| t.elapsed() <= GESTURE_WINDOW);
                     let in_page = recent(state.gesture.get()) && !state.gesture_used.get();
-                    let asked = state.asked_file.take() || state.asked.borrow_mut().take_file(&uri);
                     asked || in_page || recent(state.typed.get())
                 });
                 let allowed = DOWNLOAD_SITES.with(|d| d.borrow().iter().any(|(s, x)| *s == session && *x == site));
@@ -1914,6 +1941,7 @@ impl PageView {
             }
         }
         VIEW_STATES.with(|s| s.borrow_mut().push((view.downgrade(), state.clone())));
+        follow_loads(&view);
         *me.borrow_mut() = Some(view.downgrade());
         // real key presses in the page (they vouch for forwarded shortcuts)
         let keys = gtk::EventControllerKey::new();
@@ -2264,9 +2292,7 @@ impl PageView {
                         mark_gesture(v);
                     }
                     if kind == webkit6::PolicyDecisionType::NavigationAction {
-                        if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
-                            st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
-                        }
+                        about_to_go(v, &a);
                     }
                 }
             }
@@ -2298,8 +2324,9 @@ impl PageView {
             // ask again with the new identity, or over https (a form being
             // sent goes on as it is)
             if get {
+                // (the tab goes where the person clicked)
                 if let Some(st) = view_state(v) {
-                    st.asked.borrow_mut().sent_on(&target);
+                    *st.asked.borrow_mut() = crate::guard::Asked::by_person(&target);
                 }
                 decision.ignore();
                 v.load_uri(&target);
@@ -2738,6 +2765,7 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
     // the page shown, and the person's actions in it
     let state = Rc::new(ViewState::default());
     VIEW_STATES.with(|s| s.borrow_mut().push((view.downgrade(), state.clone())));
+    follow_loads(&view);
     view.connect_load_changed(move |v, ev| {
         if matches!(ev, LoadEvent::Committed) {
             *state.committed.borrow_mut() = v.uri().map(|u| u.to_string()).unwrap_or_default();
@@ -2753,9 +2781,7 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
                     if a.is_user_gesture() {
                         mark_gesture(v);
                     }
-                    if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
-                        st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
-                    }
+                    about_to_go(v, &a);
                 }
             }
         }
