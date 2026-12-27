@@ -31,6 +31,23 @@ pub(super) fn origin_of(url: &str) -> String {
     }
 }
 
+/// A user name inside a sentence of Sanaga's: it comes from a page, which
+/// may put anything in it. On one line, and no longer than a name is.
+fn shown_name(ui: &Ui, user: &str) -> String {
+    let line: String = user.chars().take(40).map(|c| if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') { ' ' } else { c }).collect();
+    let line = if user.chars().nth(40).is_some() { line + "…" } else { line };
+    super::chrome::fitted(ui.painter(), line.trim(), &FontId::proportional(question::SIZE), 220.0)
+}
+
+/// Keep this password? Gives the answer chosen: 0 for no.
+fn save_question(ui: &mut Ui, th: &Theme, site: &str, user: &str) -> Option<usize> {
+    let user = shown_name(ui, user);
+    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
+    let sentence = |names: &[String]| tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &names[0]]);
+    let answers = [(tr("Pas maintenant").to_string(), false), (tr("Enregistrer").to_string(), true)];
+    question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[site.to_string()], sentence: &sentence, answers: &answers })
+}
+
 impl Sanaga {
     /// Messages from the page script: a login was sent, or sign-in fields
     /// appeared (the saved accounts are then offered in Sanaga's bar).
@@ -150,12 +167,8 @@ impl Sanaga {
         let mut keep = true;
         match &prompt {
             PwPrompt::Save { tab: _, site, user, pass } => {
-                // (a name typed in the page: not longer than a name)
-                let short: String = if user.chars().count() > 40 { user.chars().take(39).chain(['…']).collect() } else { user.clone() };
-                let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&short]) };
-                let sentence = |names: &[String]| tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &names[0]]);
-                let answers = [(tr("Pas maintenant").to_string(), false), (tr("Enregistrer").to_string(), true)];
-                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[host_of(site)], sentence: &sentence, answers: &answers }) {
+                let answer = save_question(ui, th, &host_of(site), user);
+                match answer {
                     Some(0) => keep = false,
                     Some(_) => {
                         keep = false;
@@ -181,7 +194,7 @@ impl Sanaga {
             }
             PwPrompt::Fill { tab, site, users } => {
                 let sentence = |names: &[String]| tf("Mot de passe enregistré pour {}", &[&names[0]]);
-                let fill = |u: &String| (if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) }, true);
+                let fill = |u: &String| (if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&shown_name(ui, u)]) }, true);
                 let answers: Vec<(String, bool)> = std::iter::once((tr("Ignorer").to_string(), false)).chain(users.iter().take(3).map(fill)).collect();
                 match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[host_of(site)], sentence: &sentence, answers: &answers }) {
                     Some(0) => {
@@ -569,5 +582,25 @@ mod tests {
         let nested = format!("{}https://example.org/", "blob:".repeat(10_000));
         let origin = std::thread::Builder::new().stack_size(256 * 1024).spawn(move || origin_of(&nested)).unwrap().join().unwrap();
         assert_eq!(origin, "null");
+    }
+
+    /// Whatever a page gives as a user name, the question keeps its size and
+    /// names the whole site.
+    #[test]
+    fn a_user_name_never_takes_the_place_of_the_sites() {
+        let th = theme(false, false);
+        let site = "connexion.mon-compte.exemple.fr";
+        for user in ["", "prenom.nom@exemple.fr", &"a\n".repeat(60), &"\r\n\u{85}\u{b}\u{c}\t\u{2028}\u{2029}".repeat(9), "Marie\nCurie\u{2028}!", &"W".repeat(500), &"漢".repeat(40)] {
+            for width in [560.0, 700.0, 1280.0] {
+                let texts = question::texts_drawn(width, |ui| {
+                    save_question(ui, &th, site, user);
+                });
+                let (said, place) = texts.iter().max_by_key(|t| t.0.len()).unwrap();
+                assert!(said.contains(site), "{width}: {said:?}");
+                assert!(!said.contains(|c: char| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')), "{said:?}");
+                // two lines at the most
+                assert!(place.height() < 2.5 * question::SIZE * 1.3, "{width}: {said:?} {place:?}");
+            }
+        }
     }
 }

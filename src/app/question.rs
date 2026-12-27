@@ -18,7 +18,7 @@ pub(super) struct Question<'a> {
     pub answers: &'a [(String, bool)],
 }
 
-const SIZE: f32 = 13.0;
+pub(super) const SIZE: f32 = 13.0;
 /// The bar's symbol, its margins and the space before the sentence.
 const BEFORE: f32 = 46.0;
 const EDGE: f32 = 12.0;
@@ -122,6 +122,27 @@ pub(super) fn bar(ui: &mut Ui, th: &Theme, id: &'static str, q: &Question) -> Op
     chosen
 }
 
+/// The texts of a bar as drawn in a window of this width: what each says and
+/// where.
+#[cfg(test)]
+pub(super) fn texts_drawn(width: f32, show: impl FnMut(&mut Ui)) -> Vec<(String, Rect)> {
+    let ctx = egui::Context::default();
+    let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(width, 600.0));
+    let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, show);
+    out.textures_delta.clear();
+    let mut texts = Vec::new();
+    for s in out.shapes {
+        if let egui::Shape::Text(t) = s.shape {
+            // (all of it inside the bar)
+            let r = t.visual_bounding_rect();
+            assert!(s.clip_rect.expand(0.5).contains_rect(r) && screen.contains_rect(r), "{width}: {:?} at {r:?} in {:?}", t.galley.text(), s.clip_rect);
+            assert!(!t.galley.elided, "{:?}", t.galley.text());
+            texts.push((t.galley.text().to_string(), r));
+        }
+    }
+    texts
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -142,28 +163,12 @@ mod tests {
         assert!(names_that_fit(&names, |_| false)[1].ends_with("evil.example"));
     }
 
-    /// The texts of a bar as drawn in a window of this width: what each says
-    /// and where.
     fn drawn(width: f32, names: &[String], answers: &[(String, bool)]) -> Vec<(String, Rect)> {
-        let ctx = egui::Context::default();
-        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(width, 600.0));
         let sentence = |n: &[String]| format!("{} souhaite accéder à votre position.", n[0]);
         let th = theme(false, false);
-        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |ui| {
+        texts_drawn(width, |ui| {
             bar(ui, &th, "test", &Question { icon: Icon::Shield, names, sentence: &sentence, answers });
-        });
-        out.textures_delta.clear();
-        let mut texts = Vec::new();
-        for s in out.shapes {
-            if let egui::Shape::Text(t) = s.shape {
-                // (all of it inside the bar)
-                let r = t.visual_bounding_rect();
-                assert!(s.clip_rect.expand(0.5).contains_rect(r) && screen.contains_rect(r), "{width}: {:?} at {r:?} in {:?}", t.galley.text(), s.clip_rect);
-                assert!(!t.galley.elided, "{:?}", t.galley.text());
-                texts.push((t.galley.text().to_string(), r));
-            }
-        }
-        texts
+        })
     }
 
     #[test]

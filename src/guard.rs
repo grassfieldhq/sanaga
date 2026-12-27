@@ -107,13 +107,13 @@ pub fn opens_on_click(path: &Path, kind: &str, inside: &str) -> bool {
 /// those that only look for another application to give it to.
 const RUNNERS: [&str; 4] = [
     // languages
-    "java javaw javaws jexec jarwrapper dotnet mono python pypy perl ruby node nodejs deno bun lua luajit php tclsh wish rscript",
+    "java javaw javaws jexec jarwrapper dotnet mono python pypy perl ruby node nodejs deno bun lua luajit php tclsh wish rscript jshell groovy",
     // shells
     "sh bash dash ash zsh fish ksh mksh csh tcsh nu elvish xonsh pwsh busybox",
     // another system's programs (Wine's own: see below)
     "proton umu-run bottles bottles-cli com.usebottles.bottles lutris playonlinux crossover cxrun cxstart dosbox dosbox-x dosbox-staging",
     // openers
-    "xdg-open gio kde-open kioclient exo-open gnome-open gvfs-open run-mailcap mimeopen mimeo handlr rifle",
+    "xdg-open gio kde-open kioclient exo-open gnome-open gvfs-open run-mailcap mimeopen mimeo handlr handlr-regex rifle gtk-launch dex",
 ];
 
 /// May a finished download be given to the application started with `exec`
@@ -1185,6 +1185,11 @@ mod tests {
             "xdg-open %u",
             "kde-open5 %u",
             "gio open %u",
+            "handlr-regex open %u",
+            "gtk-launch viewer %u",
+            "dex /usr/share/applications/viewer.desktop",
+            "jshell %f",
+            "groovy %f",
             // (Sanaga itself, whatever its program is called)
             "sanaga %U",
             "/opt/bin/sanaga --profile=Travail %U",

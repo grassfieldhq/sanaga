@@ -75,7 +75,8 @@ below as well.
 - **The end of a site's name is always read** in its questions (camera,
   location, downloads, a password to keep, a page's messages, its login):
   a long name loses its beginning, not its end, and in a narrow window the
-  answers go under the sentence.
+  answers go under the sentence. A user name read in a page is shown on one
+  line, no longer than a name.
 
 ### Changed
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
