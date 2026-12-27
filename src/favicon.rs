@@ -83,16 +83,12 @@ fn tidy(dir: &std::path::Path, most: usize) -> usize {
 
 /// "https://www.site.com/page" → ("https", "www.site.com").
 fn origin(url: &str) -> Option<(String, String)> {
-    let u = url::Url::parse(url).ok()?;
-    if u.scheme() != "http" && u.scheme() != "https" {
-        return None;
-    }
-    let host = u.host_str()?.to_string();
-    let host = match u.port() {
-        Some(p) => format!("{host}:{p}"),
-        None => host,
+    let at = crate::guard::parts_of(url).filter(|p| matches!(p.scheme.as_str(), "http" | "https"))?;
+    let host = match at.port {
+        Some(p) => format!("{}:{p}", at.host),
+        None => at.host,
     };
-    Some((u.scheme().to_string(), host))
+    Some((at.scheme, host))
 }
 
 fn key_of(url: &str) -> Option<String> {

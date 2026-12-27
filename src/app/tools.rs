@@ -240,7 +240,8 @@ impl Sanaga {
                         && super::errors::error_action_arg(arg, e.token) == Some(host_of(&e.url).as_str())
                 });
                 if ok {
-                    let host = self.error_pages.remove(&tab).map(|e| host_of(&e.url)).unwrap_or_default();
+                    // (its whole name, the one its certificate was kept under)
+                    let host = self.error_pages.remove(&tab).map(|e| crate::guard::host_of(&e.url)).unwrap_or_default();
                     self.accept_certificate(tab, &host);
                 }
             }
@@ -256,7 +257,7 @@ impl Sanaga {
                 });
                 if ok {
                     if let Some(e) = self.error_pages.remove(&tab) {
-                        crate::page::allow_dangerous(&host_of(&e.url));
+                        crate::page::allow_dangerous(&crate::guard::host_of(&e.url));
                         if let Some(w) = self.tabs.iter().find(|t| t.id == tab).and_then(|t| t.web.as_ref()) {
                             let _ = w.load_url(&e.url, true);
                         }
@@ -563,6 +564,10 @@ impl Sanaga {
     /// The same, as a private tab's choice or as an ordinary one's.
     fn keep_site(&mut self, host: &str, prefs: SitePrefs, private: bool, reload: bool) {
         let host = crate::site_prefs::key(host);
+        // (a page of no site: nothing to keep its settings under)
+        if host.is_empty() {
+            return;
+        }
         if private {
             // (it holds until the last private tab closes, in a list of its
             // own: the site's name is never written)

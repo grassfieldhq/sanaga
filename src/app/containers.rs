@@ -112,7 +112,7 @@ impl Sanaga {
                     ui.label(RichText::new(tr("Chaque conteneur garde ses propres cookies et connexions : deux comptes d’un même site côte à côte.")).size(12.0).color(th.sub));
                     if !url.is_empty() {
                         ui.add_space(4.0);
-                        ui.label(RichText::new(host_of(&url)).size(12.0).color(th.accent));
+                        ui.label(RichText::new(named(&url)).size(12.0).color(th.accent));
                     }
                     ui.add_space(10.0);
                     for c in &list {

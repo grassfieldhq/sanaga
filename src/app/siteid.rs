@@ -94,7 +94,7 @@ impl Sanaga {
                 .inner_margin(egui::Margin::same(20))
                 .show(ui, |ui| {
                     ui.set_width(400.0);
-                    ui.label(RichText::new(tf("Se présenter à {} comme…", &[&host])).size(16.0).family(bold()).color(th.text));
+                    ui.label(RichText::new(tf("Se présenter à {} comme…", &[&site_said(&url)])).size(16.0).family(bold()).color(th.text));
                     ui.add_space(4.0);
                     ui.label(RichText::new(tr("Certains sites refusent WebKit alors qu’ils fonctionnent avec lui : choisir Chrome les fait s’ouvrir. La page se recharge.")).size(12.0).color(th.sub));
                     ui.add_space(12.0);

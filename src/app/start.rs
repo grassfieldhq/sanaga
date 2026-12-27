@@ -154,7 +154,7 @@ impl Sanaga {
                                 site_badge(ui.painter(), pos2(r.left() + 24.0, r.center().y), 11.0, url, title);
                                 let clip = Rect::from_min_max(pos2(r.left() + 44.0, r.top()), pos2(r.right() - 10.0, r.bottom()));
                                 let p = ui.painter().with_clip_rect(clip);
-                                let t = if title.is_empty() { host_of(url) } else { title.clone() };
+                                let t = if title.is_empty() { page_name(url) } else { title.clone() };
                                 p.fit_name(pos2(clip.left(), r.center().y - 8.0), Align2::LEFT_CENTER, url, title, FontId::new(13.0, bold()), th.text);
                                 p.fit_site(pos2(clip.left(), r.center().y + 9.0), Align2::LEFT_CENTER, url, FontId::proportional(12.0), th.sub);
                                 super::chrome::focus_ring(ui, &resp, r, 12.0, th);
@@ -183,7 +183,7 @@ impl Sanaga {
                             }
                             site_badge(ui.painter(), pos2(r.left() + 16.0, r.center().y), 8.0, url, title);
                             let clip = Rect::from_min_max(pos2(r.left() + 32.0, r.top()), pos2(r.right() - 8.0, r.bottom()));
-                            let t = if title.is_empty() { host_of(url) } else { title.clone() };
+                            let t = if title.is_empty() { page_name(url) } else { title.clone() };
                             let g = ui.painter().with_clip_rect(clip).fit_name(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, url, title, FontId::proportional(13.0), th.text);
                             ui.painter().with_clip_rect(clip).fit_site(pos2(g.right() + 10.0, r.center().y), Align2::LEFT_CENTER, url, FontId::proportional(12.0), th.sub);
                             super::chrome::focus_ring(ui, &resp, r, 8.0, th);

@@ -1561,7 +1561,7 @@ impl Sanaga {
             if !permissions.is_empty() {
                 group(ui, th, tr("Autorisations des sites"), |ui, rows| {
                     for (site, kind, allowed) in &permissions {
-                        rows.row(ui, &host_of(site), super::plus::kind_label(kind), false, |ui| {
+                        rows.row(ui, &named(site), super::plus::kind_label(kind), false, |ui| {
                             if small_icon_button(ui, th, Icon::Close, tr("Oublier ce choix")) {
                                 acts.push(Act::SetPermission(site.clone(), kind.clone(), None));
                             }
@@ -1656,7 +1656,7 @@ impl Sanaga {
                 group(ui, th, tr("Comptes enregistrés"), |ui, rows| {
                     for (i, (site, user)) in login_list.iter().take(shown).enumerate() {
                         let who = if user.is_empty() { tr("(sans identifiant)").to_string() } else { user.clone() };
-                        rows.row(ui, &host_of(site), &who, false, |ui| {
+                        rows.row(ui, &named(site), &who, false, |ui| {
                             if small_icon_button(ui, th, Icon::Close, tr("Supprimer")) {
                                 acts.push(Act::DeletePassword(i));
                             }

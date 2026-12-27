@@ -74,6 +74,8 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x800x24" env LIBGL_ALWAYS_SOFTWARE=1 dbus-run-session -- tools/smoke.sh
       - name: Downloads, in private tabs too
         run: xvfb-run -a -s "-screen 0 1280x800x24" env LIBGL_ALWAYS_SOFTWARE=1 SLOW=2 dbus-run-session -- python3 tools/downloads-test.py
+      - name: The address bar says the page on the screen
+        run: xvfb-run -a -s "-screen 0 1280x800x24" env LIBGL_ALWAYS_SOFTWARE=1 SLOW=2 dbus-run-session -- python3 tools/address-test.py
       - name: Driven through WebDriver
         run: xvfb-run -a -s "-screen 0 1280x800x24" env LIBGL_ALWAYS_SOFTWARE=1 dbus-run-session -- python3 tools/webdriver-test.py
       # A heavy profile, the system's helper programs made slow (2 s each),

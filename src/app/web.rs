@@ -18,10 +18,14 @@ pub(super) enum WebEvent {
         tab: u64,
         title: String,
     },
-    /// The page's address changed (pushState, #anchor, or a load).
+    /// The page moved without another one being loaded (pushState, #anchor).
     Uri {
         tab: u64,
         url: String,
+    },
+    /// What was on its way there will not come (see `PageSignal::Stays`).
+    Stays {
+        tab: u64,
     },
     NewTab {
         tab: u64,
@@ -256,7 +260,7 @@ pub(super) fn watch_page_input(w: &PageView, tab: u64, tx: std::sync::mpsc::Send
 /// woken tab), or HTML made by Sanaga (e.g. a page's source).
 fn load_into(w: &PageView, url: &str, by_person: bool) {
     match url.strip_prefix(super::source::HTML_MARK) {
-        Some(html) => w.webview().load_html(html, None),
+        Some(html) => w.load_own(html),
         None => {
             let _ = w.load_url(url, by_person);
         }
@@ -322,6 +326,7 @@ impl PageMaker {
                 PageSignal::Finished(url) => WebEvent::Load { tab: id, finished: true, url },
                 PageSignal::Title(title) => WebEvent::Title { tab: id, title },
                 PageSignal::Uri(url) => WebEvent::Uri { tab: id, url },
+                PageSignal::Stays => WebEvent::Stays { tab: id },
                 PageSignal::NewWindow(url) => WebEvent::NewTab { tab: id, url },
                 PageSignal::Close => WebEvent::CloseTab { tab: id },
                 PageSignal::Crashed(memory) => WebEvent::Crashed { tab: id, memory },
@@ -433,7 +438,8 @@ impl Sanaga {
                 if !matches!(t.view, View::Web) {
                     return;
                 }
-                t.loading = !finished;
+                // (the one that ends may have made room for another)
+                t.loading = !finished || t.web.as_ref().is_some_and(|w| w.awaits());
                 // A load that ends with no address showed no page (it
                 // failed, or became a download): the tab keeps its address
                 // and its error page's mark, and nothing is a visit.
@@ -506,6 +512,8 @@ impl Sanaga {
                         self.sync_companion_scroll(tab);
                         if super::chrome::same_page_key(self.tabs[c].url()) != super::chrome::same_page_key(&url) && url.starts_with("http") {
                             self.navigate(c, url.clone(), None, true);
+                            // (the page beside it asked, not the person)
+                            self.tabs[c].web_by_person = false;
                         }
                     }
                     let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) else { return };
@@ -554,6 +562,18 @@ impl Sanaga {
                     }
                 }
                 self.save_session();
+            }
+            WebEvent::Stays { tab } => {
+                let active_id = self.tabs.get(self.active).map(|t| t.id);
+                let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) else { return };
+                if !matches!(t.view, View::Web) || t.web_pending.is_some() || t.asked().is_some() {
+                    return;
+                }
+                // (an address being typed is the person's: it stays)
+                if !(addr_focused && active_id == Some(tab)) {
+                    t.address = t.url().to_string();
+                }
+                t.loading = t.web.as_ref().is_some_and(|w| w.awaits());
             }
             WebEvent::Title { tab, title } => {
                 let Some(t) = self.tabs.iter_mut().find(|t| t.id == tab) else { return };

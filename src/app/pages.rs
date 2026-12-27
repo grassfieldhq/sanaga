@@ -616,7 +616,7 @@ impl Sanaga {
             };
             ui.label(RichText::new(title).size(24.0).family(bold()).color(th.text));
             ui.add_space(6.0);
-            ui.label(RichText::new(host_of(&url)).size(15.0).color(th.sub));
+            ui.label(RichText::new(page_name(&url)).size(15.0).color(th.sub));
             ui.add_space(6.0);
             let m = if msg.is_empty() { tr("Cliquez sur Actualiser pour ouvrir cette page.") } else { msg };
             ui.set_max_width(560.0);

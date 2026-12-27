@@ -30,7 +30,7 @@ impl Sanaga {
     pub(super) fn page_dialog(&mut self, tab: u64, key: u64) {
         let Some(info) = crate::page::dialog(key) else { return };
         // a site silenced by the person: answered without asking
-        if self.silenced_sites.contains(&info.host) && matches!(info.kind, DialogKind::Alert | DialogKind::Confirm | DialogKind::Prompt(_)) {
+        if !info.host.is_empty() && self.silenced_sites.contains(&info.host) && matches!(info.kind, DialogKind::Alert | DialogKind::Confirm | DialogKind::Prompt(_)) {
             crate::page::answer_dialog(key, matches!(info.kind, DialogKind::Alert), "", "");
             return;
         }
@@ -189,7 +189,8 @@ impl Sanaga {
             cancel = true;
         }
         if ok || cancel {
-            if self.dialog_state.silence {
+            // (pages of no site are not one site together)
+            if self.dialog_state.silence && !info.host.is_empty() {
                 self.silenced_sites.insert(info.host.clone());
             }
             let (text, password) = (std::mem::take(&mut self.dialog_state.text), std::mem::take(&mut self.dialog_state.password));

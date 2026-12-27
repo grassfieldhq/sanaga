@@ -55,7 +55,7 @@ fn site_label_in(painter: &egui::Painter, url: &str, font: &FontId, room: f32) -
     // (a page made by a site, "blob:https://…", is of that site)
     let page = url.trim_start_matches("blob:");
     if page.starts_with("http") {
-        super::question::site_in(painter, &host_of(page), font, room)
+        super::question::site_in(painter, &named(page), font, room)
     } else {
         site_label(url)
     }

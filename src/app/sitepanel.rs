@@ -42,7 +42,7 @@ impl Sanaga {
             return;
         }
         let url = self.tabs[self.active].url().to_string();
-        if !(url.starts_with("http://") || url.starts_with("https://")) {
+        if !(url.starts_with("http://") || url.starts_with("https://")) || host_of(&url).is_empty() {
             self.site_panel = false;
             self.notice = Some((tr("Les réglages de site concernent les pages web.").into(), ctx.input(|i| i.time)));
             return;

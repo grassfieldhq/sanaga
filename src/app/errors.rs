@@ -95,14 +95,8 @@ impl Sanaga {
     fn error_html(&self, url: &str, kind: LoadError, detail: &str) -> String {
         let th = self.theme();
         let dark = self.store.settings.dark;
-        let host = {
-            let h = host_of(url);
-            if h.is_empty() {
-                url.to_string()
-            } else {
-                h
-            }
-        };
+        // (the site alone, whatever the page that failed put in its address)
+        let host = site_said(url);
         let (title, text, tips): (&str, String, Vec<&str>) = match kind {
             LoadError::NotFound => (
                 tr("Ce site est introuvable"),

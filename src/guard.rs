@@ -7,9 +7,225 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-/// "https://www.site.com/x" → "www.site.com" (empty when there is none).
+// ---------------------------------------------------------------- the site of an address
+
+/// The address of a site's page, taken apart.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Parts {
+    /// "https", in small letters.
+    pub scheme: String,
+    /// "www.site.example", in small letters, "[::1]" (never empty).
+    pub host: String,
+    /// The port, when it is not the scheme's own.
+    pub port: Option<u16>,
+    /// What comes after: the path, the query, the #fragment.
+    pub rest: String,
+}
+
+/// An address taken apart, when it is a site's: None for a file of this
+/// computer, `about:blank`, a `data:` address. A page made by a site
+/// ("blob:https://…") is of that site.
+///
+/// The engine opens names that the `url` crate does not read (a part that
+/// starts with `xn--` and stands for no letters): such an address is cut at
+/// the same places by hand. Every reader of a site's name goes through here:
+/// a name is a name, never a whole address, and two sites never have the same.
+pub fn parts_of(address: &str) -> Option<Parts> {
+    let address = address.trim_start();
+    let address = address.strip_prefix("blob:").unwrap_or(address);
+    if let Ok(u) = url::Url::parse(address) {
+        let host = u.host_str().filter(|h| !h.is_empty())?.to_string();
+        let mut rest = u.path().to_string();
+        for (mark, more) in [('?', u.query()), ('#', u.fragment())] {
+            if let Some(more) = more {
+                rest.push(mark);
+                rest.push_str(more);
+            }
+        }
+        return Some(Parts { scheme: u.scheme().to_string(), host, port: u.port(), rest });
+    }
+    let (scheme, after) = address.split_once("://")?;
+    let scheme = scheme.to_ascii_lowercase();
+    if scheme.is_empty() || scheme == "file" || !scheme.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.')) {
+        return None;
+    }
+    let (site, rest) = after.split_at(after.find(['/', '?', '#', '\\']).unwrap_or(after.len()));
+    // (not the user name before it, which a page can choose)
+    let site = site.rsplit('@').next().unwrap_or("");
+    let (name, port) = match site.find(']').filter(|_| site.starts_with('[')) {
+        Some(end) => (&site[..=end], site[end + 1..].strip_prefix(':')),
+        None => site.split_once(':').map_or((site, None), |(name, port)| (name, Some(port))),
+    };
+    let host: String = name.chars().take_while(|c| !c.is_whitespace() && !c.is_control()).collect::<String>().to_lowercase();
+    if host.is_empty() {
+        return None;
+    }
+    let usual = match scheme.as_str() {
+        "http" | "ws" => Some(80),
+        "https" | "wss" => Some(443),
+        _ => None,
+    };
+    let port = port.and_then(|p| p.parse().ok()).filter(|p| Some(*p) != usual);
+    Some(Parts { scheme, host, port, rest: rest.to_string() })
+}
+
+/// "https://www.site.example/x" → "www.site.example" (empty when the
+/// address is no site's: see `parts_of`).
 pub fn host_of(uri: &str) -> String {
-    url::Url::parse(uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())).unwrap_or_default()
+    parts_of(uri).map(|p| p.host).unwrap_or_default()
+}
+
+/// Where a page is from, as its `location.origin` says it:
+/// "https://site.example:8443", "file://" for a file of this computer, and
+/// nothing for a page of no site (`about:blank`, a `data:` address): such
+/// pages are not one site together, what is kept for one is not another's.
+pub fn origin_of(uri: &str) -> String {
+    if uri.trim_start().get(..5).is_some_and(|s| s.eq_ignore_ascii_case("file:")) {
+        return "file://".into();
+    }
+    match parts_of(uri).filter(|p| matches!(p.scheme.as_str(), "http" | "https" | "ftp" | "ws" | "wss")) {
+        Some(Parts { scheme, host, port: Some(port), .. }) => format!("{scheme}://{host}:{port}"),
+        Some(Parts { scheme, host, .. }) => format!("{scheme}://{host}"),
+        None => String::new(),
+    }
+}
+
+/// Can a page at `from` be at `to` without another one being loaded (its
+/// scripts moved it, or a #fragment)? Only inside its own site; a page of no
+/// site keeps its address, up to what follows the path.
+fn same_page_site(from: &str, to: &str) -> bool {
+    match (parts_of(from), parts_of(to)) {
+        (Some(a), Some(b)) => (a.scheme, a.host, a.port) == (b.scheme, b.host, b.port),
+        (None, None) => {
+            let path = |a: &str| a.split(['?', '#']).next().unwrap_or("").to_string();
+            !from.is_empty() && path(from) == path(to)
+        }
+        _ => false,
+    }
+}
+
+/// Whose address a tab says: the one of the page on its screen, whatever is
+/// on its way there. While a page is asked for, the engine already gives
+/// that one's address, and the page before it stays on the screen, in use,
+/// until the other one answers.
+///
+/// The address the person asked for (typed, a favourite…) can be said in the
+/// address bar meanwhile, never as the one of the page shown: `asked`. It is
+/// over as soon as the load on its way is not that very one any more.
+#[derive(Default, Debug, Clone, PartialEq)]
+pub struct Shown {
+    /// The page on the screen (empty: none was ever shown).
+    page: String,
+    /// What the person asked for, while its load is on its way.
+    asked: Option<String>,
+    /// The same, when that load just ended without a page: Sanaga may ask
+    /// for it once more (`again`).
+    ended: Option<String>,
+    /// The address Sanaga gave the engine, until the engine starts to load
+    /// it (empty: the page itself again, or one of its history).
+    sent: Option<String>,
+    /// A load has started, and no page has answered yet.
+    coming: bool,
+    /// Nothing will come, though the engine still says so (`stays`).
+    given_up: bool,
+}
+
+impl Shown {
+    /// The address of the page on the screen.
+    pub fn page(&self) -> &str {
+        &self.page
+    }
+
+    /// The address the person asked for, while it is on its way.
+    pub fn asked(&self) -> Option<&str> {
+        self.asked.as_deref()
+    }
+
+    /// Something is on its way to the tab.
+    pub fn awaits(&self) -> bool {
+        self.coming || self.sent.is_some()
+    }
+
+    /// Sanaga is about to load an address: the person's (`by_person`: said
+    /// in the address bar meanwhile), or not. `sends` follows.
+    pub fn asks(&mut self, address: &str, by_person: bool) {
+        self.asked = by_person.then(|| address.to_string());
+        self.ended = None;
+        self.given_up = false;
+    }
+
+    /// Sanaga gives this address to the engine: the one asked for, or
+    /// another in its place (https first). Empty: a reload, back, forward.
+    pub fn sends(&mut self, address: &str) {
+        self.sent = Some(address.to_string());
+    }
+
+    /// What was asked for just ended without a page, and Sanaga asks for it
+    /// once more (http instead of https…). `sends` follows.
+    pub fn again(&mut self) {
+        self.asked = self.asked.take().or(self.ended.take());
+    }
+
+    /// The person stays on the page: what they asked for will not come,
+    /// though the engine goes on saying its address.
+    pub fn stays(&mut self) {
+        *self = Shown { page: std::mem::take(&mut self.page), given_up: true, ..Default::default() };
+    }
+
+    /// A load starts in the tab, and the engine says `uri`. The address
+    /// asked for goes on being said for its own load only, once: not for one
+    /// the page starts meanwhile, be it to the same address.
+    pub fn starts(&mut self, uri: &str) {
+        let ours = self.sent.take().is_some_and(|sent| !sent.is_empty() && same_form(&sent) == same_form(uri));
+        if !ours {
+            self.asked = None;
+        }
+        self.ended = None;
+        self.given_up = false;
+        self.coming = true;
+    }
+
+    /// A page answers and takes the screen. The engine says `uri`; `made_of`
+    /// is the address of what it was made from, when it is known. (When the
+    /// person asks for another address at that very moment, the engine says
+    /// that one already.)
+    pub fn answers(&mut self, uri: &str, made_of: Option<&str>) {
+        let other = self.sent.as_ref().is_some_and(|sent| !sent.is_empty() && same_form(sent) == same_form(uri));
+        self.page = match made_of.filter(|m| other && !m.is_empty()) {
+            Some(own) => own.to_string(),
+            None => uri.to_string(),
+        };
+        self.coming = false;
+        self.ended = None;
+        if self.sent.is_none() {
+            self.asked = None;
+        }
+    }
+
+    /// The engine says `uri`, outside of a page that answers: the page moved
+    /// by itself (its scripts, a #fragment), or nothing is on its way any
+    /// more (`loading` is false: it failed, was stopped, became a file).
+    /// True when the page on the screen has another address than before.
+    pub fn settles(&mut self, uri: &str, loading: bool) -> bool {
+        if loading {
+            // (an address on its way is not the page's)
+            if self.awaits() || self.given_up || !same_page_site(&self.page, uri) {
+                return false;
+            }
+        } else {
+            if self.asked.is_some() {
+                self.ended = self.asked.take();
+            }
+            self.sent = None;
+            self.coming = false;
+            self.given_up = false;
+        }
+        if uri.is_empty() || uri == self.page {
+            return false;
+        }
+        self.page = uri.to_string();
+        true
+    }
 }
 
 // ---------------------------------------------------------------- downloads
@@ -590,7 +806,7 @@ pub fn system_link(address: &str) -> bool {
 /// click, "open in a private tab")? Web addresses only, or a local file from
 /// a local page: never Sanaga's own pages, scripts or other schemes.
 pub fn link_may_open_elsewhere(link: &str, page: &str) -> bool {
-    let scheme = |u: &str| url::Url::parse(u).ok().map(|x| x.scheme().to_string()).unwrap_or_default();
+    let scheme = |u: &str| url::Url::parse(u).ok().map(|x| x.scheme().to_string()).or_else(|| parts_of(u).map(|p| p.scheme)).unwrap_or_default();
     match scheme(link).as_str() {
         "http" | "https" => true,
         "file" => scheme(page) == "file",
@@ -1462,5 +1678,219 @@ mod tests {
         let kept = a.path().to_path_buf();
         drop(a);
         assert!(!kept.exists());
+    }
+
+    #[test]
+    fn a_site_is_named_by_its_name_alone() {
+        // (what the `url` crate reads, and what it does not: xn--0 stands
+        // for no letters, and the engine opens it)
+        for (address, host, origin) in [
+            ("https://www.Example.org/a?b#c", "www.example.org", "https://www.example.org"),
+            ("https://example.org:443/", "example.org", "https://example.org"),
+            ("http://nas.lan:8080/files", "nas.lan", "http://nas.lan:8080"),
+            ("https://xn--0.evil.test/", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://xn--0.evil.test", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("HTTPS://XN--0.Evil.test:8443/a/b", "xn--0.evil.test", "https://xn--0.evil.test:8443"),
+            ("https://xn--0.evil.test:443/a", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://xn--0.evil.test/accounts.google.com", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://xn--0.evil.test?accounts.google.com", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://xn--0.evil.test#@accounts.google.com", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://xn--0.evil.test\\@accounts.google.com", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://accounts.google.com@xn--0.evil.test/x", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("https://accounts.google.com:x@y@xn--0.evil.test:81/x", "xn--0.evil.test", "https://xn--0.evil.test:81"),
+            ("https://xn--0.evil.test wants/", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("blob:https://xn--0.evil.test/0d0f", "xn--0.evil.test", "https://xn--0.evil.test"),
+            ("blob:https://example.org/0d0f", "example.org", "https://example.org"),
+            ("http://[::1]:8000/x", "[::1]", "http://[::1]:8000"),
+            ("http://user@[::1]/", "[::1]", "http://[::1]"),
+            // of no site: no name, nothing kept for it
+            ("about:blank", "", ""),
+            ("about:srcdoc", "", ""),
+            ("data:text/html,https://example.org/", "", ""),
+            ("blob:null/0d0f", "", ""),
+            ("javascript:alert(1)", "", ""),
+            ("https://", "", ""),
+            ("https:///", "", ""),
+            ("https://@/x", "", ""),
+            ("not an address", "", ""),
+            ("", "", ""),
+            ("file:///home/ada/a.html", "", "file://"),
+        ] {
+            assert_eq!(host_of(address), host, "{address}");
+            assert_eq!(origin_of(address), origin, "{address}");
+        }
+        // two sites are never one
+        assert_ne!(origin_of("https://xn--0.evil.test/"), origin_of("https://xn--0.other.test/"));
+        assert_eq!(download_site("https://xn--0.evil.test/", "https://cdn.example/f"), "xn--0.evil.test");
+        assert_eq!(download_site("", "https://xn--0.evil.test/f"), "xn--0.evil.test");
+        // the rest of the address is kept for the address bar
+        let at = parts_of("https://a@xn--0.evil.test:8443/x?y#z").unwrap();
+        assert_eq!((at.port, at.rest.as_str()), (Some(8443), "/x?y#z"));
+    }
+
+    const A: &str = "https://a.test/";
+    const B: &str = "https://b.test/x";
+    const C: &str = "https://c.test:60000/";
+
+    /// A tab that shows `A`, with nothing on its way.
+    fn on_a() -> Shown {
+        let mut s = Shown::default();
+        s.asks(A, true);
+        s.sends(A);
+        s.starts(A);
+        s.answers(A, Some(A));
+        assert!(!s.settles(A, false));
+        assert_eq!((s.page(), s.asked(), s.awaits()), (A, None, false));
+        s
+    }
+
+    #[test]
+    fn a_page_on_its_way_is_not_the_one_shown() {
+        // the page sends its tab elsewhere, which sends it further: the
+        // engine says the new address, nothing answers
+        let mut s = on_a();
+        s.starts(A);
+        assert!(!s.settles(C, true));
+        assert_eq!((s.page(), s.asked(), s.awaits()), (A, None, true));
+        // …it answers at last
+        s.answers(C, Some(C));
+        assert_eq!((s.page(), s.awaits()), (C, false));
+        // …or fails, or is stopped: the engine says the page's own again
+        let mut s = on_a();
+        s.starts(A);
+        assert!(!s.settles(C, true) && !s.settles(A, false));
+        assert_eq!((s.page(), s.awaits()), (A, false));
+        // (to another page of the same site too)
+        s.starts(A);
+        assert!(!s.settles("https://a.test/later", true));
+        assert_eq!(s.page(), A);
+    }
+
+    #[test]
+    fn the_address_asked_for_is_said_for_its_own_load_only() {
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        assert!(!s.settles(B, true));
+        assert_eq!((s.page(), s.asked()), (A, Some(B)));
+        s.starts(B);
+        assert_eq!((s.page(), s.asked()), (A, Some(B)));
+        // it sends the tab on: what is said stays what was asked for
+        assert!(!s.settles(C, true));
+        assert_eq!((s.page(), s.asked()), (A, Some(B)));
+        s.answers(C, Some(C));
+        assert_eq!((s.page(), s.asked()), (C, None));
+
+        // the page shown starts a load of its own meanwhile, be it to the
+        // same address: the one asked for is over
+        for its in [A, B] {
+            let mut s = on_a();
+            s.asks(B, true);
+            s.sends(B);
+            s.starts(B);
+            // (with the end of the first told before, or not)
+            if its == A {
+                assert!(!s.settles(A, false));
+                assert_eq!(s.asked(), None);
+            }
+            s.starts(its);
+            assert_eq!((s.page(), s.asked()), (A, None));
+            assert!(!s.settles(B, true));
+            assert_eq!((s.page(), s.asked()), (A, None));
+        }
+        // …before the engine started the one asked for
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        s.starts(A);
+        assert_eq!((s.page(), s.asked()), (A, None));
+        // a page's link opened by the person is not an address they typed
+        let mut s = on_a();
+        s.asks(B, false);
+        s.sends(B);
+        s.starts(B);
+        assert_eq!((s.page(), s.asked()), (A, None));
+    }
+
+    #[test]
+    fn what_was_asked_for_and_never_came() {
+        // it failed, or was stopped
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        s.starts(B);
+        assert!(!s.settles(A, false));
+        assert_eq!((s.page(), s.asked(), s.awaits()), (A, None, false));
+        // …and Sanaga asks for it once more (http instead of https)
+        s.again();
+        s.sends("http://b.test/x");
+        assert_eq!(s.asked(), Some(B));
+        s.starts("http://b.test/x");
+        assert_eq!((s.page(), s.asked()), (A, Some(B)));
+        s.answers("http://b.test/x", None);
+        assert_eq!((s.page(), s.asked()), ("http://b.test/x", None));
+        // (not when another load took its place)
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        s.starts(B);
+        s.settles(A, false);
+        s.starts(A);
+        s.again();
+        assert_eq!(s.asked(), None);
+        // the person stays on a page that asked whether to leave it: the
+        // engine goes on saying the other address
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        s.stays();
+        assert!(!s.settles(B, true) && !s.settles("https://a.test/later", true));
+        assert_eq!((s.page(), s.asked(), s.awaits()), (A, None, false));
+        assert!(s.settles("https://a.test/#later", false));
+        assert_eq!(s.page(), "https://a.test/#later");
+        // another address asked for: the end of the first says nothing
+        let mut s = on_a();
+        s.asks(B, true);
+        s.sends(B);
+        s.starts(B);
+        s.asks(C, true);
+        s.sends(C);
+        assert!(!s.settles(C, true));
+        assert_eq!((s.page(), s.asked()), (A, Some(C)));
+        // the page before it answers just then
+        s.answers(C, Some(B));
+        assert_eq!((s.page(), s.asked()), (B, Some(C)));
+    }
+
+    #[test]
+    fn a_page_moves_by_itself_inside_its_site() {
+        let mut s = on_a();
+        assert!(s.settles("https://a.test/two", false));
+        assert_eq!(s.page(), "https://a.test/two");
+        // (its pictures still load)
+        assert!(s.settles("https://a.test/three#x", true));
+        // (never to another site, nor to one of its own ports)
+        assert!(!s.settles(B, true) && !s.settles("https://a.test:8443/", true) && !s.settles("http://a.test/", true));
+        assert_eq!(s.page(), "https://a.test/three#x");
+        // names the `url` crate does not read follow the same rule
+        let mut s = Shown::default();
+        s.starts("https://xn--0.evil.test/");
+        s.answers("https://xn--0.evil.test/", None);
+        assert!(!s.settles("https://xn--0.other.test/", true));
+        assert!(s.settles("https://xn--0.evil.test/two", true));
+        // a page of no site
+        let mut s = Shown::default();
+        s.starts("");
+        s.answers("about:blank", None);
+        assert!(!s.settles("about:srcdoc", true) && !s.settles(B, true));
+        assert_eq!(s.page(), "about:blank");
+        // the page itself again, or one of the tab's history
+        let mut s = on_a();
+        s.asks("", false);
+        s.sends("");
+        s.starts(B);
+        assert_eq!((s.page(), s.asked(), s.awaits()), (A, None, true));
+        s.answers(B, Some(B));
+        assert_eq!(s.page(), B);
     }
 }

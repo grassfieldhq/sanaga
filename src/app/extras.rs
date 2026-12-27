@@ -83,6 +83,9 @@ impl Sanaga {
             return None;
         }
         let host = host_of(&u);
+        if host.is_empty() {
+            return None;
+        }
         let exe = std::env::current_exe().ok()?;
         let dir = std::env::var_os("XDG_DATA_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/share")))?.join("applications");
         std::fs::create_dir_all(&dir).ok()?;

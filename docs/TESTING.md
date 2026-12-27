@@ -76,6 +76,17 @@ private one and in a second private session: a file that is already in
 Downloads is never replaced, and a page that starts a download by itself
 writes nothing before the person answers. Also part of CI's `window` job.
 
+## The address bar, for real
+
+```sh
+tools/address-test.py    # the debug build; SLOW=3 on a slow machine
+```
+
+The real window goes from page to page of a small site of its own and to one
+that never answers: the address said is the one of the page on the screen, and
+the one that was typed only while it is awaited. Also part of CI's `window`
+job.
+
 ## Driven by test software
 
 ```sh

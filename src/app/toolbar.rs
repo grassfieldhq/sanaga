@@ -595,33 +595,29 @@ impl Sanaga {
             text_right = zr.left() - 4.0;
         }
 
+        let mut sign_at = None;
         // when not editing: the address as Chrome shows it (the site in full
         // colour, the rest dimmed, https:// and www. left out unless the
         // person wants it whole), centred, with a padlock
         if !focused {
             let font = FontId::proportional(14.0);
             let span = egui::Rangef::new(text_left, text_right);
-            // The padlock says what the engine knows of the page shown: a
-            // closed one for a certificate the system trusts, a struck-out
-            // red one when the person went on despite an invalid
-            // certificate, none on Sanaga's error pages or while the page
-            // is on its way. (It used to be drawn for any address starting
-            // with https://.) The Light engine's pages are fetched by
-            // Sanaga, which refuses an invalid certificate.
-            let secure = match (&self.tabs[a].view, &self.tabs[a].web) {
-                _ if !url.starts_with("https://") => None,
-                (View::Web, Some(w)) => w.secure(),
-                (View::Web, None) => None,
-                _ => Some(true),
-            };
-            let (job, col, lock) = if is_ntp || url.is_empty() {
-                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d’un site").to_string(), font, th.sub), th.sub, None)
-            } else if url.starts_with("sanaga://") {
-                (egui::text::LayoutJob::simple_singleline(self.tabs[a].title(), font, th.text), th.text, None)
+            // The address is the one of the page on the screen, with its
+            // padlock: what the engine knows of it (see `Tab::secure`). An
+            // address the person asked for is said while it is on its way,
+            // and says nothing of how it will come.
+            let asked = self.tabs[a].asked();
+            let sign = if asked.is_some() { Sign::None } else { Sign::of(self.tabs[a].secure()) };
+            let said = asked.unwrap_or_else(|| url.clone());
+            let (job, col, sign) = if is_ntp || said.is_empty() {
+                (egui::text::LayoutJob::simple_singleline(tr("Rechercher ou saisir le nom d’un site").to_string(), font, th.sub), th.sub, Sign::None)
+            } else if said.starts_with("sanaga://") {
+                (egui::text::LayoutJob::simple_singleline(self.tabs[a].title(), font, th.text), th.text, Sign::None)
             } else {
-                (address_job(ui.painter(), &url, self.store.settings.full_urls, font, line_room(span, secure), th), th.text, secure)
+                let (job, sign) = address_line(ui.painter(), &said, self.store.settings.full_urls, font, span, sign, th);
+                (job, th.text, sign)
             };
-            paint_line(ui.painter(), rect, span, job, col, lock, th);
+            sign_at = paint_line(ui.painter(), rect, span, job, col, sign, th).map(|r| (r, sign));
         }
         let te_rect = Rect::from_min_max(pos2(text_left + 4.0, rect.top()), pos2(text_right, rect.bottom()));
         let engine = self.store.settings.engine;
@@ -672,6 +668,13 @@ impl Sanaga {
         let resp = ui.new_child(egui::UiBuilder::new().max_rect(te_rect).layout(egui::Layout::left_to_right(Align::Center))).add(te);
         // (its name for screen readers: a text field with nothing saying what it is for)
         let resp = resp.accessible_name(tr("Rechercher ou saisir le nom d’un site"));
+        // (over the field, which takes the clicks)
+        if let Some((r, sign)) = sign_at {
+            let (name, more) = sign.said();
+            let resp = ui.interact(r.expand(4.0), egui::Id::new("address-sign"), Sense::hover()).tip(more);
+            named(&resp, egui::accesskit::Role::Image, name);
+            resp.ctx.accesskit_node_builder(resp.id, |node| node.set_description(more));
+        }
         if self.focus_address {
             resp.request_focus();
             self.focus_address = false;
@@ -764,9 +767,10 @@ impl Sanaga {
 
 /// The address in the field, `room` wide, when it is not being edited: the
 /// two parts of `display_url`. When both do not fit, the path goes first (the
-/// field ends it with "…", or leaves it out), then the scheme, then the
-/// beginning of the site's name (and a port that would leave little of it):
-/// its end, which says whose site it is, is always read. A file's name and an
+/// field ends it with "…", or leaves it out), then the scheme (a sign says
+/// that it was http: `address_line`), then the beginning of the site's name:
+/// its end, which says whose site it is, is always read. A port that would
+/// leave little of the name leaves "…" in its place. A file's name and an
 /// address without a site stay as they are.
 fn address_in(painter: &egui::Painter, url: &str, full: bool, font: &FontId, room: f32) -> (String, String) {
     let width = |t: &str| painter.layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x;
@@ -777,8 +781,7 @@ fn address_in(painter: &egui::Painter, url: &str, full: bool, font: &FontId, roo
         return whole;
     }
     let (site, rest) = display_url(page, full);
-    let named = url::Url::parse(page).ok().filter(|u| u.scheme() != "file" && u.host_str().is_some_and(|h| !h.is_empty()));
-    let Some(address) = named else { return (site, rest) };
+    let Some(address) = crate::guard::parts_of(page).filter(|at| at.scheme != "file") else { return (site, rest) };
     // (with the "…" of a path cut short, which must not take the name's place)
     if width(&format!("{site}{rest}")) <= room || (!rest.is_empty() && width(&format!("{site}…")) + 1.0 <= room) {
         return (site, rest);
@@ -789,9 +792,10 @@ fn address_in(painter: &egui::Painter, url: &str, full: bool, font: &FontId, roo
     let name = site.split_once("://").map_or(site.as_str(), |(_, name)| name);
     let cut = super::question::site_in(painter, name, font, room);
     // (a port does not take the place of the last letters of the name)
-    let port = address.port().map(|p| format!(":{p}")).unwrap_or_default();
+    let port = address.port.map(|p| format!(":{p}")).unwrap_or_default();
     if !port.is_empty() && cut.starts_with('…') && cut.chars().count() < NAME_READ + port.len() {
-        return (super::question::site_in(painter, name.strip_suffix(&port).unwrap_or(name), font, room), String::new());
+        let name = name.strip_suffix(&port).unwrap_or(name);
+        return (super::question::site_in(painter, name, font, (room - width("…")).max(0.0)) + "…", String::new());
     }
     (cut, String::new())
 }
@@ -799,18 +803,52 @@ fn address_in(painter: &egui::Painter, url: &str, full: bool, font: &FontId, roo
 /// How much of a name cut short is read, at least, before its port is.
 const NAME_READ: usize = 30;
 
-/// The width of the padlock before what the field says.
-fn lock_width(lock: Option<bool>) -> f32 {
-    if lock.is_some() {
-        17.0
-    } else {
-        0.0
+/// What stands before the address: how the page came.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Sign {
+    None,
+    /// A closed padlock: a certificate the system trusts.
+    Trusted,
+    /// A struck-out red one: the person went on despite an invalid
+    /// certificate.
+    NotTrusted,
+    /// A struck-out grey one: over http, when the field has no room for the
+    /// "http://" that says it.
+    NotSecure,
+}
+
+impl Sign {
+    fn of(secure: Option<bool>) -> Self {
+        match secure {
+            Some(true) => Sign::Trusted,
+            Some(false) => Sign::NotTrusted,
+            None => Sign::None,
+        }
+    }
+
+    /// Its name, and the sentence the mouse shows over it.
+    fn said(self) -> (&'static str, &'static str) {
+        match self {
+            Sign::None => ("", ""),
+            Sign::Trusted => (tr("Connexion chiffrée"), tr("La connexion à ce site est chiffrée.")),
+            Sign::NotTrusted => (tr("Certificat non valide"), tr("Le certificat de ce site n’est pas valide : vous avez choisi de continuer.")),
+            Sign::NotSecure => (tr("Non sécurisé"), tr("La connexion à ce site n’est pas chiffrée (http) : ce que vous y écrivez peut être lu en chemin.")),
+        }
+    }
+
+    /// The width it takes, with the space after it.
+    fn width(self) -> f32 {
+        if self == Sign::None {
+            0.0
+        } else {
+            17.0
+        }
     }
 }
 
-/// The room a line of the field has between its buttons, after its padlock.
-fn line_room(span: egui::Rangef, lock: Option<bool>) -> f32 {
-    (span.span() - 12.0 - lock_width(lock)).max(0.0)
+/// The room a line of the field has between its buttons, after its sign.
+fn line_room(span: egui::Rangef, sign: Sign) -> f32 {
+    (span.span() - 12.0 - sign.width()).max(0.0)
 }
 
 /// The address as the field says it in this room: the site in full colour,
@@ -823,30 +861,40 @@ fn address_job(painter: &egui::Painter, url: &str, full: bool, font: FontId, roo
     job
 }
 
-/// What the field says when it is not being edited, after its padlock:
-/// centred in the field, or beside it when its buttons (outside `span`) are
-/// in the way.
-fn paint_line(painter: &egui::Painter, field: Rect, span: egui::Rangef, mut job: egui::text::LayoutJob, col: Color32, lock: Option<bool>, th: &Theme) {
+/// The address between the field's buttons, and the sign before it: `sign`,
+/// or the one that says "http" when the address has lost its "http://".
+fn address_line(painter: &egui::Painter, url: &str, full: bool, font: FontId, span: egui::Rangef, sign: Sign, th: &Theme) -> (egui::text::LayoutJob, Sign) {
+    let job = address_job(painter, url, full, font.clone(), line_room(span, sign), th);
+    let http = crate::guard::parts_of(url).is_some_and(|at| at.scheme == "http");
+    if sign != Sign::None || !http || job.text.contains("http://") {
+        return (job, sign);
+    }
+    (address_job(painter, url, full, font, line_room(span, Sign::NotSecure), th), Sign::NotSecure)
+}
+
+/// What the field says when it is not being edited, after its sign (its place
+/// is given back): centred in the field, or beside it when its buttons
+/// (outside `span`) are in the way.
+fn paint_line(painter: &egui::Painter, field: Rect, span: egui::Rangef, mut job: egui::text::LayoutJob, col: Color32, sign: Sign, th: &Theme) -> Option<Rect> {
     // (a path too long for the pill ends with "…" instead of being cut in
     // the middle of a letter; a site's name keeps its end)
-    let room = line_room(span, lock);
+    let room = line_room(span, sign);
     job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
     let g = painter.layout_job(job);
     let gw = g.size().x.min(room);
-    let lock_w = lock_width(lock);
-    let x0 = (field.center().x - (gw + lock_w) / 2.0).min(span.max - 6.0 - gw - lock_w).max(span.min + 4.0);
-    if let Some(trusted) = lock {
-        let r = Rect::from_center_size(pos2(x0 + 5.0, field.center().y), vec2(11.0, 11.0));
-        if trusted {
-            icons::paint(painter, r, Icon::Lock, th.sub);
-        } else {
-            let red = Color32::from_rgb(0xD9, 0x30, 0x25);
-            icons::paint(painter, r, Icon::Lock, red);
-            painter.line_segment([r.left_bottom() + vec2(-1.0, 1.0), r.right_top() + vec2(1.0, -1.0)], Stroke::new(1.6, red));
-        }
+    let sign_w = sign.width();
+    let x0 = (field.center().x - (gw + sign_w) / 2.0).min(span.max - 6.0 - gw - sign_w).max(span.min + 4.0);
+    let r = Rect::from_center_size(pos2(x0 + 5.0, field.center().y), vec2(11.0, 11.0));
+    let red = Color32::from_rgb(0xD9, 0x30, 0x25);
+    if sign != Sign::None {
+        icons::paint(painter, r, Icon::Lock, if sign == Sign::NotTrusted { red } else { th.sub });
     }
-    let clip = Rect::from_min_max(pos2(x0 + lock_w, field.top()), pos2(x0 + lock_w + gw, field.bottom()));
+    if matches!(sign, Sign::NotTrusted | Sign::NotSecure) {
+        painter.line_segment([r.left_bottom() + vec2(-1.0, 1.0), r.right_top() + vec2(1.0, -1.0)], Stroke::new(1.6, red));
+    }
+    let clip = Rect::from_min_max(pos2(x0 + sign_w, field.top()), pos2(x0 + sign_w + gw, field.bottom()));
     painter.with_clip_rect(clip).galley(pos2(clip.left(), field.center().y - g.size().y / 2.0), g, col);
+    (sign != Sign::None).then_some(r)
 }
 
 /// The width the address field keeps in a narrow window: with less, the
@@ -917,30 +965,21 @@ fn field_between(full: Rect, cy: f32, left_end: f32, right_start: f32) -> Rect {
 /// (`/wiki/Yaoundé`, not `/wiki/Yaound%C3%A9`). `http://` stays, as there
 /// is no padlock to tell it.
 pub(super) fn display_url(url: &str, full: bool) -> (String, String) {
-    let Ok(u) = url::Url::parse(url) else { return (url.to_string(), String::new()) };
     // A file of this computer: its name first, then the folder it is in —
     // the whole path, read from the left, showed only folders and lost the
     // name off the end of the bar.
-    if u.scheme() == "file" && !full {
+    if let Some(u) = url::Url::parse(url).ok().filter(|u| u.scheme() == "file" && !full) {
         let path = percent_encoding::percent_decode_str(u.path()).decode_utf8().ok().filter(|d| !d.chars().any(|c| c.is_control())).map(|d| d.to_string()).unwrap_or_else(|| u.path().to_string());
         return match path.trim_end_matches('/').rsplit_once('/') {
             Some((folder, name)) if !name.is_empty() && !path.ends_with('/') => (name.to_string(), format!(" — {}", if folder.is_empty() { "/" } else { folder })),
             _ => (path, String::new()),
         };
     }
-    let Some(host) = u.host_str() else { return (url.to_string(), String::new()) };
-    let host = if full { host } else { host.strip_prefix("www.").unwrap_or(host) };
-    let prefix = if full || u.scheme() != "https" { format!("{}://", u.scheme()) } else { String::new() };
-    let port = u.port().map(|p| format!(":{p}")).unwrap_or_default();
-    let mut rest = u.path().to_string();
-    if let Some(q) = u.query() {
-        rest.push('?');
-        rest.push_str(q);
-    }
-    if let Some(f) = u.fragment() {
-        rest.push('#');
-        rest.push_str(f);
-    }
+    let Some(at) = crate::guard::parts_of(url).filter(|_| !url.starts_with("blob:")) else { return (url.to_string(), String::new()) };
+    let host = if full { &at.host } else { at.host.strip_prefix("www.").unwrap_or(&at.host) };
+    let prefix = if full || at.scheme != "https" { format!("{}://", at.scheme) } else { String::new() };
+    let port = at.port.map(|p| format!(":{p}")).unwrap_or_default();
+    let mut rest = at.rest.clone();
     if !full && rest == "/" {
         rest.clear();
     }
@@ -965,6 +1004,8 @@ mod display_tests {
         assert_eq!(display_url("file:///notes.txt", false), ("notes.txt".into(), " — /".into()));
         assert_eq!(display_url("file:///home/ada/", false), ("/home/ada/".into(), "".into()));
         assert_eq!(display_url("file:///home/ada/a.txt", true), ("file:///home/ada/a.txt".into(), "".into()));
+        // a name the `url` crate does not read is taken apart like the others
+        assert_eq!(display_url("https://a@xn--0.evil.test:81/b%20c", false), ("xn--0.evil.test:81".into(), "/b c".into()));
     }
 }
 
@@ -1003,11 +1044,20 @@ mod address_tests {
 
     /// The letters seen in the field.
     fn read(window: f32, job: impl Fn(&egui::Painter, f32, &Theme) -> egui::text::LayoutJob) -> String {
+        line(window, |p, span, th| (job(p, line_room(span, Sign::Trusted), th), Sign::Trusted)).0
+    }
+
+    /// The letters seen in the field, and the sign before them.
+    fn line(window: f32, job: impl Fn(&egui::Painter, egui::Rangef, &Theme) -> (egui::text::LayoutJob, Sign)) -> (String, Sign) {
         let ctx = egui::Context::default();
         let th = theme(false, false);
         let (rect, span) = field(window, 0.0);
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(window, 600.0))), ..Default::default() };
-        let mut out = ctx.run_ui(input, |ui| paint_line(ui.painter(), rect, span, job(ui.painter(), line_room(span, Some(true)), &th), th.text, Some(true), &th));
+        let mut sign = (Sign::None, None);
+        let mut out = ctx.run_ui(input, |ui| {
+            let (job, before) = job(ui.painter(), span, &th);
+            sign = (before, paint_line(ui.painter(), rect, span, job, th.text, before, &th));
+        });
         out.textures_delta.clear();
         let mut seen = String::new();
         for s in out.shapes {
@@ -1015,10 +1065,20 @@ mod address_tests {
                 let r = t.visual_bounding_rect();
                 assert!(s.clip_rect.expand(1.0).contains_rect(r), "{window}: {r:?} cut by {:?}", s.clip_rect);
                 assert!(span.min <= r.left() && r.right() <= span.max, "{window}: {r:?} over the buttons, outside {span:?}");
+                // (the sign has its own place, inside the field)
+                if let Some(sign) = sign.1 {
+                    assert!(span.min <= sign.left() - 1.0 && sign.right() + 1.0 <= r.left(), "{window}: {sign:?} and {r:?}");
+                }
                 seen.extend(t.galley.rows.iter().flat_map(|row| row.glyphs.iter().map(|g| g.chr)));
             }
         }
-        seen
+        assert_eq!(sign.1.is_some(), sign.0 != Sign::None);
+        (seen, sign.0)
+    }
+
+    /// The line of a page that came in this way.
+    fn page_line(window: f32, url: &str, full: bool, secure: Option<bool>) -> (String, Sign) {
+        line(window, |p, span, th| address_line(p, url, full, FontId::proportional(14.0), span, Sign::of(secure), th))
     }
 
     fn address(window: f32, url: &str, full: bool) -> String {
@@ -1033,9 +1093,14 @@ mod address_tests {
                     (format!("https://{LONG}/"), ".evil.example"),
                     (format!("https://{LONG}/accounts.google.com/a/long/way?continue=https://accounts.google.com/"), ".evil.example"),
                     (format!("http://{LONG}/"), ".evil.example"),
-                    (format!("https://{LONG}:8443/accounts.google.com"), if w > 700.0 { ".evil.example:8443" } else { "account.evil.example" }),
+                    // (a port without its place leaves its sign)
+                    (format!("https://{LONG}:60000/accounts.google.com"), if w > 700.0 { ".evil.example:60000" } else { ".evil.example…" }),
                     ("https://xn--accounts-google-com-signin-v2-identifier-session-nie.xn--compte--vrifier-maintenant-jec8w.xn--80ak6aa92e.com/a".to_string(), ".xn--80ak6aa92e.com"),
                     (format!("blob:https://{LONG}/0d0f7a5c-6d7d-4c1a-9a53-3a1b1f6a2c11"), ".evil.example"),
+                    // names the `url` crate does not read
+                    (format!("https://{LONG}.xn--0.evil.test/accounts.google.com/a/long/way"), ".xn--0.evil.test"),
+                    (format!("https://accounts.google.com@{LONG}.xn--0.evil.test?accounts.google.com"), ".xn--0.evil.test"),
+                    (format!("http://{LONG}.xn--0.evil.test"), ".xn--0.evil.test"),
                 ] {
                     let seen = address(w, &url, full);
                     assert!(seen.starts_with('…') && seen.ends_with(end), "{w}: {seen:?} for {url}");
@@ -1046,6 +1111,42 @@ mod address_tests {
         for w in (480..1600).step_by(7).map(|w| w as f32) {
             let seen = address(w, &format!("https://{LONG}/"), false);
             assert!(seen.ends_with(".evil.example"), "{w}: {seen:?}");
+            // (a port is there whole, or its sign is)
+            for site in [LONG, "accounts.google.com", "a.bank.example", "192.168.100.200"] {
+                let seen = address(w, &format!("https://{site}:60000/"), false);
+                assert!(seen.ends_with(":60000") || seen.ends_with('…'), "{w}: {seen:?}");
+                assert!(seen.contains(&site[site.len() - 13..]), "{w}: {seen:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_page_over_http_says_so_when_its_scheme_has_no_room() {
+        let path = "a/rather/long/way/to/a/page/of/this/site/which/fits/in/no/window/".repeat(3);
+        for w in WIDTHS {
+            for full in [false, true] {
+                for url in [format!("http://{LONG}/"), format!("http://{LONG}:8080/{path}"), format!("http://xn--0.{LONG}/")] {
+                    let (seen, sign) = page_line(w, &url, full, None);
+                    assert_eq!(sign, Sign::NotSecure, "{w}: {seen:?}");
+                    assert!(seen.starts_with('…'), "{w}: {seen:?}");
+                }
+                // (it is read there, whatever goes with it)
+                for url in ["http://10.0.0.1/".to_string(), format!("http://site.test/{path}")] {
+                    let (seen, sign) = page_line(w, &url, full, None);
+                    assert!(seen.starts_with("http://") && sign == Sign::None, "{w}: {seen:?} {sign:?}");
+                }
+                // the others keep the sign of how they came, or none
+                for (secure, sign) in [(Some(true), Sign::Trusted), (Some(false), Sign::NotTrusted), (None, Sign::None)] {
+                    assert_eq!(page_line(w, &format!("https://{LONG}/"), full, secure).1, sign);
+                }
+            }
+        }
+        // one or the other, whatever the window's width
+        for w in (480..1600).step_by(3).map(|w| w as f32) {
+            for site in [LONG, "nas-of-the-house.home.arpa:8080", "accounts.google.com:60000"] {
+                let (seen, sign) = page_line(w, &format!("http://{site}/"), false, None);
+                assert_eq!(sign == Sign::None, seen.starts_with("http://"), "{w}: {seen:?} {sign:?}");
+            }
         }
     }
 
@@ -1098,7 +1199,7 @@ mod address_tests {
             for more in [0.0, 72.0].into_iter().filter(|more| w >= 560.0 || *more == 0.0) {
                 let (field, span) = field(w, more);
                 assert!(field.width() >= if w < 700.0 { 170.0 } else { FIELD_LEAST }, "{w}, {more}: {}", field.width());
-                assert!(line_room(span, Some(true)) >= 100.0, "{w}, {more}: {}", line_room(span, Some(true)));
+                assert!(line_room(span, Sign::Trusted) >= 100.0, "{w}, {more}: {}", line_room(span, Sign::Trusted));
             }
         }
         let buttons = [("sidebar", 46.0), ("back", 36.0), ("forward", 36.0), ("star", 0.0), ("memory", 78.0), ("mobile", 36.0), ("share", 36.0)];

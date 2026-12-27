@@ -213,11 +213,11 @@ pub fn rank(words: &[String], host: &str, url: &str, title: &str) -> Option<u8> 
 /// The name of an address's site and where the site is: ("nas.lan:8080",
 /// "http://nas.lan:8080"). Empty for what is not a web site (a file).
 pub fn site_of(url: &str) -> (String, String) {
-    let Ok(u) = url::Url::parse(url) else { return Default::default() };
-    let (Some(host), "http" | "https") = (u.host_str(), u.scheme()) else { return Default::default() };
-    let host = host.to_lowercase();
-    let port = u.port().map(|p| format!(":{p}")).unwrap_or_default();
-    (format!("{}{port}", host.strip_prefix("www.").unwrap_or(&host)), format!("{}://{host}{port}", u.scheme()))
+    // (a page made by a site, "blob:https://…", is no page of the history)
+    let Some(at) = crate::guard::parts_of(url).filter(|p| matches!(p.scheme.as_str(), "http" | "https") && !url.starts_with("blob:")) else { return Default::default() };
+    let host = at.host.to_lowercase();
+    let port = at.port.map(|p| format!(":{p}")).unwrap_or_default();
+    (format!("{}{port}", host.strip_prefix("www.").unwrap_or(&host)), format!("{}://{host}{port}", at.scheme))
 }
 
 fn secs(t: u64) -> i64 {

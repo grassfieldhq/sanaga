@@ -22,14 +22,7 @@ fn decode(s: &str) -> String {
     percent_encoding::percent_decode_str(s).decode_utf8_lossy().to_string()
 }
 
-/// A page's origin as its `location.origin` says it (`https://site:port`, `file://`).
-pub(super) fn origin_of(url: &str) -> String {
-    match url::Url::parse(url) {
-        Ok(u) if u.scheme() == "file" => "file://".into(),
-        Ok(u) => u.origin().ascii_serialization(),
-        Err(_) => String::new(),
-    }
-}
+pub(super) use crate::guard::origin_of;
 
 /// A user name inside a sentence of Sanaga's: it comes from a page, which
 /// may put anything in it. On one line, and no longer than a name is.
@@ -63,8 +56,9 @@ impl Sanaga {
         // The page names its site in the message, and any page script can
         // send one: it must be the site the tab really shows, so a page only
         // ever reaches the passwords of its own site.
-        let real = t.web.as_ref().and_then(|w| w.uri()).map(|u| origin_of(&u)).unwrap_or_else(|| origin_of(t.url()));
-        if parts.get(1).is_none_or(|s| *s != real) {
+        // (a page of no site has none to keep, or to be given)
+        let real = t.web.as_ref().and_then(|w| w.uri()).map(|u| origin_of(&u)).unwrap_or_default();
+        if real.is_empty() || parts.get(1).is_none_or(|s| *s != real) {
             return;
         }
         match parts.first().map(|s| s.as_str()) {
@@ -167,7 +161,7 @@ impl Sanaga {
         let mut keep = true;
         match &prompt {
             PwPrompt::Save { tab: _, site, user, pass } => {
-                let answer = save_question(ui, th, &host_of(site), user);
+                let answer = save_question(ui, th, &site_said(site), user);
                 match answer {
                     Some(0) => keep = false,
                     Some(_) => {
@@ -196,7 +190,7 @@ impl Sanaga {
                 let sentence = |names: &[String]| tf("Mot de passe enregistré pour {}", &[&names[0]]);
                 let fill = |u: &String| (if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&shown_name(ui, u)]) }, true);
                 let answers: Vec<(String, bool)> = std::iter::once((tr("Ignorer").to_string(), false)).chain(users.iter().take(3).map(fill)).collect();
-                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[host_of(site)], sentence: &sentence, answers: &answers }) {
+                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[site_said(site)], sentence: &sentence, answers: &answers }) {
                     Some(0) => {
                         keep = false;
                         // not offered again on this site in this tab
@@ -352,10 +346,10 @@ impl Sanaga {
                     ui.spacing_mut().item_spacing.y = gap;
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        super::chrome::site_badge(ui.painter(), pos2(ui.cursor().left() + 10.0, ui.cursor().center().y + 6.0), 9.0, site, &host_of(site));
+                        super::chrome::site_badge(ui.painter(), pos2(ui.cursor().left() + 10.0, ui.cursor().center().y + 6.0), 9.0, site, &named(site));
                         ui.add_space(26.0);
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(host_of(site)).size(14.0).family(bold()).color(th.text));
+                            ui.label(RichText::new(named(site)).size(14.0).family(bold()).color(th.text));
                             // (shown on its own account's line only — it was
                             // tied to the line's number, and showed on
                             // another account once the list changed)
@@ -581,7 +575,7 @@ mod tests {
         // blob is an opaque origin, read in a small stack.
         let nested = format!("{}https://example.org/", "blob:".repeat(10_000));
         let origin = std::thread::Builder::new().stack_size(256 * 1024).spawn(move || origin_of(&nested)).unwrap().join().unwrap();
-        assert_eq!(origin, "null");
+        assert_eq!(origin, "");
     }
 
     /// Whatever a page gives as a user name, the question keeps its size and

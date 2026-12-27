@@ -288,16 +288,46 @@ impl Tab {
                 if !e.title.is_empty() {
                     e.title.clone()
                 } else {
-                    page_name(&e.url)
+                    page_name(self.url())
                 }
             }
         }
     }
+    /// The address of the page on the screen, whatever is on its way there:
+    /// what everything that names the tab's site reads. (An address that is
+    /// not shown yet only when no page is: a tab just opened.)
     fn url(&self) -> &str {
-        &self.entries[self.idx].url
+        let e = &self.entries[self.idx];
+        match &self.view {
+            // (the Light engine's page stays until the next one is there)
+            View::Doc(shown) if e.doc.is_none() => &shown.url,
+            _ => &e.url,
+        }
+    }
+
+    /// The address the person asked for in this tab while the page before it
+    /// is still on the screen: for the address bar alone.
+    fn asked(&self) -> Option<String> {
+        self.web.as_ref().filter(|_| matches!(self.view, View::Web)).and_then(|w| w.asked()).filter(|a| a != self.url())
+    }
+
+    /// How the page on the screen came: over a connection the system trusts
+    /// (true), over one it does not and the person chose to go on (false);
+    /// None when it is not known, or over no such connection.
+    fn secure(&self) -> Option<bool> {
+        match (&self.view, &self.web) {
+            _ if !self.url().starts_with("https://") => None,
+            (View::Web, Some(w)) => w.secure(),
+            // (the Light engine's pages are fetched by Sanaga, which refuses
+            // an invalid certificate)
+            (View::Doc(_), _) => Some(true),
+            _ => None,
+        }
     }
 }
 
+/// The site of an address, without "www.": "site.example". Empty when it has
+/// none (a file, `about:blank`): what is kept for a site is not kept then.
 fn host_of(url: &str) -> String {
     if url.starts_with("sanaga://") {
         return "Sanaga".into(); // Sanaga's own pages
@@ -313,7 +343,7 @@ fn host_of(url: &str) -> String {
         if let Some(h) = known.get(url) {
             return h.clone();
         }
-        let host = url::Url::parse(url).ok().and_then(|u| u.host_str().map(|h| h.trim_start_matches("www.").to_string())).unwrap_or_else(|| url.to_string());
+        let host = crate::guard::host_of(url).trim_start_matches("www.").to_string();
         // (kept small: started again when it has grown)
         if known.len() >= 8192 {
             known.clear();
@@ -321,6 +351,12 @@ fn host_of(url: &str) -> String {
         known.insert(url.to_string(), host.clone());
         host
     })
+}
+
+/// The site of an address as Sanaga says it: its name, never the address in
+/// its place.
+fn site_said(url: &str) -> String {
+    Some(host_of(url)).filter(|h| !h.is_empty()).unwrap_or_else(|| tr("Cette page").to_string())
 }
 
 /// What a page is called before its title is known: its site, or for a
@@ -336,8 +372,16 @@ fn page_name(url: &str) -> String {
                 name
             }
         }
-        None => host_of(url),
+        None => named(url),
     }
+}
+
+/// A page's site where it stands for the page (a title, a line of a list).
+fn named(url: &str) -> String {
+    if url.starts_with("file:") {
+        return tr("Fichier").to_string();
+    }
+    Some(host_of(url)).filter(|h| !h.is_empty()).unwrap_or_else(|| tr("Page sans titre").to_string())
 }
 
 /// Where a page comes from, as lists say it under its title: its site —
@@ -350,7 +394,7 @@ fn site_label(url: &str) -> String {
             let folder = path.rsplit_once('/').map(|(f, _)| f).filter(|f| !f.is_empty()).unwrap_or("/");
             format!("{} · {}", tr("Fichier"), percent_encoding::percent_decode_str(folder).decode_utf8_lossy())
         }
-        None => host_of(url),
+        None => named(url),
     }
 }
 
@@ -2111,6 +2155,7 @@ impl Sanaga {
                         a if a.starts_with("opentab:") => {
                             self.open_tab(&a[8..], false);
                         }
+                        "stoploading" => self.stop(self.active),
                         a if a.starts_with("section:") => {
                             if let Some(s) = settings::Section::by_place(a[8..].parse().unwrap_or(0)) {
                                 let i = self.active;
@@ -2132,8 +2177,9 @@ impl Sanaga {
                         }
                         "address" => {
                             let focused = self.ctx.memory(|m| m.has_focus(egui::Id::new("address-bar")));
-                            let secure = self.tabs[self.active].web.as_ref().map(|w| w.secure());
-                            eprintln!("live address {:?} focused={focused} secure={secure:?}", self.tabs[self.active].address);
+                            let t = &self.tabs[self.active];
+                            let secure = t.web.as_ref().map(|w| w.secure());
+                            eprintln!("live address {:?} focused={focused} secure={secure:?} page={:?} asked={:?}", t.address, t.url(), t.asked());
                         }
                         a if a.starts_with("key:") => {
                             if let Some(key) = egui::Key::from_name(&a[4..]) {

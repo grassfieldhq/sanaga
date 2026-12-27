@@ -1501,3 +1501,10 @@ Importé depuis {} : {}, {}, {}.	Aus {} importiert: {}, {}, {}.
 {} ligne · {}	{} Zeile · {}
 Traduction en {} avec {}… ({} partie faite)	Übersetzung auf {} mit {}… ({} Teil fertig)
 Pages actives : {} sur {} onglet	Aktive Seiten: {} von {} Tab
+Page sans titre	Seite ohne Titel
+Connexion chiffrée	Verschlüsselte Verbindung
+La connexion à ce site est chiffrée.	Die Verbindung zu dieser Website ist verschlüsselt.
+Certificat non valide	Ungültiges Zertifikat
+Le certificat de ce site n’est pas valide : vous avez choisi de continuer.	Das Zertifikat dieser Website ist ungültig: Sie haben entschieden fortzufahren.
+Non sécurisé	Nicht sicher
+La connexion à ce site n’est pas chiffrée (http) : ce que vous y écrivez peut être lu en chemin.	Die Verbindung zu dieser Website ist nicht verschlüsselt (http): Was Sie dort eingeben, kann unterwegs mitgelesen werden.

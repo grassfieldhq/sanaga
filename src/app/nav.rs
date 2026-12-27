@@ -216,14 +216,21 @@ impl Sanaga {
         let use_web = self.web_ok && self.store.settings.webkit && is_web_url && post.is_none();
         let Some(tab) = self.tabs.get_mut(ti) else { return };
         // the page shown until now: the referrer of a download from here
-        let referrer = tab.entries.get(tab.idx).map(|e| e.url.clone()).filter(|u| u.starts_with("http://") || u.starts_with("https://")).unwrap_or_default();
+        let referrer = tab.entries.get(tab.idx).map(|_| tab.url().to_string()).filter(|u| u.starts_with("http://") || u.starts_with("https://")).unwrap_or_default();
         // a new page leaves the Reader; the Reader always uses the light engine
         if push {
             tab.reader = false;
+        }
+        let use_web = use_web && !tab.reader;
+        // A page is on the screen, and stays there, in use, until the new
+        // one answers: the tab keeps its address, its title and its zoom.
+        // Only the address bar says where the person asked to go
+        // (`Tab::asked`).
+        let over_a_page = use_web && matches!(tab.view, View::Web) && tab.web.as_ref().is_some_and(|w| w.shows_a_page());
+        if push && !over_a_page {
             let host = host_of(&url);
             tab.zoom = self.store.site_zoom.get(&host).copied().unwrap_or(self.store.settings.zoom);
         }
-        let use_web = use_web && !tab.reader;
         let url = if url == "about:blank" { "sanaga://newtab".to_string() } else { url };
         // Inside a WebKit page, WebKit keeps the back/forward list itself.
         let push = push && !(use_web && matches!(tab.view, View::Web));
@@ -254,7 +261,7 @@ impl Sanaga {
             tab.entries.push(Entry { url: url.clone(), title: String::new(), scroll: 0.0, doc: None });
             tab.idx = tab.entries.len() - 1;
             tab.full = false;
-        } else if let Some(e) = tab.entries.get_mut(tab.idx) {
+        } else if let Some(e) = tab.entries.get_mut(tab.idx).filter(|_| !over_a_page) {
             e.url = url.clone();
         }
         tab.nav += 1;
@@ -284,13 +291,8 @@ impl Sanaga {
             // ordinary tab, nor the other way round)
             let (private, container) = (tab.private, tab.container.clone());
             use webkit6::prelude::*;
-            let open_page = self
-                .tabs
-                .iter()
-                .filter(|t| t.private == private && t.container == container)
-                .filter_map(|t| t.web.as_ref())
-                .map(|w| w.webview())
-                .find(|w| w.uri().map(|u| u.as_str() == inner).unwrap_or(false));
+            let open_page =
+                self.tabs.iter().filter(|t| t.private == private && t.container == container).filter_map(|t| t.web.as_ref()).find(|w| w.uri().is_some_and(|u| u == inner)).map(|w| w.webview());
             if let Some(res) = open_page.and_then(|w| w.main_resource()) {
                 let (tx, ctx, u) = (self.tx.clone(), self.ctx.clone(), inner.to_string());
                 res.data(None::<&webkit6::gio::Cancellable>, move |r| {
@@ -308,6 +310,13 @@ impl Sanaga {
             return;
         }
         if use_web {
+            if !matches!(tab.view, View::Web) {
+                // (a page the engine showed there before is not to come back
+                // on the screen meanwhile)
+                tab.web = None;
+                tab.web_shown = false;
+                tab.audio = false;
+            }
             tab.view = View::Web;
             tab.loading = true;
             tab.web_pending = Some(url);
@@ -398,6 +407,13 @@ impl Sanaga {
             return;
         }
         tab.entries[tab.idx].scroll = tab.scroll_y;
+        // (a page the engine shows has no page before this one in its own
+        // list: it ends here, and what the entry holds takes its place)
+        if matches!(tab.view, View::Web) {
+            tab.web = None;
+            tab.web_shown = false;
+            tab.audio = false;
+        }
         tab.idx = ni as usize;
         let e = &tab.entries[tab.idx];
         let url = e.url.clone();
@@ -434,7 +450,7 @@ impl Sanaga {
     pub(super) fn stop(&mut self, ti: usize) {
         if let Some(tab) = self.tabs.get_mut(ti) {
             if let (View::Web, Some(w)) = (&tab.view, &tab.web) {
-                let _ = w.evaluate_script("window.stop();");
+                w.stop();
             }
             tab.nav += 1;
             tab.loading = false;

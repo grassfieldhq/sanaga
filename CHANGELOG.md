@@ -82,7 +82,17 @@ below as well.
   of the name. So it is in the site's settings, the Share window, the lists
   of pages, the phone simulator's bar and on a tab without a title. When the
   window is narrow, the toolbar's buttons go to its » menu one after the
-  other, so that the address keeps its place.
+  other, so that the address keeps its place. A port that has no room leaves
+  "…" where it was, and an address that has lost its "http://" is preceded
+  by a "Not secure" sign, named for screen readers as the padlocks now are.
+- **The address bar says the page on the screen** until another one answers;
+  so do the site's settings, the Share window, the questions and the tabs.
+  The address you typed is shown while it is awaited, without a padlock; if
+  it does not come, the page's own is there again.
+- **A site has one name everywhere** — questions, permissions, passwords,
+  site settings, history: it is read in one place, by the same rules, for
+  every address the web engine opens. A page that belongs to no site is
+  called "This page", and nothing is remembered for it.
 
 ### Changed
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
@@ -117,6 +127,12 @@ below as well.
   tab shows the downloads instead of an empty page. A click that only
   changes a frame of the page counts for ten seconds, like any other action
   in the page.
+- **Stop** gives up any page on its way to the tab, and the page shown goes on
+  as it was.
+- Going on to a site whose certificate is not valid also works when its name
+  starts with `www.`.
+- In a narrow window, a line of the site settings goes on under itself before
+  it reaches its button.
 - **Find in a PDF searches the whole document**, not only the pages drawn, and
   no longer covers the words it finds.
 - Japanese and Chinese suggestions open next to the text in a page (they were
