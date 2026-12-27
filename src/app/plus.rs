@@ -549,8 +549,7 @@ impl Sanaga {
             }
             // (the links coloured as visited follow the history: see `follow_visited`)
             self.visited.clear();
-            self.store.downloads.retain(|d| d.time < since);
-            self.store.save_downloads();
+            self.store.forget_downloads(since);
         }
         // The sites visited in that period are asked of the history before
         // their visits are forgotten: their cookies are the ones to remove

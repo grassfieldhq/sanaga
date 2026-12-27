@@ -110,6 +110,9 @@ below as well.
   into Sanaga (Inter, Noto).
 - The Flatpak is built again when Flathub has newer runtimes than the build's
   image (it stopped the release of 0.6.0).
+- **Clearing the history clears the list of downloads too**, from the History
+  page and from Settings as from "Clear browsing data", and in every window.
+  The files stay in their folder.
 - Clearing the history no longer opens the conversations' database on the
   window's thread when the assistant had not opened it yet.
 - A Sanaga packaged by a distribution (`SANAGA_DISTRO`) no longer offers to
