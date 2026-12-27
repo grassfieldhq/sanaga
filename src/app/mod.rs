@@ -748,6 +748,9 @@ pub struct Sanaga {
     new_container_name: String,
     /// The » menu of the toolbar (buttons tucked away).
     overflow_open: bool,
+    /// Toolbar buttons that left their place to the address (see
+    /// `toolbar::folded`).
+    folded: Vec<&'static str>,
     overflow_rect: Rect,
     /// Text of the page being edited (tab id).
     editing_text: Option<u64>,
@@ -1132,6 +1135,7 @@ impl Sanaga {
             container_ask: None,
             new_container_name: String::new(),
             overflow_open: false,
+            folded: Vec::new(),
             overflow_rect: Rect::NOTHING,
             editing_text: None,
             on_top: false,

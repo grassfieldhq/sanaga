@@ -57,6 +57,18 @@ pub(super) fn names_that_fit(names: &[String], fits: impl Fn(&[String]) -> bool)
     cut(low)
 }
 
+/// A site's name alone in a line with `room` for it (its port with it, or
+/// its scheme before it): whole when it fits, else without its beginning,
+/// down to its last letters.
+pub(super) fn site_in(painter: &egui::Painter, site: &str, font: &FontId, room: f32) -> String {
+    let width = |t: &str| painter.layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x;
+    let mut cut = names_that_fit(&[site.to_string()], |n| width(&n[0]) <= room).remove(0);
+    while width(&cut) > room && cut.chars().count() > 2 {
+        cut = std::iter::once('…').chain(cut.chars().skip(2)).collect();
+    }
+    cut
+}
+
 /// Show the question in a bar over the page, on one line when the window is
 /// wide enough, else with the answers under the sentence. Gives the answer
 /// chosen (its place in `answers`).

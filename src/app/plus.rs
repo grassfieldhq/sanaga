@@ -291,6 +291,14 @@ pub fn format_number(v: f64) -> String {
     }
 }
 
+/// A site's name at the start of a line that says something of it: a long one
+/// takes a little less than half of the line, and keeps its end.
+fn site_name(ui: &mut Ui, th: &Theme, site: &str) {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let name = question::site_in(ui.painter(), site, &font, ui.available_width() * 0.45);
+    ui.label(RichText::new(name).color(th.text));
+}
+
 impl Sanaga {
     /// Memory saver: tabs left alone for a while are put to sleep (their page
     /// is closed and reloaded when you come back), like Chrome's.
@@ -664,7 +672,7 @@ impl Sanaga {
             }
             for (host, p) in &site_prefs {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(host).color(th.text));
+                    site_name(ui, th, host);
                     ui.label(RichText::new(super::sitepanel::summary(p)).color(th.sub));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.button(tr("Réinitialiser")).clicked() {
@@ -683,7 +691,7 @@ impl Sanaga {
                 ui.horizontal(|ui| {
                     let (badge, _) = ui.allocate_exact_size(vec2(18.0, 22.0), Sense::hover());
                     site_badge(ui.painter(), badge.center(), 8.0, site, site);
-                    ui.label(RichText::new(host_of(site)).color(th.text));
+                    site_name(ui, th, &host_of(site));
                     ui.label(RichText::new(format!("— {} : {}", kind_label(kind), if *allow { tr("autorisé") } else { tr("bloqué") })).color(th.sub));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.button(tr("Oublier")).clicked() {
@@ -700,7 +708,7 @@ impl Sanaga {
             }
             for (host, z) in &zooms {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(host).color(th.text));
+                    site_name(ui, th, host);
                     ui.label(RichText::new(format!("{:.0} %", z * 100.0)).color(th.sub));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui.button(tr("Réinitialiser")).clicked() {

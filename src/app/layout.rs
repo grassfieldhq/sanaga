@@ -91,9 +91,9 @@ impl Sanaga {
         let bg = ui.interact(full, egui::Id::new("titlebar-bg"), super::toolbar::bar_sense());
         window_drag(ui, &bg);
         self.window_controls(ui, full, th);
-        let title = self.tabs[self.active].title();
+        let tab = &self.tabs[self.active];
         let clip = full.shrink2(vec2(super::capsule::WIDTH + 20.0, 0.0));
-        ui.painter().with_clip_rect(clip).fit(full.center(), Align2::CENTER_CENTER, title, FontId::proportional(12.5), th.sub);
+        ui.painter().with_clip_rect(clip).fit_name(full.center(), Align2::CENTER_CENTER, tab.url(), &tab.title(), FontId::proportional(12.5), th.sub);
     }
 
     /// The floating address bar: a rounded card over the bottom of the window.
@@ -307,9 +307,10 @@ impl Sanaga {
                 let show_close = self.store.settings.close_right && (active || ui.rect_contains_pointer(r));
                 let text_right = r.right() - if show_close { 30.0 } else { 10.0 };
                 let clip = Rect::from_min_max(pos2(ic.x + 14.0, r.top()), pos2(text_right, r.bottom()));
-                ui.painter().with_clip_rect(clip).fit(
+                ui.painter().with_clip_rect(clip).fit_name(
                     pos2(clip.left(), r.center().y),
                     Align2::LEFT_CENTER,
+                    tab.url(),
                     &title,
                     FontId::proportional(13.0),
                     if active { th.text } else { th.text.gamma_multiply(0.85) },

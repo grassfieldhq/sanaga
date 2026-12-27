@@ -81,7 +81,8 @@ impl Sanaga {
                         super::chrome::site_badge(ui.painter(), badge.center(), 9.0, &url, &host);
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;
-                            ui.add(egui::Label::new(RichText::new(&host).size(15.0).family(bold()).color(th.text)).truncate());
+                            let name = super::question::site_in(ui.painter(), &host, &FontId::new(15.0, bold()), ui.available_width());
+                            ui.add(egui::Label::new(RichText::new(name).size(15.0).family(bold()).color(th.text)).truncate());
                             ui.label(RichText::new(tr("Réglages de ce site")).size(12.0).color(th.sub));
                         });
                     });

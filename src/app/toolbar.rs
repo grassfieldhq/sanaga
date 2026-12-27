@@ -284,6 +284,23 @@ impl Sanaga {
             x = left.max(x);
             right_edge = right;
         }
+        let mut rx = (right_edge - if right_edge < full.right() { 4.0 } else { 12.0 }).min(full.right() - 12.0);
+        // in a narrow window, the buttons that leave their place to the address
+        let downloads = self.tb("downloads") && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0);
+        let memory = |ui: &Ui, used: u64| ui.painter().layout_no_wrap(net::human_bytes(used), FontId::proportional(11.5), th.sub);
+        let width = |key: &str| match key {
+            "memory" => memory(ui, self.mem.1).size().x + 30.0,
+            "sidebar" => 46.0,
+            // (in the field)
+            "star" => 0.0,
+            _ => 36.0,
+        };
+        let mut buttons: Vec<(&str, f32)> = crate::store::TOOLBAR_BUTTONS.iter().map(|b| b.0).filter(|k| self.tb(k) && (*k != "downloads" || downloads)).map(|k| (k, width(k))).collect();
+        // (these two are in the field at all widths)
+        buttons.retain(|b| !matches!(b.0, "reader" | "reload"));
+        let tucked = self.store.settings.toolbar.split(',').any(|k| k.starts_with('~'));
+        let fixed = 40.0 + self.profile_width(ui, th) + 36.0 * self.store.buttons.len() as f32 + if tucked { 30.0 } else { 0.0 };
+        self.folded = folded(&buttons, rx - x - 16.0 - fixed, tucked);
         // buttons side by side share a capsule (their rects are kept for it)
         let capsule_layer = ui.painter().add(egui::Shape::Noop);
         let left_slots: std::cell::RefCell<Vec<Rect>> = Default::default();
@@ -299,7 +316,7 @@ impl Sanaga {
             ui.label(RichText::new(tr("Boutons de la barre d’outils")).strong());
             self.toolbar_menu(ui);
         });
-        if self.tb("sidebar") {
+        if self.tb_here("sidebar") {
             let sb = slot(&mut x, 36.0);
             if tool(ui, sb, Icon::Sidebar, true, self.sidebar_open, th, tr("Barre latérale")).clicked() {
                 self.sidebar_open = !self.sidebar_open;
@@ -312,7 +329,7 @@ impl Sanaga {
                 self.go_history(a, -1);
             }
         }
-        if self.tb("forward") {
+        if self.tb_here("forward") {
             let fwd = slot(&mut x, 36.0);
             if tool(ui, fwd, Icon::Forward, can_fwd, false, th, tr("Page suivante (Alt+→)")).clicked() {
                 self.go_history(a, 1);
@@ -329,7 +346,7 @@ impl Sanaga {
                 }
             }
         }
-        if self.tb("home") {
+        if self.tb_here("home") {
             let hm = slot(&mut x, 36.0);
             if tool(ui, hm, Icon::Home, true, false, th, tr("Page d’accueil")).clicked() {
                 self.go_home(a);
@@ -338,7 +355,6 @@ impl Sanaga {
         let left_end = x + 8.0;
 
         // right side, from the edge inwards
-        let mut rx = (right_edge - if right_edge < full.right() { 4.0 } else { 12.0 }).min(full.right() - 12.0);
         let slot_r = |rx: &mut f32, w: f32| {
             let r = Rect::from_min_size(pos2(*rx - w, cy - 16.0), vec2(w, 32.0));
             *rx -= w;
@@ -389,14 +405,14 @@ impl Sanaga {
         // mobile preview beside the page does: the rest of the bar is
         // drawn for the tab in use now)
         let a = self.active.min(self.tabs.len().saturating_sub(1));
-        if self.tb("overview") {
+        if self.tb_here("overview") {
             let ov_r = slot_r(&mut rx, 36.0);
             if tool(ui, ov_r, Icon::Grid, true, self.overview_open, th, tr("Aperçu des onglets (Ctrl+Maj+O)")).clicked() {
                 self.toggle_overview();
             }
         }
         let has_page = !self.tabs[a].url().starts_with("sanaga://");
-        if self.tb("share") {
+        if self.tb_here("share") {
             let share_r = slot_r(&mut rx, 36.0);
             let sresp = tool(ui, share_r, Icon::Share, has_page, self.share_open, th, tr("Partager"));
             if sresp.clicked() {
@@ -407,7 +423,7 @@ impl Sanaga {
         } else {
             self.share_rect = self.menu_rect;
         }
-        if self.tb("summary") {
+        if self.tb_here("summary") {
             let r = slot_r(&mut rx, 36.0);
             let on = self.assistant.is_some();
             let can = matches!(self.tabs[a].view, View::Web);
@@ -422,49 +438,49 @@ impl Sanaga {
                 }
             }
         }
-        if self.tb("mobile") {
+        if self.tb_here("mobile") {
             let r = slot_r(&mut rx, 36.0);
             let on = self.device.is_some();
             if tool(ui, r, Icon::Phone, true, on, th, tr("Simulateur mobile (Ctrl+Maj+M)")).clicked() {
                 self.toggle_devices();
             }
         }
-        if self.tb("print") {
+        if self.tb_here("print") {
             let r = slot_r(&mut rx, 36.0);
             if tool(ui, r, Icon::Print, has_page, false, th, tr("Imprimer… (Ctrl+P)")).clicked() {
                 self.print_page();
             }
         }
-        if self.tb("reading") {
+        if self.tb_here("reading") {
             let r = slot_r(&mut rx, 36.0);
             if tool(ui, r, Icon::Glasses, true, false, th, tr("Liste de lecture")).clicked() {
                 self.sidebar_open = !self.sidebar_open;
             }
         }
-        if self.tb("bookmarks") {
+        if self.tb_here("bookmarks") {
             let r = slot_r(&mut rx, 36.0);
             if tool(ui, r, Icon::StarFilled, true, false, th, tr("Favoris")).clicked() {
                 self.open_tab("sanaga://bookmarks", false);
             }
         }
-        if self.tb("newtab") {
+        if self.tb_here("newtab") {
             let r = slot_r(&mut rx, 36.0);
             if tool(ui, r, Icon::Plus, true, false, th, tr("Nouvel onglet (Ctrl+T)")).clicked() {
                 self.open_tab("sanaga://newtab", false);
             }
         }
-        if self.tb("downloads") && (!self.store.downloads.is_empty() || crate::page::downloads_under_way() > 0) {
+        if downloads && self.tb_here("downloads") {
             let dl = slot_r(&mut rx, 36.0);
             if tool(ui, dl, Icon::Download, true, false, th, tr("Téléchargements (Ctrl+J)")).clicked() {
                 self.open_tab("sanaga://downloads", false);
             }
         }
         let now = ui.input(|i| i.time);
-        if self.tb("memory") {
+        if self.tb_here("memory") {
             if now - self.mem.0 > 2.0 {
                 self.mem = (now, net::memory_used_cached());
             }
-            let mg = ui.painter().layout_no_wrap(net::human_bytes(self.mem.1), FontId::proportional(11.5), th.sub);
+            let mg = memory(ui, self.mem.1);
             let mr = slot_r(&mut rx, mg.size().x + 30.0);
             let mresp = ui.interact(mr, egui::Id::new("memchip"), Sense::hover());
             if mresp.hovered() {
@@ -476,16 +492,7 @@ impl Sanaga {
         }
         let right_start = rx - 8.0;
 
-        // centred address field
-        let want = (full.width() * 0.46).clamp(340.0, 760.0);
-        let mut fl = full.center().x - want / 2.0;
-        let mut fr = full.center().x + want / 2.0;
-        if fl < left_end {
-            fr += left_end - fl;
-            fl = left_end;
-        }
-        fr = fr.min(right_start).max(fl + 120.0);
-        let rect = Rect::from_min_max(pos2(fl, cy - 18.0), pos2(fr, cy + 18.0));
+        let rect = field_between(full, cy, left_end, right_start);
         // the capsules, drawn under the buttons (not in the floating bar, a
         // capsule itself)
         if self.bar_at() != super::layout::BarAt::Floating {
@@ -519,10 +526,14 @@ impl Sanaga {
         // bookmark star on the left, reload / stop on the right
         let star_r = Rect::from_center_size(pos2(rect.left() + 18.0, rect.center().y), vec2(24.0, 24.0));
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("star-rect"), star_r));
+        let mut text_left = star_r.right();
         if is_ntp {
             icons::paint(ui.painter(), star_r.shrink(6.0), Icon::Search, th.sub);
         } else if (url.starts_with("sanaga://") && url != "sanaga://welcome") || !self.tb("star") {
             // Sanaga's own pages: nothing to bookmark
+        } else if !self.tb_here("star") {
+            // (a narrow field is the address's: the star is in the » menu)
+            text_left = rect.left() + 6.0;
         } else {
             let bookmarked = self.store.is_bookmarked(&url);
             let sresp = ui.interact(star_r, egui::Id::new("star"), Sense::click()).tip(if bookmarked { tr("Retirer des favoris (Ctrl+D)") } else { tr("Ajouter aux favoris (Ctrl+D)") });
@@ -553,8 +564,9 @@ impl Sanaga {
         }
         // Reader button, as in Safari's address field
         let can_read = (url.starts_with("http://") || url.starts_with("https://") || url.starts_with("file://")) && self.tb("reader");
-        if can_read {
-            let reading = self.tabs[a].reader;
+        let reading = self.tabs[a].reader;
+        // (nor there: Sanaga's menu has the Reader too)
+        if can_read && (reading || rect.width() >= FIELD_LEAST) {
             let rd = Rect::from_center_size(pos2(text_right - 12.0, rect.center().y), vec2(24.0, 24.0));
             let resp = ui.interact(rd, egui::Id::new("reader-btn"), Sense::click());
             super::chrome::focus_ring(ui, &resp, rd.shrink(2.0), 6.0, th);
@@ -588,6 +600,7 @@ impl Sanaga {
         // person wants it whole), centred, with a padlock
         if !focused {
             let font = FontId::proportional(14.0);
+            let span = egui::Rangef::new(text_left, text_right);
             // The padlock says what the engine knows of the page shown: a
             // closed one for a certificate the system trusts, a struck-out
             // red one when the person went on despite an invalid
@@ -606,34 +619,11 @@ impl Sanaga {
             } else if url.starts_with("sanaga://") {
                 (egui::text::LayoutJob::simple_singleline(self.tabs[a].title(), font, th.text), th.text, None)
             } else {
-                let (site, rest) = display_url(&url, self.store.settings.full_urls);
-                let mut job = egui::text::LayoutJob::default();
-                job.append(&site, 0.0, egui::TextFormat::simple(font.clone(), th.text));
-                job.append(&rest, 0.0, egui::TextFormat::simple(font, th.sub));
-                (job, th.text, secure)
+                (address_job(ui.painter(), &url, self.store.settings.full_urls, font, line_room(span, secure), th), th.text, secure)
             };
-            // (too long for the pill: it ends with "…" instead of being cut
-            // in the middle of a letter)
-            let mut job = job;
-            job.wrap = egui::text::TextWrapping { max_width: (text_right - star_r.right() - 30.0).max(0.0), max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
-            let g = ui.painter().layout_job(job);
-            let gw = g.size().x.min(text_right - star_r.right() - 30.0).max(0.0);
-            let lock_w = if lock.is_some() { 17.0 } else { 0.0 };
-            let x0 = rect.center().x - (gw + lock_w) / 2.0;
-            if let Some(trusted) = lock {
-                let r = Rect::from_center_size(pos2(x0 + 5.0, rect.center().y), vec2(11.0, 11.0));
-                if trusted {
-                    icons::paint(ui.painter(), r, Icon::Lock, th.sub);
-                } else {
-                    let red = Color32::from_rgb(0xD9, 0x30, 0x25);
-                    icons::paint(ui.painter(), r, Icon::Lock, red);
-                    ui.painter().line_segment([r.left_bottom() + vec2(-1.0, 1.0), r.right_top() + vec2(1.0, -1.0)], Stroke::new(1.6, red));
-                }
-            }
-            let clip = Rect::from_min_max(pos2(x0 + lock_w, rect.top()), pos2(x0 + lock_w + gw, rect.bottom()));
-            ui.painter().with_clip_rect(clip).galley(pos2(clip.left(), rect.center().y - g.size().y / 2.0), g, col);
+            paint_line(ui.painter(), rect, span, job, col, lock, th);
         }
-        let te_rect = Rect::from_min_max(pos2(star_r.right() + 4.0, rect.top()), pos2(text_right, rect.bottom()));
+        let te_rect = Rect::from_min_max(pos2(text_left + 4.0, rect.top()), pos2(text_right, rect.bottom()));
         let engine = self.store.settings.engine;
         let home = self.store.settings.home.clone();
         // arrows move through the suggestions (the field shows the one picked),
@@ -759,12 +749,166 @@ impl Sanaga {
         self.store.settings.toolbar.split(',').any(|k| k == key)
     }
 
+    /// Is it shown, and has it its place at this window's width?
+    fn tb_here(&self, key: &str) -> bool {
+        self.tb(key) && !self.folded.contains(&key)
+    }
+
     /// Tick boxes for the toolbar buttons (toolbar right-click).
     pub(super) fn toolbar_menu(&mut self, ui: &mut Ui) {
         if toolbar_checkboxes(ui, &mut self.store.settings.toolbar) {
             self.store.save_settings();
         }
     }
+}
+
+/// The address in the field, `room` wide, when it is not being edited: the
+/// two parts of `display_url`. When both do not fit, the path goes first (the
+/// field ends it with "…", or leaves it out), then the scheme, then the
+/// beginning of the site's name (and a port that would leave little of it):
+/// its end, which says whose site it is, is always read. A file's name and an
+/// address without a site stay as they are.
+fn address_in(painter: &egui::Painter, url: &str, full: bool, font: &FontId, room: f32) -> (String, String) {
+    let width = |t: &str| painter.layout_no_wrap(t.to_string(), font.clone(), Color32::WHITE).size().x;
+    let whole = display_url(url, full);
+    // (a page made by a site, "blob:https://…", is of that site)
+    let page = url.trim_start_matches("blob:");
+    if page.len() < url.len() && width(&whole.0) <= room {
+        return whole;
+    }
+    let (site, rest) = display_url(page, full);
+    let named = url::Url::parse(page).ok().filter(|u| u.scheme() != "file" && u.host_str().is_some_and(|h| !h.is_empty()));
+    let Some(address) = named else { return (site, rest) };
+    // (with the "…" of a path cut short, which must not take the name's place)
+    if width(&format!("{site}{rest}")) <= room || (!rest.is_empty() && width(&format!("{site}…")) + 1.0 <= room) {
+        return (site, rest);
+    }
+    if width(&site) <= room {
+        return (site, String::new());
+    }
+    let name = site.split_once("://").map_or(site.as_str(), |(_, name)| name);
+    let cut = super::question::site_in(painter, name, font, room);
+    // (a port does not take the place of the last letters of the name)
+    let port = address.port().map(|p| format!(":{p}")).unwrap_or_default();
+    if !port.is_empty() && cut.starts_with('…') && cut.chars().count() < NAME_READ + port.len() {
+        return (super::question::site_in(painter, name.strip_suffix(&port).unwrap_or(name), font, room), String::new());
+    }
+    (cut, String::new())
+}
+
+/// How much of a name cut short is read, at least, before its port is.
+const NAME_READ: usize = 30;
+
+/// The width of the padlock before what the field says.
+fn lock_width(lock: Option<bool>) -> f32 {
+    if lock.is_some() {
+        17.0
+    } else {
+        0.0
+    }
+}
+
+/// The room a line of the field has between its buttons, after its padlock.
+fn line_room(span: egui::Rangef, lock: Option<bool>) -> f32 {
+    (span.span() - 12.0 - lock_width(lock)).max(0.0)
+}
+
+/// The address as the field says it in this room: the site in full colour,
+/// the rest dimmed.
+fn address_job(painter: &egui::Painter, url: &str, full: bool, font: FontId, room: f32, th: &Theme) -> egui::text::LayoutJob {
+    let (site, rest) = address_in(painter, url, full, &font, room);
+    let mut job = egui::text::LayoutJob::default();
+    job.append(&site, 0.0, egui::TextFormat::simple(font.clone(), th.text));
+    job.append(&rest, 0.0, egui::TextFormat::simple(font, th.sub));
+    job
+}
+
+/// What the field says when it is not being edited, after its padlock:
+/// centred in the field, or beside it when its buttons (outside `span`) are
+/// in the way.
+fn paint_line(painter: &egui::Painter, field: Rect, span: egui::Rangef, mut job: egui::text::LayoutJob, col: Color32, lock: Option<bool>, th: &Theme) {
+    // (a path too long for the pill ends with "…" instead of being cut in
+    // the middle of a letter; a site's name keeps its end)
+    let room = line_room(span, lock);
+    job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+    let g = painter.layout_job(job);
+    let gw = g.size().x.min(room);
+    let lock_w = lock_width(lock);
+    let x0 = (field.center().x - (gw + lock_w) / 2.0).min(span.max - 6.0 - gw - lock_w).max(span.min + 4.0);
+    if let Some(trusted) = lock {
+        let r = Rect::from_center_size(pos2(x0 + 5.0, field.center().y), vec2(11.0, 11.0));
+        if trusted {
+            icons::paint(painter, r, Icon::Lock, th.sub);
+        } else {
+            let red = Color32::from_rgb(0xD9, 0x30, 0x25);
+            icons::paint(painter, r, Icon::Lock, red);
+            painter.line_segment([r.left_bottom() + vec2(-1.0, 1.0), r.right_top() + vec2(1.0, -1.0)], Stroke::new(1.6, red));
+        }
+    }
+    let clip = Rect::from_min_max(pos2(x0 + lock_w, field.top()), pos2(x0 + lock_w + gw, field.bottom()));
+    painter.with_clip_rect(clip).galley(pos2(clip.left(), field.center().y - g.size().y / 2.0), g, col);
+}
+
+/// The width the address field keeps in a narrow window: with less, the
+/// buttons beside it leave it their place, then its own star and Reader's
+/// button; and with less than `FIELD_NARROW`, those at the left of the bar.
+const FIELD_LEAST: f32 = 260.0;
+const FIELD_NARROW: f32 = 190.0;
+
+/// The buttons that leave their place to the address, the first first, and
+/// the width of the field under which they do.
+const GIVE_PLACE: [(&str, f32); 14] = [
+    ("memory", FIELD_LEAST),
+    ("mobile", FIELD_LEAST),
+    ("print", FIELD_LEAST),
+    ("reading", FIELD_LEAST),
+    ("bookmarks", FIELD_LEAST),
+    ("newtab", FIELD_LEAST),
+    ("summary", FIELD_LEAST),
+    ("share", FIELD_LEAST),
+    ("overview", FIELD_LEAST),
+    ("downloads", FIELD_LEAST),
+    ("star", FIELD_LEAST),
+    ("forward", FIELD_NARROW),
+    ("home", FIELD_NARROW),
+    ("sidebar", FIELD_NARROW),
+];
+
+/// Which of these buttons (their name and width) go to the » menu when they
+/// and the field have this much room; `tucked`: the menu is there already.
+fn folded(buttons: &[(&'static str, f32)], room: f32, tucked: bool) -> Vec<&'static str> {
+    let mut field = room - buttons.iter().map(|b| b.1).sum::<f32>();
+    let mut gone = Vec::new();
+    let mut menu = tucked;
+    for (key, least) in GIVE_PLACE {
+        let Some((_, width)) = buttons.iter().find(|b| b.0 == key) else { continue };
+        // (the star gives no place to a field that would lose more to the menu)
+        if field >= least || (key == "star" && !menu) {
+            continue;
+        }
+        // (the memory in use is only told: it is not in the menu)
+        if key != "memory" && !menu {
+            menu = true;
+            field -= 30.0;
+        }
+        field += width;
+        gone.push(key);
+    }
+    gone
+}
+
+/// The address field's place, centred in the bar when the buttons on both
+/// sides leave it there.
+fn field_between(full: Rect, cy: f32, left_end: f32, right_start: f32) -> Rect {
+    let want = (full.width() * 0.46).clamp(340.0, 760.0);
+    let mut fl = full.center().x - want / 2.0;
+    let mut fr = full.center().x + want / 2.0;
+    if fl < left_end {
+        fr += left_end - fl;
+        fl = left_end;
+    }
+    fr = fr.min(right_start).max(fl + 120.0);
+    Rect::from_min_max(pos2(fl, cy - 18.0), pos2(fr, cy + 18.0))
 }
 
 /// The address as the address bar shows it when not editing: the site part
@@ -821,5 +965,152 @@ mod display_tests {
         assert_eq!(display_url("file:///notes.txt", false), ("notes.txt".into(), " — /".into()));
         assert_eq!(display_url("file:///home/ada/", false), ("/home/ada/".into(), "".into()));
         assert_eq!(display_url("file:///home/ada/a.txt", true), ("file:///home/ada/a.txt".into(), "".into()));
+    }
+}
+
+#[cfg(test)]
+mod address_tests {
+    use super::*;
+
+    const LONG: &str = "accounts.google.com.signin.v2.identifier.session-7f3a9c21e5.continue.to.your.account.evil.example";
+    /// Windows narrow and wide.
+    const WIDTHS: [f32; 4] = [480.0, 560.0, 700.0, 1280.0];
+
+    /// The address field in a window of this width, and what is free in it,
+    /// with a new profile's buttons (some downloads done) and this much more
+    /// (a profile's name, the person's own buttons).
+    fn field(window: f32, more: f32) -> (Rect, egui::Rangef) {
+        let full = Rect::from_min_size(pos2(0.0, 0.0), vec2(window, 52.0));
+        // (between the window's buttons, and the profile and the menu)
+        let (left, right) = (13.0 + super::super::capsule::WIDTH + 13.0, window - 12.0 - 40.0 - 32.0 - more);
+        let width = |k: &str| match k {
+            "memory" => 78.0,
+            "sidebar" => 46.0,
+            "star" => 0.0,
+            _ => 36.0,
+        };
+        let buttons: Vec<_> = crate::store::TOOLBAR_BUTTONS.iter().filter(|(k, on)| *on && !matches!(*k, "reader" | "reload")).map(|(k, _)| (*k, width(k))).collect();
+        let gone = folded(&buttons, right - left - 16.0, false);
+        let taken = |at_left: bool| buttons.iter().filter(|(k, _)| !gone.contains(k) && matches!(*k, "sidebar" | "back" | "forward") == at_left).map(|b| b.1).sum::<f32>();
+        let menu = if gone.iter().any(|k| *k != "memory") { 30.0 } else { 0.0 };
+        let (left_end, right_start) = (left + taken(true) + 8.0, right - menu - taken(false) - 8.0);
+        let r = field_between(full, 26.0, left_end, right_start);
+        assert!(r.left() >= left_end && r.right() <= right_start + 0.1, "{window}: under the buttons");
+        // (the star; reload, and the Reader's button)
+        let star = !gone.contains(&"star");
+        (r, egui::Rangef::new(r.left() + if star { 30.0 } else { 6.0 }, r.right() - if r.width() >= FIELD_LEAST { 58.0 } else { 32.0 }))
+    }
+
+    /// The letters seen in the field.
+    fn read(window: f32, job: impl Fn(&egui::Painter, f32, &Theme) -> egui::text::LayoutJob) -> String {
+        let ctx = egui::Context::default();
+        let th = theme(false, false);
+        let (rect, span) = field(window, 0.0);
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(window, 600.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| paint_line(ui.painter(), rect, span, job(ui.painter(), line_room(span, Some(true)), &th), th.text, Some(true), &th));
+        out.textures_delta.clear();
+        let mut seen = String::new();
+        for s in out.shapes {
+            if let egui::Shape::Text(t) = s.shape {
+                let r = t.visual_bounding_rect();
+                assert!(s.clip_rect.expand(1.0).contains_rect(r), "{window}: {r:?} cut by {:?}", s.clip_rect);
+                assert!(span.min <= r.left() && r.right() <= span.max, "{window}: {r:?} over the buttons, outside {span:?}");
+                seen.extend(t.galley.rows.iter().flat_map(|row| row.glyphs.iter().map(|g| g.chr)));
+            }
+        }
+        seen
+    }
+
+    fn address(window: f32, url: &str, full: bool) -> String {
+        read(window, |p, room, th| address_job(p, url, full, FontId::proportional(14.0), room, th))
+    }
+
+    #[test]
+    fn the_end_of_a_long_name_is_in_the_field() {
+        for w in WIDTHS {
+            for full in [false, true] {
+                for (url, end) in [
+                    (format!("https://{LONG}/"), ".evil.example"),
+                    (format!("https://{LONG}/accounts.google.com/a/long/way?continue=https://accounts.google.com/"), ".evil.example"),
+                    (format!("http://{LONG}/"), ".evil.example"),
+                    (format!("https://{LONG}:8443/accounts.google.com"), if w > 700.0 { ".evil.example:8443" } else { "account.evil.example" }),
+                    ("https://xn--accounts-google-com-signin-v2-identifier-session-nie.xn--compte--vrifier-maintenant-jec8w.xn--80ak6aa92e.com/a".to_string(), ".xn--80ak6aa92e.com"),
+                    (format!("blob:https://{LONG}/0d0f7a5c-6d7d-4c1a-9a53-3a1b1f6a2c11"), ".evil.example"),
+                ] {
+                    let seen = address(w, &url, full);
+                    assert!(seen.starts_with('…') && seen.ends_with(end), "{w}: {seen:?} for {url}");
+                }
+            }
+        }
+        // whatever the window's width
+        for w in (480..1600).step_by(7).map(|w| w as f32) {
+            let seen = address(w, &format!("https://{LONG}/"), false);
+            assert!(seen.ends_with(".evil.example"), "{w}: {seen:?}");
+        }
+    }
+
+    #[test]
+    fn a_path_is_cut_before_the_name() {
+        let path = "a/rather/long/way/to/a/page/of/this/site/which/fits/in/no/window/".repeat(3);
+        for w in WIDTHS {
+            for (url, site) in [
+                (format!("https://www.example.com/{path}"), "example.com"),
+                (format!("https://site.example:8443/{path}"), "site.example:8443"),
+                (format!("https://192.168.100.200:8080/{path}"), "192.168.100.200:8080"),
+                (format!("https://xn--caf-dma.example/{path}"), "xn--caf-dma.example"),
+            ] {
+                let seen = address(w, &url, false);
+                assert!(seen.starts_with(site) && (seen.ends_with('…') || seen == site), "{w}: {seen:?} for {url}");
+            }
+        }
+        // (nothing is lost of an address that has its place)
+        assert_eq!(address(1280.0, "https://www.example.com/a?b=1", false), "example.com/a?b=1");
+        assert_eq!(address(1280.0, "https://www.example.com/a?b=1", true), "https://www.example.com/a?b=1");
+        assert_eq!(address(480.0, "http://10.0.0.1/", false), "http://10.0.0.1");
+    }
+
+    #[test]
+    fn a_file_and_an_address_without_a_site_stay_as_they_were() {
+        for w in WIDTHS {
+            for url in [
+                "file:///home/ada/Documents/a-rather-long-folder/another-one/and-yet-another/A letter to somebody.pdf",
+                "about:blank",
+                "about:srcdoc",
+                "data:text/plain,accounts.google.com.signin.v2.identifier.session.continue.to.your.account",
+            ] {
+                let before = read(w, |_, _, th| {
+                    let (site, rest) = display_url(url, false);
+                    let mut job = egui::text::LayoutJob::default();
+                    job.append(&site, 0.0, egui::TextFormat::simple(FontId::proportional(14.0), th.text));
+                    job.append(&rest, 0.0, egui::TextFormat::simple(FontId::proportional(14.0), th.sub));
+                    job
+                });
+                assert_eq!(address(w, url, false), before, "{w}");
+            }
+        }
+    }
+
+    #[test]
+    fn buttons_leave_their_place_to_the_address_in_a_narrow_window() {
+        for w in WIDTHS {
+            // (with a profile's name, or two buttons of the person's own;
+            // Sanaga's window is not narrower than 560)
+            for more in [0.0, 72.0].into_iter().filter(|more| w >= 560.0 || *more == 0.0) {
+                let (field, span) = field(w, more);
+                assert!(field.width() >= if w < 700.0 { 170.0 } else { FIELD_LEAST }, "{w}, {more}: {}", field.width());
+                assert!(line_room(span, Some(true)) >= 100.0, "{w}, {more}: {}", line_room(span, Some(true)));
+            }
+        }
+        let buttons = [("sidebar", 46.0), ("back", 36.0), ("forward", 36.0), ("star", 0.0), ("memory", 78.0), ("mobile", 36.0), ("share", 36.0)];
+        let with = |field: f32| field + buttons.iter().map(|b| b.1).sum::<f32>();
+        assert!(folded(&buttons, with(260.0), false).is_empty());
+        // (what is only told goes first, without a menu for it)
+        assert_eq!(folded(&buttons, with(259.0), false), ["memory"]);
+        assert_eq!(folded(&buttons, with(175.0), false), ["memory", "mobile", "share"]);
+        assert_eq!(folded(&buttons, with(100.0), true), ["memory", "mobile", "share", "star"]);
+        assert_eq!(folded(&buttons, with(20.0), true), ["memory", "mobile", "share", "star", "forward"]);
+        assert_eq!(folded(&buttons, 0.0, true), ["memory", "mobile", "share", "star", "forward", "sidebar"]);
+        // (the star alone is not worth a menu)
+        assert!(folded(&[("star", 0.0)], 200.0, false).is_empty());
     }
 }

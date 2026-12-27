@@ -77,6 +77,12 @@ below as well.
   a long name loses its beginning, not its end, and in a narrow window the
   answers go under the sentence. A user name read in a page is shown on one
   line, no longer than a name.
+- **The end of a site's name stays in the address bar** too, when it is not
+  being edited: in a narrow window the path is cut first, then the beginning
+  of the name. So it is in the site's settings, the Share window, the lists
+  of pages, the phone simulator's bar and on a tab without a title. When the
+  window is narrow, the toolbar's buttons go to its » menu one after the
+  other, so that the address keeps its place.
 
 ### Changed
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own

@@ -100,13 +100,7 @@ impl Sanaga {
                         card_bg(ui.painter(), sq, 16, th, resp.hovered());
                         site_badge(ui.painter(), sq.center(), 17.0, url, title);
                         // (the room of its tile, no more: names ran into one another)
-                        ui.painter().with_clip_rect(r.shrink2(vec2(5.0, 0.0))).fit(
-                            pos2(r.center().x, r.top() + 90.0),
-                            Align2::CENTER_CENTER,
-                            if title.is_empty() { host_of(url) } else { title.clone() },
-                            FontId::proportional(12.5),
-                            th.text,
-                        );
+                        ui.painter().with_clip_rect(r.shrink2(vec2(5.0, 0.0))).fit_name(pos2(r.center().x, r.top() + 90.0), Align2::CENTER_CENTER, url, title, FontId::proportional(12.5), th.text);
                         super::chrome::focus_ring(ui, &resp, sq, 16.0, th);
                         let resp = resp.tip(url);
                         super::toolbar::named(&resp, egui::accesskit::Role::Link, if title.is_empty() { url } else { title });
@@ -132,7 +126,7 @@ impl Sanaga {
                         let clip = Rect::from_min_max(pos2(r.left() + 44.0, r.top()), pos2(r.right() - 12.0, r.bottom()));
                         let p = ui.painter().with_clip_rect(clip);
                         p.fit(pos2(clip.left(), r.center().y - 8.0), Align2::LEFT_CENTER, title, FontId::new(13.0, bold()), th.text);
-                        p.fit(pos2(clip.left(), r.center().y + 9.0), Align2::LEFT_CENTER, site_label(url), FontId::proportional(12.0), th.sub);
+                        p.fit_site(pos2(clip.left(), r.center().y + 9.0), Align2::LEFT_CENTER, url, FontId::proportional(12.0), th.sub);
                         super::chrome::focus_ring(ui, &resp, r, 10.0, th);
                         let resp = resp.tip(url);
                         super::toolbar::named(&resp, egui::accesskit::Role::Link, if title.is_empty() { url } else { title });
@@ -161,8 +155,8 @@ impl Sanaga {
                                 let clip = Rect::from_min_max(pos2(r.left() + 44.0, r.top()), pos2(r.right() - 10.0, r.bottom()));
                                 let p = ui.painter().with_clip_rect(clip);
                                 let t = if title.is_empty() { host_of(url) } else { title.clone() };
-                                p.fit(pos2(clip.left(), r.center().y - 8.0), Align2::LEFT_CENTER, &t, FontId::new(13.0, bold()), th.text);
-                                p.fit(pos2(clip.left(), r.center().y + 9.0), Align2::LEFT_CENTER, site_label(url), FontId::proportional(12.0), th.sub);
+                                p.fit_name(pos2(clip.left(), r.center().y - 8.0), Align2::LEFT_CENTER, url, title, FontId::new(13.0, bold()), th.text);
+                                p.fit_site(pos2(clip.left(), r.center().y + 9.0), Align2::LEFT_CENTER, url, FontId::proportional(12.0), th.sub);
                                 super::chrome::focus_ring(ui, &resp, r, 12.0, th);
                                 let resp = resp.tip(url);
                                 super::toolbar::named(&resp, egui::accesskit::Role::Link, &t);
@@ -190,8 +184,8 @@ impl Sanaga {
                             site_badge(ui.painter(), pos2(r.left() + 16.0, r.center().y), 8.0, url, title);
                             let clip = Rect::from_min_max(pos2(r.left() + 32.0, r.top()), pos2(r.right() - 8.0, r.bottom()));
                             let t = if title.is_empty() { host_of(url) } else { title.clone() };
-                            let g = ui.painter().with_clip_rect(clip).fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, &t, FontId::proportional(13.0), th.text);
-                            ui.painter().with_clip_rect(clip).fit(pos2(g.right() + 10.0, r.center().y), Align2::LEFT_CENTER, site_label(url), FontId::proportional(12.0), th.sub);
+                            let g = ui.painter().with_clip_rect(clip).fit_name(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, url, title, FontId::proportional(13.0), th.text);
+                            ui.painter().with_clip_rect(clip).fit_site(pos2(g.right() + 10.0, r.center().y), Align2::LEFT_CENTER, url, FontId::proportional(12.0), th.sub);
                             super::chrome::focus_ring(ui, &resp, r, 8.0, th);
                             let resp = resp.tip(url);
                             super::toolbar::named(&resp, egui::accesskit::Role::Link, &t);
