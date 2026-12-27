@@ -27,7 +27,9 @@ below as well.
   count in private tabs only, and are forgotten with the last one.
 - **A copied password is marked as a secret** for clipboard histories and
   leaves the clipboard after a minute; so is what is copied in a private tab.
-- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4.
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4;
+  `serde` 1.0.230 and `pin-project-lite` 0.2.19, in place of versions withdrawn
+  from crates.io.
 - **An outside tool's call is shown whole before it is accepted**: what is
   sent is shown in full, in a box of its own (monospace, wrapped), with the
   characters that draw nothing written out; "Accept" waits until the box
