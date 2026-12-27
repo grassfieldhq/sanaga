@@ -72,26 +72,62 @@ pub(super) fn fitted(painter: &egui::Painter, text: &str, font: &FontId, room: f
     made
 }
 
+/// How long a button asks "Confirm?" before it goes back to its own words.
+const ASKS_FOR: f64 = 4.0;
+
+/// A button that asks "Confirm?": since when, and the latest press of the
+/// mouse since.
+#[derive(Clone, Copy)]
+struct Asking {
+    since: f64,
+    press: Option<f64>,
+}
+
+/// Does this button ask "Confirm?" now? (Said before it is drawn.)
+pub(super) fn asks_again(ctx: &egui::Context, id: egui::Id) -> bool {
+    let (now, pressed) = ctx.input(|i| (i.time, i.pointer.primary_pressed()));
+    let Some(mut asking) = ctx.data(|d| d.get_temp::<Asking>(id)).filter(|a| now - a.since < ASKS_FOR) else { return false };
+    if pressed {
+        asking.press = Some(now);
+        ctx.data_mut(|d| d.insert_temp(id, asking));
+    }
+    true
+}
+
+/// It was clicked: the first click makes it ask, the next one confirms —
+/// true then —, as long as it began half a second later, like the click
+/// on the assistant's "Accept": the second click of a double click is not
+/// an answer.
+pub(super) fn clicked_again(ctx: &egui::Context, id: egui::Id) -> bool {
+    let (now, by_pointer) = ctx.input(|i| (i.time, i.pointer.primary_clicked()));
+    let asking = ctx.data(|d| d.get_temp::<Asking>(id)).filter(|a| now - a.since < ASKS_FOR);
+    match asking {
+        Some(a) if super::assistant::accept_armed(a.since, now, a.press, by_pointer) => {
+            ctx.data_mut(|d| d.remove::<Asking>(id));
+            true
+        }
+        Some(_) => false,
+        None => {
+            ctx.data_mut(|d| d.insert_temp(id, Asking { since: now, press: None }));
+            // (it goes back to its own words by itself)
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(ASKS_FOR));
+            false
+        }
+    }
+}
+
 /// A button for what can't be undone (erase the history, delete a password,
 /// remove an extension): the first press only arms it — it turns red and
 /// asks "Confirm?" for a few seconds — the second does it. One slip of the
 /// mouse no longer destroys anything.
 pub(super) fn confirm_button(ui: &mut Ui, what: impl std::hash::Hash + std::fmt::Debug, label: &str) -> bool {
     let id = egui::Id::new(("confirm-button", what));
-    let now = ui.input(|i| i.time);
-    let armed = ui.ctx().data(|d| d.get_temp::<f64>(id)).is_some_and(|t| now - t < 4.0);
-    let button = if armed { egui::Button::new(egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B)) } else { egui::Button::new(label) };
-    if !ui.add(button).clicked() {
-        return false;
+    let mut button = egui::Button::new(label);
+    if asks_again(ui.ctx(), id) {
+        let sure = egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE);
+        button = egui::Button::new(sure).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B));
     }
-    if armed {
-        ui.ctx().data_mut(|d| d.remove::<f64>(id));
-        return true;
-    }
-    ui.ctx().data_mut(|d| d.insert_temp(id, now));
-    // (it goes back to its own words by itself)
-    ui.ctx().request_repaint_after(std::time::Duration::from_secs(4));
-    false
+    ui.add(button).clicked() && clicked_again(ui.ctx(), id)
 }
 
 pub(super) fn icon_button_small(ui: &mut Ui, icon: Icon, th: &Theme) -> Response {
@@ -543,4 +579,40 @@ pub(super) fn menu_sub<R>(ui: &mut Ui, icon: Icon, label: &str, add: impl FnOnce
     let lit = resp.hovered() || resp.has_focus() || inner.is_some();
     icons::paint(ui.painter(), Rect::from_center_size(pos2(resp.rect.left() + 14.0, resp.rect.center().y), vec2(13.0, 13.0)), icon, if lit { Color32::WHITE } else { text });
     inner.map(|i| i.inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A button that asks twice, in a window without a screen: what each
+    /// frame gave, at these times, for the mouse pressed (true) or let go.
+    fn answers(events: &[(f64, bool)]) -> Vec<bool> {
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(300.0, 100.0));
+        let frame = |time: f64, events: Vec<egui::Event>| {
+            let mut confirmed = false;
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), time: Some(time), events, ..Default::default() }, |ui| {
+                confirmed |= confirm_button(ui, "test", "Supprimer tout ceci");
+            });
+            out.textures_delta.clear();
+            confirmed
+        };
+        let pos = pos2(20.0, 12.0);
+        frame(0.0, vec![egui::Event::PointerMoved(pos)]);
+        events.iter().map(|&(time, pressed)| frame(time, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }])).collect()
+    }
+
+    #[test]
+    fn a_double_click_does_not_confirm() {
+        // a double click, and a third click begun too early
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false)]), [false; 4]);
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false), (1.4, true), (1.7, false)]), [false; 6]);
+        // two clicks, the second begun once the question was read
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.8, true), (1.9, false)]), [false, false, false, true]);
+        // (a double click by habit, then the answer)
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false), (2.0, true), (2.1, false)]), [false, false, false, false, false, true]);
+        // too late: it asks again
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (6.0, true), (6.1, false)]), [false; 4]);
+    }
 }

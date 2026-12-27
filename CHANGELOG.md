@@ -46,6 +46,10 @@ below as well.
 - **"Accept" is inert for half a second** after a new action appears, and
   takes a click begun after that: the second click of a double click no
   longer accepts the next action unread.
+- **"Confirm?" takes a click of its own**: on the buttons that ask twice
+  (clear the history, delete a password, a note, an extension, restore the
+  settings), the click that confirms begins half a second after the first
+  one, as for "Accept".
 - **Forms**: card fields are also recognised by their name, id, label or
   placeholder (card number, security code, expiry date, in the interface's
   languages), and fields that are invisible, transparent, of no size,

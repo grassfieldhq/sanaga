@@ -604,9 +604,6 @@ pub struct Sanaga {
     settings_section: settings::Section,
     settings_filter: String,
     is_default_browser: Option<bool>,
-    /// Settings: the categories seen before / after (‹ ›), and when a
-    /// "clear…" button asked for confirmation.
-    settings_confirm: Option<f64>,
     /// The welcome tour's step.
     onboarding_step: usize,
     /// Page translation running (tab) and the language asked; the batches
@@ -1037,7 +1034,6 @@ impl Sanaga {
             settings_section: settings::Section::General,
             settings_filter: String::new(),
             is_default_browser: None,
-            settings_confirm: None,
             onboarding_step: 0,
             translating: None,
             translate_batches: 0,

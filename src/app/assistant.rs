@@ -153,7 +153,7 @@ const ARM_DELAY: f64 = 0.5;
 /// appeared (`shown`), and a click must come from a press begun after that
 /// (`press`), not one begun before; Space or Enter (`by_pointer` false)
 /// only after the delay.
-fn accept_armed(shown: f64, now: f64, press: Option<f64>, by_pointer: bool) -> bool {
+pub(super) fn accept_armed(shown: f64, now: f64, press: Option<f64>, by_pointer: bool) -> bool {
     now - shown >= ARM_DELAY && (!by_pointer || press.is_some_and(|p| p - shown >= ARM_DELAY))
 }
 
