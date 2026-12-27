@@ -99,6 +99,8 @@ below as well.
   called "This page", and nothing is remembered for it.
 
 ### Changed
+- Every package carries the notices of the libraries built into Sanaga
+  (`THIRD-PARTY-NOTICES.txt`, written by `tools/notices.py`).
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
   names in a Grassfield session: *Coffre*, *Vault*), typographic apostrophes
   and spaces, "1 onglet" and "3 onglets". Sizes are written as the system's

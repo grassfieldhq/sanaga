@@ -33,7 +33,7 @@ optdepends=(
   'chromium: Netflix, Disney+, Spotify web (Widevine) opened from Sanaga'
   'spotify-launcher: open.spotify.com opened in the Spotify app'
 )
-makedepends=('cargo' 'git')
+makedepends=('cargo' 'git' 'python')
 # (makepkg's link-time optimisation breaks the C parts of Rust crates)
 options=('!lto')
 source=("git+https://github.com/grassfieldhq/sanaga.git#tag=${pkgver}")
@@ -81,4 +81,7 @@ package() {
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
   install -Dm644 assets/FONTS-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/FONTS-LICENSE.md"
+  # the notices of the libraries built into the program
+  python3 tools/notices.py --target "$(rustc -vV | sed -n 's/host: //p')"
+  install -Dm644 target/THIRD-PARTY-NOTICES.txt "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.txt"
 }

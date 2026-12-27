@@ -27,7 +27,7 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
 
 | Mobile simulator |
 |---|
-| ![The mobile simulator showing a page in an iPhone frame with Safari-style bars](docs/screenshots/mobile-simulator.png) |
+| ![The mobile simulator showing a page in a phone's frame, with the browser bars of that phone](docs/screenshots/mobile-simulator.png) |
 
 ---
 
@@ -147,7 +147,7 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
   doesn't load).
 
 **Look and comfort**
-- macOS-27-style window: toolbar capsules, tab pills, floating sidebar.
+- A light window: toolbar capsules, tab pills, floating sidebar.
 - Your layout: tabs on top, at the bottom or down the side; address bar on
   top, at the bottom or floating; compact mode.
 - Focus mode (F9): only the page. Keep the window on top.
@@ -157,7 +157,7 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
 - Your own toolbar buttons (an address, a Sanaga command or your script) and a
   » menu to tuck buttons away; right-click the toolbar to choose its buttons.
 - Touchpad swipe and mouse side buttons for back/forward, native tooltips.
-- Welcome tour with the first choices; macOS-style Settings with search.
+- Welcome tour with the first choices; Settings with search.
 - Screen readers: the interface and the pages are published over AT-SPI.
 - Interface in English, French, Spanish, Portuguese and German.
 
@@ -189,8 +189,8 @@ Sanaga is named after the Sanaga, the longest river in Cameroon.
   tablets and computers, or any free size; portrait and landscape; zoom.
 - Drawn device frames (camera island, notch, punch-hole, home button, tablet,
   laptop, monitor) in five colours, with a status bar.
-- The device's own browser around the page: Safari-style bars on Apple
-  devices, Chrome-style bars on Android and computers. Their back, forward,
+- The device's own browser around the page: bars laid out as Safari's on Apple
+  devices, as Chrome's on Android and computers. Their back, forward,
   reload buttons and the address field work.
 - Mobile browser identity (iOS / Android user agent) and touch emulation, so
   sites send their mobile version.
@@ -439,6 +439,8 @@ Security issues: see [SECURITY.md](SECURITY.md).
 Sanaga is released under the [MIT License](LICENSE).
 The bundled fonts (Inter, Noto Sans, Noto Serif) are under the SIL Open Font
 License 1.1 — see [assets/FONTS-LICENSE.md](assets/FONTS-LICENSE.md).
+The notices of the libraries built into the program are in
+`THIRD-PARTY-NOTICES.txt` in each package (`python3 tools/notices.py` writes it).
 
 *Sanaga is an independent project. It is not affiliated with Google, Apple,
 Samsung or any other company. Product names such as Chrome, Safari, iPhone,
