@@ -223,7 +223,7 @@ impl Sanaga {
                         ui.add_space(2.0);
                         continue;
                     }
-                    let resp = page_row(ui, th, dark, &url, &title, "");
+                    let resp = page_row(ui, th, dark, &url, &title, false);
                     link_actions(ui, &resp, &url, &mut acts);
                     resp.menu_on_press(|ui| {
                         ui.set_min_width(220.0);
@@ -250,7 +250,7 @@ impl Sanaga {
                     hint(ui, th, if q.is_empty() { tr("Gardez une page pour plus tard : menu principal › Ajouter à la liste de lecture (Ctrl+Maj+D).") } else { tr("Aucun résultat") });
                 }
                 for (url, title) in reading {
-                    let resp = page_row(ui, th, dark, &url, &title, &site_label(&url));
+                    let resp = page_row(ui, th, dark, &url, &title, true);
                     // a hovered item can be taken out of the list
                     if ui.rect_contains_pointer(resp.rect) {
                         let xr = Rect::from_center_size(pos2(resp.rect.right() - 16.0, resp.rect.center().y), vec2(20.0, 20.0));
@@ -286,7 +286,7 @@ impl Sanaga {
                     hint(ui, th, if q.is_empty() { tr("Aucune page visitée") } else { tr("Aucun résultat") });
                 }
                 for (url, title) in recent {
-                    let resp = page_row(ui, th, dark, &url, &title, "");
+                    let resp = page_row(ui, th, dark, &url, &title, false);
                     link_actions(ui, &resp, &url, &mut acts);
                     resp.menu_on_press(|ui| {
                         ui.set_min_width(220.0);
@@ -504,9 +504,9 @@ impl PipeUnit for usize {
     fn pipe_unit(self) {}
 }
 
-/// A row with the site's icon, its title, and a second line (host) if given.
-fn page_row(ui: &mut Ui, th: &Theme, dark: bool, url: &str, title: &str, sub: &str) -> egui::Response {
-    let h = if sub.is_empty() { 32.0 } else { 40.0 };
+/// A row with the site's icon, its title, and its site under it if asked.
+fn page_row(ui: &mut Ui, th: &Theme, dark: bool, url: &str, title: &str, with_site: bool) -> egui::Response {
+    let h = if with_site { 40.0 } else { 32.0 };
     let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
     if resp.hovered() {
         ui.painter().rect_filled(r, CornerRadius::same(8), select_fill(dark, false));
@@ -516,11 +516,11 @@ fn page_row(ui: &mut Ui, th: &Theme, dark: bool, url: &str, title: &str, sub: &s
     let clip = Rect::from_min_max(pos2(r.left() + 32.0, r.top()), pos2(r.right() - 8.0, r.bottom()));
     let p = ui.painter().with_clip_rect(clip);
     let t = if title.is_empty() { url } else { title };
-    if sub.is_empty() {
-        p.fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, t, FontId::proportional(13.0), th.text);
-    } else {
+    if with_site {
         p.fit(pos2(clip.left(), r.top() + 13.0), Align2::LEFT_CENTER, t, FontId::proportional(13.0), th.text);
-        p.fit(pos2(clip.left(), r.top() + 29.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), th.sub);
+        p.fit_site(pos2(clip.left(), r.top() + 29.0), Align2::LEFT_CENTER, url, FontId::proportional(11.5), th.sub);
+    } else {
+        p.fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, t, FontId::proportional(13.0), th.text);
     }
     let resp = resp.tip(url).on_hover_cursor(CursorIcon::PointingHand);
     // (for screen readers: the page's title — the hover text is its address)

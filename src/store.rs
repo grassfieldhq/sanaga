@@ -942,7 +942,16 @@ impl Store {
         }
     }
 
-    pub fn save_downloads(&self) {
+    /// Take the downloads listed since then (0: all of them) out of the
+    /// list, in every window. Their files stay where they are.
+    pub fn forget_downloads(&mut self, since: u64) {
+        self.downloads.retain(|d| d.time < since);
+        self.save_downloads();
+        // (a window that kept its own list would write it back)
+        CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    fn save_downloads(&self) {
         let Some(path) = self.file("downloads.tsv") else { return };
         let kept: Vec<&Download> = self.downloads.iter().filter(|d| !d.private).collect();
         let t: String = kept[kept.len().saturating_sub(DOWNLOADS_KEPT)..].iter().map(|d| d.to_line()).collect();
@@ -999,11 +1008,13 @@ impl Store {
     }
 
     /// Forget every visit (and what was kept of the history file of
-    /// earlier versions: what the person clears must be gone).
+    /// earlier versions: what the person clears must be gone), with the list
+    /// of downloads, which tells of the same visits.
     pub fn clear_history(&mut self) {
         self.titles_late.clear();
         self.titles_since = None;
         self.history.clear_since(0);
+        self.forget_downloads(0);
     }
 
     pub fn is_bookmarked(&self, url: &str) -> bool {
@@ -1818,9 +1829,19 @@ mod write_tests {
         s.add_download(d("rapport (2).pdf", false));
         super::flush_saves();
         assert!(!std::fs::read_to_string(dir.join("downloads.tsv")).unwrap().contains("secret"));
-        let s = super::Store::load_from(dir.clone(), "");
+        let mut s = super::Store::load_from(dir.clone(), "");
         assert_eq!(s.downloads.len(), 1);
         assert_eq!((s.downloads[0].name.as_str(), s.downloads[0].bytes, s.downloads[0].time), ("rapport (2).pdf", 7, 42));
+        // a period cleared: the older ones stay listed
+        s.forget_downloads(43);
+        assert_eq!(s.downloads.len(), 1);
+        // the history cleared: they go with it, from the disk too, and the
+        // other windows are told
+        let told = super::CHANGES.load(std::sync::atomic::Ordering::Relaxed);
+        s.clear_history();
+        super::flush_saves();
+        assert!(s.downloads.is_empty() && super::Store::load_from(dir.clone(), "").downloads.is_empty());
+        assert!(super::CHANGES.load(std::sync::atomic::Ordering::Relaxed) > told);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

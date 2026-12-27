@@ -220,7 +220,8 @@ impl Sanaga {
             // (a right-to-left title: in the order it is seen, and cut at
             // the end of what is read rather than faded on the right, where
             // its beginning is)
-            let drawn = if crate::bidi::has_rtl(&title) { super::chrome::fitted(ui.painter(), &title, &font, max_text) } else { title.clone() };
+            let drawn =
+                if crate::bidi::has_rtl(&title) { super::chrome::fitted(ui.painter(), &title, &font, max_text) } else { super::chrome::name_in(ui.painter(), tab.url(), &title, &font, max_text) };
             let g = ui.painter().layout_no_wrap(drawn, font.clone(), text_col);
             let tw = g.size().x.min(max_text);
             // (a group's colour runs under its tabs; no dot needed)

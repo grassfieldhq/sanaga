@@ -4,8 +4,9 @@
 
 use super::chrome::site_badge;
 use super::chrome::Fit as _;
+use super::question::{self, Question};
 use super::*;
-use crate::icons::{self, Icon};
+use crate::icons::Icon;
 use eframe::egui::{Align, Align2, Color32, Layout, Margin, RichText, Sense, TextEdit};
 use gtk::glib::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -141,7 +142,7 @@ pub(super) fn watch_permissions(w: &crate::page::PageView, tab: u64, queue: Perm
                 req.allow();
                 return true;
             }
-            let site = url::Url::parse(&crate::page::shown_uri(wv)).ok().map(|p| p.origin().ascii_serialization()).unwrap_or_default();
+            let site = crate::guard::origin_of(&crate::page::shown_uri(wv));
             queue.borrow_mut().push_back(PermAsk { tab, site, kind: "storage", req: req.clone(), asking, page: shown.get(), shown: shown.clone() });
             ctx.request_repaint();
             return true;
@@ -151,8 +152,7 @@ pub(super) fn watch_permissions(w: &crate::page::PageView, tab: u64, queue: Perm
         // (the page that asks is the one shown: while another page is on
         // its way, the view's address is already that one's, and its
         // "always allow" would answer for the page being left)
-        let uri = crate::page::shown_uri(wv);
-        let site = url::Url::parse(&uri).ok().map(|p| p.origin().ascii_serialization()).unwrap_or(uri);
+        let site = crate::guard::origin_of(&crate::page::shown_uri(wv));
         queue.borrow_mut().push_back(PermAsk { tab, site, kind, req: req.clone(), asking: String::new(), page: shown.get(), shown: shown.clone() });
         ctx.request_repaint();
         true
@@ -290,6 +290,31 @@ pub fn format_number(v: f64) -> String {
     }
 }
 
+/// A site's line in a list: its name (with its icon when it is known by its
+/// address), what is kept of it, and a button at its end. A long name takes a
+/// little less than half of the line and keeps its end; the rest goes on
+/// under itself before it reaches the button. True when it is pressed.
+fn site_line(ui: &mut Ui, th: &Theme, address: Option<&str>, site: &str, kept: &str, button: &str) -> bool {
+    let mut pressed = false;
+    ui.horizontal(|ui| {
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let taken = ui.painter().layout_no_wrap(button.to_string(), font, th.text).size().x + 2.0 * ui.spacing().button_padding.x;
+        let room = (ui.available_width() - taken - 2.0 * ui.spacing().item_spacing.x - 8.0).max(0.0);
+        ui.allocate_ui_with_layout(vec2(room, ui.spacing().interact_size.y), Layout::left_to_right(Align::Center), |ui| {
+            if let Some(address) = address {
+                let (badge, _) = ui.allocate_exact_size(vec2(18.0, 22.0), Sense::hover());
+                site_badge(ui.painter(), badge.center(), 8.0, address, site);
+            }
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let name = question::site_in(ui.painter(), site, &font, ui.available_width() * 0.45);
+            ui.label(RichText::new(name).color(th.text));
+            ui.add(egui::Label::new(RichText::new(kept).color(th.sub)).wrap());
+        });
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| pressed = ui.button(button).clicked());
+    });
+    pressed
+}
+
 impl Sanaga {
     /// Memory saver: tabs left alone for a while are put to sleep (their page
     /// is closed and reloaded when you come back), like Chrome's.
@@ -381,8 +406,9 @@ impl Sanaga {
                 ask.req.deny();
                 continue;
             };
-            // (sharing the screen is never answered from memory)
-            let remembered = if ask.kind == "screen" { None } else { self.store.permission(&ask.site, &ask.remembered_kind()) };
+            // (sharing the screen is never answered from memory, nor a page
+            // of no site: another one of them is not the same)
+            let remembered = if ask.kind == "screen" || ask.site.is_empty() { None } else { self.store.permission(&ask.site, &ask.remembered_kind()) };
             match remembered {
                 Some(true) => ask.req.allow(),
                 Some(false) => ask.req.deny(),
@@ -392,7 +418,7 @@ impl Sanaga {
                     ask.req.deny();
                     // (a private tab's site is not named over another tab)
                     if !private || self.tabs[self.active].id == ask.tab {
-                        self.notice = Some((tf("Notifications de {} bloquées (Réglages › Confidentialité).", &[&host_of(&ask.site)]), self.ctx.input(|i| i.time)));
+                        self.notice = Some((tf("Notifications de {} bloquées (Réglages › Confidentialité).", &[&site_said(&ask.site)]), self.ctx.input(|i| i.time)));
                     }
                 }
                 None => self.perm_asks.push(ask),
@@ -425,36 +451,21 @@ impl Sanaga {
         let Some(at) = self.permission_shown() else { return };
         let ask = &self.perm_asks[at];
         // (a private tab's answers are for this time only — the site's name
-        // would stay on the disk —, so no other answer is offered)
-        let private = self.tabs.get(self.active).is_some_and(|t| t.private);
-        let mut answer: Option<(bool, bool)> = None; // (allow, remember)
-        let text = if ask.kind == "storage" {
-            tf("{} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).", &[&ask.asking, &host_of(&ask.site)])
-        } else if ask.kind == "notifications" {
-            tf("{} souhaite vous envoyer des notifications.", &[&host_of(&ask.site)])
-        } else {
-            tf("{} souhaite accéder à {}.", &[&host_of(&ask.site), &kind_label(ask.kind)])
+        // would stay on the disk —, and those to a page of no site: no other
+        // answer is offered)
+        let private = self.tabs.get(self.active).is_some_and(|t| t.private) || ask.site.is_empty();
+        let names = if ask.kind == "storage" { vec![ask.asking.clone(), site_said(&ask.site)] } else { vec![site_said(&ask.site)] };
+        let sentence = |names: &[String]| match ask.kind {
+            "storage" => tf("{} souhaite utiliser ses cookies sur {} (souvent pour vous connecter).", &[&names[0], &names[1]]),
+            "notifications" => tf("{} souhaite vous envoyer des notifications.", &[&names[0]]),
+            kind => tf("{} souhaite accéder à {}.", &[&names[0], &kind_label(kind)]),
         };
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Shield, th.accent);
-            ui.add_space(6.0);
-            ui.label(RichText::new(text).size(13.0).color(th.text));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(12.0);
-                if ui.button(tr("Bloquer")).clicked() {
-                    answer = Some((false, true));
-                }
-                if ui.button(tr("Autoriser cette fois")).clicked() {
-                    answer = Some((true, false));
-                }
-                let b = egui::Button::new(RichText::new(tr("Toujours autoriser")).color(th.on_accent)).fill(th.accent);
-                if ask.kind != "screen" && !private && ui.add(b).clicked() {
-                    answer = Some((true, true));
-                }
-            });
-        });
+        let mut answers = vec![(tr("Bloquer").to_string(), false), (tr("Autoriser cette fois").to_string(), false)];
+        if ask.kind != "screen" && !private {
+            answers.push((tr("Toujours autoriser").to_string(), true));
+        }
+        // (allow, remember)
+        let answer = question::bar(ui, th, "permbar", &Question { icon: Icon::Shield, names: &names, sentence: &sentence, answers: &answers }).map(|k| [(false, true), (true, false), (true, true)][k]);
         if let Some((allow, remember)) = answer {
             let ask = self.perm_asks.remove(at);
             if allow {
@@ -480,25 +491,9 @@ impl Sanaga {
     pub(super) fn download_ask_bar(&mut self, ui: &mut Ui, th: &Theme) {
         let Some(at) = self.download_ask_shown() else { return };
         let site = self.download_asks[at].site.clone();
-        let mut answer: Option<bool> = None;
-        let text = tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&site]);
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Shield, th.accent);
-            ui.add_space(6.0);
-            ui.label(RichText::new(text).size(13.0).color(th.text));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(12.0);
-                if ui.button(tr("Ne pas autoriser")).clicked() {
-                    answer = Some(false);
-                }
-                let b = egui::Button::new(RichText::new(tr("Autoriser")).color(th.on_accent)).fill(th.accent);
-                if ui.add(b).clicked() {
-                    answer = Some(true);
-                }
-            });
-        });
+        let sentence = |names: &[String]| tf("Voulez-vous autoriser les téléchargements sur « {} » ?", &[&names[0]]);
+        let answers = [(tr("Ne pas autoriser").to_string(), false), (tr("Autoriser").to_string(), true)];
+        let answer = question::bar(ui, th, "downloadaskbar", &Question { icon: Icon::Shield, names: std::slice::from_ref(&site), sentence: &sentence, answers: &answers }).map(|k| k == 1);
         if let Some(allow) = answer {
             let asked = self.download_asks.remove(at);
             crate::page::answer_downloads(&asked.asks, allow);
@@ -549,8 +544,7 @@ impl Sanaga {
             }
             // (the links coloured as visited follow the history: see `follow_visited`)
             self.visited.clear();
-            self.store.downloads.retain(|d| d.time < since);
-            self.store.save_downloads();
+            self.store.forget_downloads(since);
         }
         // The sites visited in that period are asked of the history before
         // their visits are forgotten: their cookies are the ones to remove
@@ -695,15 +689,9 @@ impl Sanaga {
                 );
             }
             for (host, p) in &site_prefs {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(host).color(th.text));
-                    ui.label(RichText::new(super::sitepanel::summary(p)).color(th.sub));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(tr("Réinitialiser")).clicked() {
-                            reset_site = Some(host.clone());
-                        }
-                    });
-                });
+                if site_line(ui, th, None, host, &super::sitepanel::summary(p), tr("Réinitialiser")) {
+                    reset_site = Some(host.clone());
+                }
             }
             ui.add_space(18.0);
             ui.label(RichText::new(tr("Autorisations")).size(15.0).family(bold()).color(th.text));
@@ -712,17 +700,10 @@ impl Sanaga {
                 ui.label(RichText::new(tr("Quand un site demande votre caméra, votre micro, votre position ou des notifications, votre choix apparaît ici.")).size(12.5).color(th.sub));
             }
             for (site, kind, allow) in &perms {
-                ui.horizontal(|ui| {
-                    let (badge, _) = ui.allocate_exact_size(vec2(18.0, 22.0), Sense::hover());
-                    site_badge(ui.painter(), badge.center(), 8.0, site, site);
-                    ui.label(RichText::new(host_of(site)).color(th.text));
-                    ui.label(RichText::new(format!("— {} : {}", kind_label(kind), if *allow { tr("autorisé") } else { tr("bloqué") })).color(th.sub));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(tr("Oublier")).clicked() {
-                            forget_perm = Some((site.clone(), kind.to_string()));
-                        }
-                    });
-                });
+                let kept = format!("— {} : {}", kind_label(kind), if *allow { tr("autorisé") } else { tr("bloqué") });
+                if site_line(ui, th, Some(site), &named(site), &kept, tr("Oublier")) {
+                    forget_perm = Some((site.clone(), kind.to_string()));
+                }
             }
             ui.add_space(18.0);
             ui.label(RichText::new(tr("Zoom par site")).size(15.0).family(bold()).color(th.text));
@@ -731,15 +712,9 @@ impl Sanaga {
                 ui.label(RichText::new(tr("Le zoom choisi sur un site (Ctrl + / Ctrl -) est retenu et apparaît ici.")).size(12.5).color(th.sub));
             }
             for (host, z) in &zooms {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(host).color(th.text));
-                    ui.label(RichText::new(format!("{:.0} %", z * 100.0)).color(th.sub));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(tr("Réinitialiser")).clicked() {
-                            forget_zoom = Some(host.clone());
-                        }
-                    });
-                });
+                if site_line(ui, th, None, host, &format!("{:.0} %", z * 100.0), tr("Réinitialiser")) {
+                    forget_zoom = Some(host.clone());
+                }
             }
         });
         if let Some((s, k)) = forget_perm {
@@ -1011,5 +986,45 @@ mod tests {
     fn shortcuts() {
         assert!(keyword_search("w Sanaga").unwrap().0.contains("wikipedia.org"));
         assert!(keyword_search("bonjour le monde").is_none());
+    }
+
+    /// A line of the site settings, in a page this wide: what is written on
+    /// it and where, with its button's words last.
+    fn line_of(width: f32, address: Option<&str>, site: &str, kept: &str, button: &str) -> Vec<(String, Rect)> {
+        let ctx = egui::Context::default();
+        let th = theme(false, false);
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(width, 300.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            site_line(ui, &th, address, site, kept, button);
+        });
+        out.textures_delta.clear();
+        let texts = out.shapes.into_iter().filter_map(|s| match s.shape {
+            egui::Shape::Text(t) => Some((t.galley.job.text.clone(), t.visual_bounding_rect())),
+            _ => None,
+        });
+        texts.collect()
+    }
+
+    #[test]
+    fn a_line_of_the_site_settings_leaves_its_button_alone() {
+        let long = "accounts.google.com.signin.v2.identifier.session.evil.example";
+        // (the page's sides taken away: windows 480, 560, 700 and 1280 wide)
+        for width in [416.0, 496.0, 636.0, 760.0] {
+            for site in ["a.example", "maps.example.org", long] {
+                for address in [None, Some("https://site.example")] {
+                    for kept in ["— un accès : autorisé", "— votre caméra et votre micro : autorisé", "— ses cookies sur ce site (connexion) : bloqué", "80 %"] {
+                        for button in ["Oublier", "Réinitialiser"] {
+                            let texts = line_of(width, address, site, kept, button);
+                            let place = |what: &str| texts.iter().find(|t| t.0 == what).unwrap_or_else(|| panic!("{what}: {texts:?}")).1;
+                            // (nothing of it is cut)
+                            let (kept, button) = (place(kept), place(button));
+                            assert!(kept.right() + 16.0 <= button.left() && button.right() <= width, "{width}: {kept:?} and {button:?}");
+                            let name = texts.iter().find(|t| t.0.trim_start_matches('…').len() > 3 && site.ends_with(t.0.trim_start_matches('…'))).unwrap_or_else(|| panic!("{texts:?}"));
+                            assert!(name.1.right() <= kept.left() && name.1.height() < 24.0, "{width}: {name:?} and {kept:?}");
+                        }
+                    }
+                }
+            }
+        }
     }
 }

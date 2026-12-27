@@ -362,14 +362,14 @@ fn reader_header(ui: &mut Ui, th: &Theme, doc: &Document, origin: egui::Pos2, x0
     // title and site
     let title_rect = Rect::from_min_size(pos2(origin.x + x0, row.bottom() + 26.0), vec2(w, 600.0));
     let mut child = ui.new_child(UiBuilder::new().max_rect(title_rect).layout(Layout::top_down(Align::Min)).id_salt("reader-title"));
-    let title = if doc.title.is_empty() { host_of(&doc.url) } else { reader_title(&doc.title) };
+    let title = if doc.title.is_empty() { page_name(&doc.url) } else { reader_title(&doc.title) };
     if crate::bidi::has_rtl(&title) {
         wrapped_bidi(&mut child, &title, FontId::new(base * 1.6, FontFamily::Name("serif-bold".into())), th.text);
     } else {
         child.add(Label::new(RichText::new(title).family(FontFamily::Name("serif-bold".into())).size(base * 1.6).color(th.text)).wrap());
     }
     child.add_space(6.0);
-    child.label(RichText::new(host_of(&doc.url)).size(base * 0.72).color(th.sub));
+    child.label(RichText::new(site_label(&doc.url)).size(base * 0.72).color(th.sub));
     let bottom = child.min_rect().bottom() + 14.0;
     ui.painter().line_segment([pos2(origin.x + x0, bottom), pos2(origin.x + x0 + w, bottom)], Stroke::new(1.0, th.border));
     bottom - origin.y + 24.0

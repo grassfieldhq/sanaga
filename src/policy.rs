@@ -31,7 +31,8 @@ impl Policy {
         if self.ai_off {
             return false;
         }
-        let Some(host) = url::Url::parse(address).ok().and_then(|u| u.host_str().map(|h| h.trim_start_matches("www.").to_ascii_lowercase())) else { return true };
+        let host = crate::guard::host_of(address);
+        let host = host.trim_start_matches("www.");
         !self.ai_no_sites.iter().any(|site| host == *site || host.ends_with(&format!(".{site}")))
     }
 }

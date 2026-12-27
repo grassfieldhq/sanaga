@@ -153,7 +153,7 @@ const ARM_DELAY: f64 = 0.5;
 /// appeared (`shown`), and a click must come from a press begun after that
 /// (`press`), not one begun before; Space or Enter (`by_pointer` false)
 /// only after the delay.
-fn accept_armed(shown: f64, now: f64, press: Option<f64>, by_pointer: bool) -> bool {
+pub(super) fn accept_armed(shown: f64, now: f64, press: Option<f64>, by_pointer: bool) -> bool {
     now - shown >= ARM_DELAY && (!by_pointer || press.is_some_and(|p| p - shown >= ARM_DELAY))
 }
 
@@ -751,7 +751,7 @@ impl Sanaga {
                 Admit::Read => {}
                 Admit::LocalOnly => local_only = true,
                 Admit::KeptOut => {
-                    kept_out.push(host_of(t.url()));
+                    kept_out.push(named(t.url()));
                     continue;
                 }
             }
@@ -879,7 +879,7 @@ impl Sanaga {
             let now_at = self.tabs.iter().find(|t| t.id == w.tab).map(|t| t.url().to_string()).unwrap_or_else(|| w.address.clone());
             match (admit_page(crate::policy::get(), &w.address, p.summary, w.tab == p.tab), admit_page(crate::policy::get(), &now_at, p.summary, w.tab == p.tab)) {
                 (Admit::KeptOut, _) | (_, Admit::KeptOut) => {
-                    unread.push(host_of(&now_at));
+                    unread.push(named(&now_at));
                     continue;
                 }
                 (Admit::LocalOnly, _) | (_, Admit::LocalOnly) => local_only = true,

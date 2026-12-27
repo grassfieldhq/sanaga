@@ -95,14 +95,8 @@ impl Sanaga {
     fn error_html(&self, url: &str, kind: LoadError, detail: &str) -> String {
         let th = self.theme();
         let dark = self.store.settings.dark;
-        let host = {
-            let h = host_of(url);
-            if h.is_empty() {
-                url.to_string()
-            } else {
-                h
-            }
-        };
+        // (the site alone, whatever the page that failed put in its address)
+        let host = site_said(url);
         let (title, text, tips): (&str, String, Vec<&str>) = match kind {
             LoadError::NotFound => (
                 tr("Ce site est introuvable"),
@@ -210,7 +204,7 @@ impl Sanaga {
             r#"<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{title_e}</title><meta name="color-scheme" content="{scheme}"><style>
 *{{box-sizing:border-box}}html,body{{margin:0;height:100%}}
 body{{background:{bg};color:{fg};font:15px/1.55 Inter,"Noto Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:32px}}
-main{{max-width:560px;width:100%;animation:in .35s ease-out}}@keyframes in{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
+main{{max-width:560px;width:100%;min-width:0;overflow-wrap:anywhere;animation:in .35s ease-out}}@keyframes in{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:none}}}}
 .icon{{width:76px;height:76px;border-radius:22px;background:{card};display:flex;align-items:center;justify-content:center;margin-bottom:22px;box-shadow:0 1px 0 {border}}}
 .icon svg{{width:44px;height:44px;fill:none;stroke:{accent};stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}}.icon .f{{fill:{accent};stroke:none}}.icon .w{{stroke:{bg};stroke-width:1.6}}
 h1{{font-size:26px;line-height:1.25;margin:0 0 10px;font-weight:650;letter-spacing:-.01em}}

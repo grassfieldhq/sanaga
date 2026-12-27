@@ -6,7 +6,7 @@ All notable changes to Sanaga are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.7.0] — 2026-12-26
+## [0.7.0] — 2026-12-27
 
 The security review and the functional review of 0.6.0, and the window in
 Grassfield's form. The packages of 0.5.0 and 0.6.0 never reached the Releases
@@ -23,11 +23,17 @@ below as well.
   no longer shown over another tab's page, nor left behind by a tab that
   closed. In a private tab, "Always allow" is not offered.
 - **What is chosen in a private tab about a site is never written**: site
-  settings, removed elements and the identity shown to it are kept apart and
-  forgotten with the last private tab.
+  settings, removed elements and the identity shown to it are kept apart,
+  count in private tabs only, and are forgotten with the last one.
 - **A copied password is marked as a secret** for clipboard histories and
   leaves the clipboard after a minute; so is what is copied in a private tab.
-- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4.
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and `cookie` 0.18.4;
+  `serde` 1.0.230 and `pin-project-lite` 0.2.19, in place of versions withdrawn
+  from crates.io.
+- `zbus` ignores what it does not know in a message's header, instead of
+  cutting Sanaga off from the screen reader (RUSTSEC-2026-0724): the repair of
+  6.9.0, brought back to the 5.19.0 that the screen reader support is built
+  with (`vendor/zbus/BACKPORT.md`).
 - **An outside tool's call is shown whole before it is accepted**: what is
   sent is shown in full, in a box of its own (monospace, wrapped), with the
   characters that draw nothing written out; "Accept" waits until the box
@@ -46,6 +52,10 @@ below as well.
 - **"Accept" is inert for half a second** after a new action appears, and
   takes a click begun after that: the second click of a double click no
   longer accepts the next action unread.
+- **"Confirm?" takes a click of its own**: on the buttons that ask twice
+  (clear the history, delete a password, a note, an extension, restore the
+  settings), the click that confirms begins half a second after the first
+  one, as for "Accept".
 - **Forms**: card fields are also recognised by their name, id, label or
   placeholder (card number, security code, expiry date, in the interface's
   languages), and fields that are invisible, transparent, of no size,
@@ -66,6 +76,27 @@ below as well.
 - **`url` 2.5.9** (RUSTSEC-2026-0592): a page address made of thousands of
   nested `blob:` prefixes overflowed the stack when its origin was read
   (saving a password reads it), stopping the whole browser.
+- **The end of a site's name is always read** in its questions (camera,
+  location, downloads, a password to keep, a page's messages, its login):
+  a long name loses its beginning, not its end, and in a narrow window the
+  answers go under the sentence. A user name read in a page is shown on one
+  line, no longer than a name.
+- **The end of a site's name stays in the address bar** too, when it is not
+  being edited: in a narrow window the path is cut first, then the beginning
+  of the name. So it is in the site's settings, the Share window, the lists
+  of pages, the phone simulator's bar and on a tab without a title. When the
+  window is narrow, the toolbar's buttons go to its » menu one after the
+  other, so that the address keeps its place. A port that has no room leaves
+  "…" where it was, and an address that has lost its "http://" is preceded
+  by a "Not secure" sign, named for screen readers as the padlocks now are.
+- **The address bar says the page on the screen** until another one answers;
+  so do the site's settings, the Share window, the questions and the tabs.
+  The address you typed is shown while it is awaited, without a padlock; if
+  it does not come, the page's own is there again.
+- **A site has one name everywhere** — questions, permissions, passwords,
+  site settings, history: it is read in one place, by the same rules, for
+  every address the web engine opens. A page that belongs to no site is
+  called "This page", and nothing is remembered for it.
 
 ### Changed
 - **French texts**: *Réglages*, *apps*, *Coffre du système* (the system's own
@@ -80,9 +111,11 @@ below as well.
 ### Added
 - A finished download opens with a click on its name when it is a document, a
   picture, sound, video or an archive, by its name, its type and its content;
-  any other file is shown in its folder. "Show in folder" shows
-  the file itself, chosen in the file manager. The bar shows downloads under
-  way, and the list is kept for the next sessions (not a private tab's).
+  any other file is shown in its folder. It opens with the application your
+  system has for that very type — never with a program that runs files (Java,
+  Wine, a shell…); without one, it is shown in its folder. "Show in folder"
+  shows the file itself, chosen in the file manager. The bar shows downloads
+  under way, and the list is kept for the next sessions (not a private tab's).
 - **A wrong clock is said**: when the computer's date is before Sanaga was
   made, the page about certificates names that cause, with "Set the Date…".
 - A bar says when a file of the profile could not be read (it was only left
@@ -93,9 +126,17 @@ below as well.
   a full disk, an empty picture could keep Sanaga from starting (GTK 4.24).
 - **The first start's buttons are always in the window**: on a 14-inch laptop
   they were below its edge.
-- A file you ask for yourself (an address, a link) downloads without a
-  question, however long the site takes to answer; its tab shows the
-  downloads instead of an empty page.
+- A file you ask for yourself (an address, a link that the tab follows)
+  downloads without a question, however long the site takes to answer; its
+  tab shows the downloads instead of an empty page. A click that only
+  changes a frame of the page counts for ten seconds, like any other action
+  in the page.
+- **Stop** gives up any page on its way to the tab, and the page shown goes on
+  as it was.
+- Going on to a site whose certificate is not valid also works when its name
+  starts with `www.`.
+- In a narrow window, a line of the site settings goes on under itself before
+  it reaches its button.
 - **Find in a PDF searches the whole document**, not only the pages drawn, and
   no longer covers the words it finds.
 - Japanese and Chinese suggestions open next to the text in a page (they were
@@ -108,6 +149,9 @@ below as well.
   into Sanaga (Inter, Noto).
 - The Flatpak is built again when Flathub has newer runtimes than the build's
   image (it stopped the release of 0.6.0).
+- **Clearing the history clears the list of downloads too**, from the History
+  page and from Settings as from "Clear browsing data", and in every window.
+  The files stay in their folder.
 - Clearing the history no longer opens the conversations' database on the
   window's thread when the assistant had not opened it yet.
 - A Sanaga packaged by a distribution (`SANAGA_DISTRO`) no longer offers to

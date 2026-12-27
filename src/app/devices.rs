@@ -422,8 +422,7 @@ impl Sanaga {
     pub(super) fn device_page_info(&self) -> (String, String, bool) {
         let Some(t) = self.tabs.get(self.active) else { return Default::default() };
         let url = t.url().to_string();
-        let domain = url::Url::parse(&url).ok().and_then(|u| u.host_str().map(|h| h.trim_start_matches("www.").to_string())).unwrap_or_else(|| url.clone());
-        (domain, t.title(), url.starts_with("https://"))
+        (page_name(&url), t.title(), t.secure() == Some(true))
     }
 
     /// The drawn device for this layout (made again only when it changes).

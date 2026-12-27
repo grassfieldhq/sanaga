@@ -60,14 +60,21 @@ The last security audit and its fixes are in
   saved from a private tab carries a neutral mark (`about:internet`) in place
   of its address. A click on a finished download opens documents, pictures,
   sound, video and archives, when the file's name, the type the system gives
-  it and its content all agree; every other file is shown in its folder
-  instead.
+  it and its content all agree, with the application the system has for the
+  very type that was checked. Every other file is shown in its folder
+  instead, and so is one whose application is a program that runs files
+  (Java, Wine, a shell, an interpreter).
 - **Questions of pages** (camera, location, downloads…) are shown on their own
   tab only, and are answered no when that tab closes or goes to another site;
   a private tab offers no answer that would be remembered.
+- **The address bar** gives the address of the page on the screen, as do the
+  questions and the settings of its site, until another page answers. An
+  address you typed is shown while it is awaited, never with a padlock. What
+  does not fit is cut from the path, then from the beginning of the name.
 - **Private tabs** keep nothing: what is chosen in one about a site (its
-  settings, the identity shown to it) is held in memory and forgotten with
-  the last private tab, as is the list of its downloads.
+  settings, the identity shown to it) is held in memory, counts in private
+  tabs only and is forgotten with the last one, as is the list of its
+  downloads.
 - **Copied passwords** are marked as secrets
   (`x-kde-passwordManagerHint`), so that clipboard histories that heed it
   (Grassfield's) do not keep them, and leave the clipboard after a minute.

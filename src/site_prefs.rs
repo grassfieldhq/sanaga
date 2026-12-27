@@ -130,8 +130,9 @@ var n=0;var t=setInterval(function(){free();if(++n>8)clearInterval(t);},1500);})
 /// The person's choices (host → prefs), kept by the store.
 static PREFS: Mutex<Vec<(String, SitePrefs)>> = Mutex::new(Vec::new());
 
-/// The choices made in private tabs: they come before the others, end with
-/// the private session, and are in no list that is written or shown.
+/// The choices made in private tabs: there, they come before the others.
+/// They end with the private session, and nothing else reads them: an
+/// ordinary tab on the same site is shown, and changed, as it was saved.
 static PRIVATE: Mutex<Vec<(String, SitePrefs)>> = Mutex::new(Vec::new());
 
 /// A choice made in a private tab for the site it shows (also "back to the
@@ -166,10 +167,11 @@ pub fn key(host: &str) -> String {
     host.trim_start_matches("www.").to_ascii_lowercase()
 }
 
-/// The settings of a host (its own, else those of the site it belongs to).
-pub fn for_host(host: &str) -> SitePrefs {
+/// The settings of a host (its own, else those of the site it belongs to)
+/// in a private tab or in an ordinary one.
+pub fn for_host(host: &str, private: bool) -> SitePrefs {
     let h = key(host);
-    let private = PRIVATE.lock().ok().and_then(|p| found(&p, &h));
+    let private = PRIVATE.lock().ok().filter(|_| private).and_then(|p| found(&p, &h));
     private.or_else(|| PREFS.lock().ok().and_then(|p| found(&p, &h))).unwrap_or_default()
 }
 
@@ -318,21 +320,27 @@ pub fn no_fonts_rules() -> &'static str {
 mod tests {
     use super::*;
 
-    /// What is chosen in a private tab comes first, is in no list that is
-    /// saved or shown, and ends with the private session.
+    /// What is chosen in a private tab comes first in private tabs, is in no
+    /// list that is saved or shown, and ends with the private session.
     #[test]
     fn a_choice_made_in_private_is_never_in_the_saved_list() {
         let dark = SitePrefs { dark: true, ..Default::default() };
         set_private("www.private-choice.example", dark.clone());
-        assert_eq!(for_host("private-choice.example"), dark);
-        assert_eq!(for_host("a.private-choice.example"), dark);
+        assert_eq!(for_host("private-choice.example", true), dark);
+        assert_eq!(for_host("a.private-choice.example", true), dark);
         assert!(all().iter().all(|(h, _)| h != "private-choice.example"));
+        // an ordinary tab on that site starts from what was saved: what is
+        // kept when something else is changed there holds nothing of it
+        let mut saved = for_host("private-choice.example", false);
+        assert!(saved.is_default() && for_host("a.private-choice.example", false).is_default());
+        saved.unlock = true;
+        assert!(saved.to_line("private-choice.example").contains("dark=0"));
         // back to the usual, in private too
         set_private("private-choice.example", SitePrefs::default());
-        assert!(for_host("private-choice.example").is_default());
+        assert!(for_host("private-choice.example", true).is_default());
         set_private("private-choice.example", dark);
         end_private();
-        assert!(for_host("private-choice.example").is_default());
+        assert!(for_host("private-choice.example", true).is_default());
     }
 
     #[test]
@@ -354,9 +362,9 @@ mod tests {
     #[test]
     fn subdomains_share_settings() {
         set_all(vec![("site.example".into(), SitePrefs { js: false, ..Default::default() })]);
-        assert!(!for_host("www.site.example").js);
-        assert!(!for_host("news.site.example").js);
-        assert!(for_host("other.example").js);
+        assert!(!for_host("www.site.example", false).js);
+        assert!(!for_host("news.site.example", false).js);
+        assert!(for_host("other.example", false).js);
         set_all(Vec::new());
     }
 }

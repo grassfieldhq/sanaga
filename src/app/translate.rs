@@ -273,7 +273,7 @@ impl Sanaga {
                     act = Some("later");
                 }
                 // (a site's name; a file on this computer has none)
-                if !host.contains('/') && ui.button(tf("Jamais sur {}", &[&host])).clicked() {
+                if !host.is_empty() && ui.button(tf("Jamais sur {}", &[&host])).clicked() {
                     act = Some("never");
                 }
                 if ui.add(egui::Button::new(egui::RichText::new(tr("Traduire")).color(th.on_accent)).fill(th.accent).corner_radius(CornerRadius::same(8))).clicked() {

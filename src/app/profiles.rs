@@ -184,6 +184,15 @@ impl Sanaga {
         p.text(c, Align2::CENTER_CENTER, text, font, Color32::WHITE);
     }
 
+    /// The width of the toolbar's profile button.
+    pub(super) fn profile_width(&self, ui: &Ui, th: &Theme) -> f32 {
+        let info = self.me_profile();
+        if info.key.is_empty() {
+            return 32.0;
+        }
+        44.0 + ui.painter().layout_no_wrap(info.name, FontId::new(12.5, bold()), th.text).size().x.min(120.0)
+    }
+
     /// The toolbar's profile button (right side, before the ⋮ menu): the
     /// picture alone for the main profile, with the name for the others
     /// (Chrome's "Work" chip). Returns the width used.
@@ -195,7 +204,7 @@ impl Sanaga {
         }
         let named = !info.key.is_empty();
         let label = if named { Some(ui.painter().layout_no_wrap(info.name.clone(), FontId::new(12.5, bold()), th.text)) } else { None };
-        let w = 32.0 + label.as_ref().map(|g| g.size().x.min(120.0) + 12.0).unwrap_or(0.0);
+        let w = self.profile_width(ui, th);
         let r = Rect::from_min_size(pos2(right - w, cy - 16.0), vec2(w, 32.0));
         let resp = ui.interact(r, egui::Id::new("profile-button"), Sense::click());
         let col = profile_color(&info);

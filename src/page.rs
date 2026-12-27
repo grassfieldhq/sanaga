@@ -40,6 +40,9 @@ pub enum PageSignal {
     Dialog(u64),
     /// The address shown changed (also without a load: pushState, #anchor).
     Uri(String),
+    /// What was on its way will not come, or is not what the person asked
+    /// for any more: the address bar says the page shown again.
+    Stays,
     /// A link to a site whose videos need a DRM WebKit doesn't have
     /// (Netflix…): not loaded here; Sanaga opens it where it plays.
     Protected(String),
@@ -287,7 +290,8 @@ pub struct DialogInfo {
 }
 
 enum Pending {
-    Script(webkit6::ScriptDialog),
+    /// (with the page that asks)
+    Script(webkit6::ScriptDialog, gtk::glib::WeakRef<WebView>),
     Auth(webkit6::AuthenticationRequest),
 }
 
@@ -334,7 +338,15 @@ pub fn answer_dialog(key: u64, ok: bool, text: &str, password: &str) {
         return;
     };
     match p {
-        Pending::Script(s) => {
+        Pending::Script(s, page) => {
+            // "Leave this page?" No: what was asked for is given up
+            if !ok && s.dialog_type() == webkit6::ScriptDialogType::BeforeUnloadConfirm {
+                if let Some(st) = page.upgrade().and_then(|v| view_state(&v)) {
+                    *st.https_try.borrow_mut() = None;
+                    st.shown.borrow_mut().stays();
+                    tell(&st, PageSignal::Stays);
+                }
+            }
             match s.dialog_type() {
                 webkit6::ScriptDialogType::Confirm | webkit6::ScriptDialogType::BeforeUnloadConfirm => s.confirm_set_confirmed(ok),
                 webkit6::ScriptDialogType::Prompt => {
@@ -363,6 +375,9 @@ pub fn accept_certificate(view: &WebView, host: &str) {
     let cert = TLS_SEEN.with(|t| t.borrow().iter().find(|(h, _)| h == host).map(|(_, c)| c.clone()));
     if let (Some(c), Some(s)) = (cert, view.network_session()) {
         s.allow_tls_certificate_for_host(&c, host);
+        if let Some(st) = view_state(view) {
+            asks_itself(&st);
+        }
         view.reload();
     }
 }
@@ -617,8 +632,34 @@ fn http_instead(v: &WebView, st: &ViewState, failed: &str) -> bool {
     let Some((_, http)) = st.https_try.take() else { return false };
     http_only(&host_of_uri(&http));
     st.asked.borrow_mut().sent_on(&http);
-    v.load_uri(&http);
+    st.shown.borrow_mut().again();
+    ask_engine(v, st, &http);
     true
+}
+
+/// The page itself is about to be asked for again, or one of its history.
+fn asks_itself(st: &ViewState) {
+    let mut shown = st.shown.borrow_mut();
+    shown.asks("", false);
+    shown.sends("");
+}
+
+/// Ask again for a page whose load Sanaga itself just ended (over https,
+/// with its site's settings).
+fn ask_again(v: &WebView, address: &str) {
+    match view_state(v) {
+        Some(st) => {
+            st.shown.borrow_mut().again();
+            ask_engine(v, &st, address);
+        }
+        None => v.load_uri(address),
+    }
+}
+
+/// Give the engine an address to load.
+fn ask_engine(v: &WebView, st: &ViewState, address: &str) {
+    st.shown.borrow_mut().sends(address);
+    v.load_uri(address);
 }
 
 /// This site has no https (or its https sends back to http): it is asked
@@ -635,8 +676,12 @@ fn http_only(host: &str) {
 /// What Sanaga follows for one open page.
 #[derive(Default)]
 struct ViewState {
-    /// The address of the page shown (committed): the referrer of its downloads.
-    committed: RefCell<String>,
+    /// The address of the page shown, and the one the person asked for
+    /// while it is on its way (see `guard::Shown`, `follow_address`).
+    shown: RefCell<crate::guard::Shown>,
+    /// The address of the page that opened this one (window.open): until a
+    /// page of its own is shown, what is on its screen comes from there.
+    opener: RefCell<String>,
     /// When the person last acted in the page itself (a click or key that
     /// navigates: WebKit's user gesture), and whether a download has already
     /// used that action. Forgotten when a new page is shown.
@@ -690,11 +735,104 @@ fn mark_gesture(v: &WebView) {
     }
 }
 
-/// How long after the person's action a page may start its download.
-const GESTURE_WINDOW: Duration = Duration::from_secs(10);
+/// This view, or a frame of its page, is about to go somewhere (see
+/// `guard::Asked`; where a site sends on comes with `follow_loads`).
+fn about_to_go(v: &WebView, action: &webkit6::NavigationAction) {
+    if let (false, Some(st), Some(uri)) = (action.is_redirect(), view_state(v), action.request().and_then(|r| r.uri())) {
+        st.asked.borrow_mut().goes_to(&uri, action.is_user_gesture(), Instant::now());
+    }
+}
+
+/// Whose address the view says, told by the engine as it goes: a page on its
+/// way, one that answers, one that never will, a page that moves by itself
+/// (history.pushState, an #anchor). (First of its listeners: what the others
+/// read is up to date.)
+fn follow_address(view: &WebView) {
+    view.connect_load_changed(|v, ev| {
+        let Some(st) = view_state(v) else { return };
+        let uri = v.uri().map(|u| u.to_string()).unwrap_or_default();
+        match ev {
+            LoadEvent::Started => {
+                let asked = st.shown.borrow().asked().is_some();
+                st.shown.borrow_mut().starts(&uri);
+                if asked && st.shown.borrow().asked().is_none() {
+                    tell(&st, PageSignal::Stays);
+                }
+            }
+            LoadEvent::Committed => {
+                let made_of = v.main_resource().and_then(|r| r.uri());
+                st.shown.borrow_mut().answers(&uri, made_of.as_deref());
+            }
+            LoadEvent::Finished => settle(v, &st),
+            _ => {}
+        }
+    });
+    // (when its state changes, the engine tells one part after the other:
+    // read once it has said them all)
+    view.connect_is_loading_notify(settle_soon);
+    view.connect_uri_notify(settle_soon);
+}
+
+fn settle_soon(v: &WebView) {
+    let weak = v.downgrade();
+    gtk::glib::idle_add_local_once(move || {
+        if let Some((v, st)) = weak.upgrade().and_then(|v| view_state(&v).map(|st| (v, st))) {
+            settle(&v, &st);
+        }
+    });
+}
+
+/// What the engine says now of the view's address, for the page it shows.
+fn settle(v: &WebView, st: &ViewState) {
+    let (uri, loading) = (v.uri().map(|u| u.to_string()).unwrap_or_default(), v.is_loading());
+    let asked = st.shown.borrow().asked().is_some();
+    let moved = st.shown.borrow_mut().settles(&uri, loading);
+    if !loading {
+        // (what was on its way did not come: the page shown has its own
+        // site's settings again)
+        let host = host_of_uri(st.shown.borrow().page());
+        if !st.shown.borrow().page().is_empty() && !st.site.borrow().is_empty() && *st.site.borrow() != host {
+            apply_site(v, &host);
+            *st.site.borrow_mut() = host;
+        }
+    }
+    if moved {
+        let page = st.shown.borrow().page().to_string();
+        tell(st, PageSignal::Uri(page));
+    }
+    if asked && st.shown.borrow().asked().is_none() {
+        tell(st, PageSignal::Stays);
+    }
+}
+
+/// Tell the interface of this view (nobody for a small window of its own).
+fn tell(st: &ViewState, what: PageSignal) {
+    let to = st.tell.borrow().clone();
+    if let Some(to) = to {
+        to(what);
+    }
+}
+
+/// What this view itself loads, never a frame of its page: only there does
+/// the engine name a main resource, or say that a site sent the tab on.
+fn follow_loads(view: &WebView) {
+    follow_address(view);
+    view.connect_resource_load_started(|v, resource, request| {
+        if v.main_resource().as_ref() == Some(resource) {
+            if let (Some(st), Some(uri)) = (view_state(v), request.uri()) {
+                st.asked.borrow_mut().loads(&uri, Instant::now());
+            }
+        }
+    });
+    view.connect_load_changed(|v, ev| {
+        if let (LoadEvent::Redirected, Some(st), Some(uri)) = (ev, view_state(v), v.uri()) {
+            st.asked.borrow_mut().sent_on(&uri);
+        }
+    });
+}
 
 // (pure rules: see guard.rs, testable without GTK)
-pub use crate::guard::{download_needs_ask, download_site, is_shortcut_message, message_body};
+pub use crate::guard::{download_needs_ask, download_site, is_shortcut_message, message_body, GESTURE_WINDOW};
 
 /// A download waiting for the person's answer.
 struct PendingDownload {
@@ -773,15 +911,9 @@ fn view_state(v: &WebView) -> Option<Rc<ViewState>> {
     })
 }
 
-/// The page a download comes from: the one its view shows (committed).
+/// The page a download comes from: the one its view shows.
 fn referrer_of(view: Option<&WebView>) -> String {
-    let Some(v) = view else { return String::new() };
-    let committed = view_state(v).map(|s| s.committed.borrow().clone()).unwrap_or_default();
-    if committed.is_empty() {
-        v.uri().map(|u| u.to_string()).unwrap_or_default()
-    } else {
-        committed
-    }
+    view.map(shown_uri).unwrap_or_default()
 }
 
 /// The blocker is ready: the pages already open get it (from their next request).
@@ -792,7 +924,9 @@ fn blocker_ready() {
         v.iter().filter_map(|w| w.upgrade()).collect()
     });
     for view in views {
-        let host = host_of_uri(&view.uri().map(|u| u.to_string()).unwrap_or_default());
+        // (with the settings of the site it has now)
+        let site = view_state(&view).map(|st| st.site.borrow().clone()).filter(|s| !s.is_empty());
+        let host = site.unwrap_or_else(|| host_of_uri(&shown_uri(&view)));
         apply_site(&view, &host);
     }
 }
@@ -929,10 +1063,17 @@ pub fn prepare_filters(dir: &Path) {
     });
 }
 
+/// Is this a private tab's page? (What is chosen about a site in private
+/// tabs is for them only.)
+fn in_private(v: &WebView) -> bool {
+    let session = v.network_session();
+    session.is_some() && PRIVATE.with(|p| *p.borrow() == session)
+}
+
 /// The website settings of `host` go into the page about to load: its
 /// JavaScript, the blocker, its fonts, and its look.
 fn apply_site(v: &WebView, host: &str) {
-    let prefs = crate::site_prefs::for_host(host);
+    let prefs = crate::site_prefs::for_host(host, in_private(v));
     if let Some(st) = WebViewExt::settings(v) {
         // (Sanaga's own scripts keep working: only the page's are stopped)
         if st.enables_javascript_markup() != prefs.js {
@@ -972,23 +1113,29 @@ fn apply_site(v: &WebView, host: &str) {
 /// Would `host`'s settings change something a page's process only takes
 /// when it starts (JavaScript on or off, the video formats)?
 fn starts_with_process(v: &WebView, host: &str) -> bool {
-    let prefs = crate::site_prefs::for_host(host);
+    let prefs = crate::site_prefs::for_host(host, in_private(v));
     WebViewExt::settings(v).is_some_and(|st| {
         st.enables_javascript_markup() != prefs.js || st.media_content_types_requiring_hardware_support().map(|g| g.to_string()) != crate::codecs::hardware_only_types(is_video_site(host))
     })
 }
 
 /// The address of the page a view really shows (the one its scripts, its
-/// dialogs and its requests belong to). While another page is on its way,
-/// `uri()` already gives that one's address for a navigation Sanaga
-/// started, and the page still shown would speak under its name.
+/// dialogs and its requests belong to), whatever is on its way to it. A
+/// window a page opened shows, until its own page comes, what that page puts
+/// in it: it speaks in that page's name.
 pub fn shown_uri(v: &WebView) -> String {
-    let committed = view_state(v).map(|s| s.committed.borrow().clone()).unwrap_or_default();
-    if committed.is_empty() {
-        v.uri().map(|u| u.to_string()).unwrap_or_default()
-    } else {
-        committed
+    let now = || v.uri().map(|u| u.to_string()).unwrap_or_default();
+    let Some(st) = view_state(v) else { return now() };
+    let page = st.shown.borrow().page().to_string();
+    let opener = st.opener.borrow().clone();
+    if !opener.is_empty() && (page.is_empty() || page == "about:blank") {
+        return opener;
     }
+    // (nothing was shown there yet, and nobody opened it)
+    if page.is_empty() {
+        return now();
+    }
+    page
 }
 
 // ------------------------------------------------------------ keyboard shortcuts
@@ -1195,7 +1342,7 @@ fn set_identity(v: &WebView, host: &str, default_ua: &str) -> bool {
     let Some(st) = WebViewExt::settings(v) else { return false };
     let current = st.user_agent().map(|u| u.to_string()).unwrap_or_default();
     let ours = current == default_ua || crate::identity::Identity::ALL.iter().any(|i| i.user_agent() == Some(current.as_str()));
-    let want = crate::identity::for_host(host).user_agent().unwrap_or(default_ua).to_string();
+    let want = crate::identity::for_host(host, in_private(v)).user_agent().unwrap_or(default_ua).to_string();
     if !ours || want == current {
         return false;
     }
@@ -1203,9 +1350,7 @@ fn set_identity(v: &WebView, host: &str, default_ua: &str) -> bool {
     true
 }
 
-fn host_of_uri(uri: &str) -> String {
-    url::Url::parse(uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())).unwrap_or_default()
-}
+use crate::guard::host_of as host_of_uri;
 
 /// A finished download: its address, its file, whether it went well, and
 /// whether it is a private tab's.
@@ -1598,6 +1743,12 @@ fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBu
         // meanwhile does not become a download nobody is asked about)
         let state = view.as_ref().and_then(view_state);
         let from_page = view.is_some();
+        // the address the person asked for turning into a download? (Known
+        // as it starts: the file itself may take its time.)
+        let asked = state.as_ref().is_some_and(|s| {
+            let uri = download.request().and_then(|r| r.uri()).map(|u| u.to_string()).unwrap_or_default();
+            s.asked_file.take() || s.asked.borrow_mut().take_file(&uri, Instant::now())
+        });
         let denied = Rc::new(Cell::new(false));
         let (d2, denied2, site_ref, state2) = (dest.clone(), denied.clone(), referrer.clone(), state);
         let kept = session.downgrade();
@@ -1613,7 +1764,6 @@ fn watch_downloads(session: &NetworkSession, done: impl Fn(String, Option<PathBu
                 let fresh = state2.as_ref().is_some_and(|state| {
                     let recent = |t: Option<Instant>| t.is_some_and(|t| t.elapsed() <= GESTURE_WINDOW);
                     let in_page = recent(state.gesture.get()) && !state.gesture_used.get();
-                    let asked = state.asked_file.take() || state.asked.borrow_mut().take_file(&uri);
                     asked || in_page || recent(state.typed.get())
                 });
                 let allowed = DOWNLOAD_SITES.with(|d| d.borrow().iter().any(|(s, x)| *s == session && *x == site));
@@ -1814,7 +1964,24 @@ impl PageView {
     /// No page was ever shown in this view (it was opened for an address
     /// that turned out to be a file).
     pub fn shows_nothing(&self) -> bool {
-        self.state.committed.borrow().is_empty()
+        self.state.shown.borrow().page().is_empty()
+    }
+
+    /// Something of a site is on its screen: a page, or what the page that
+    /// opened it may have put there.
+    pub fn shows_a_page(&self) -> bool {
+        !self.shows_nothing() || !self.state.opener.borrow().is_empty()
+    }
+
+    /// The address the person asked for here, while it is on its way (the
+    /// page shown is still the one before: see `guard::Shown`).
+    pub fn asked(&self) -> Option<String> {
+        self.state.shown.borrow().asked().map(str::to_string)
+    }
+
+    /// Something is on its way to this view.
+    pub fn awaits(&self) -> bool {
+        self.state.shown.borrow().awaits()
     }
 
     /// Leave the full screen a page asked for (the page is asked to: the
@@ -1860,15 +2027,17 @@ impl PageView {
         ucm.connect_script_message_received(Some("ipc"), move |_, value| {
             let text = value.to_str().to_string();
             let Some(view) = me2.borrow().as_ref().and_then(|w| w.upgrade()) else { return };
-            let current = view.uri().map(|u| u.to_string()).unwrap_or_default();
+            let Some(st) = view_state(&view) else { return };
+            settle(&view, &st);
+            let current = st.shown.borrow().page().to_string();
             // (Sanaga's own error page is shown under the address that
             // failed, but is a blank document to itself: its buttons speak
             // as "about:blank")
-            let own_error_page = text.starts_with("about:blank\n") && view_state(&view).is_some_and(|s| s.error_shown.get());
+            let own_error_page = text.starts_with("about:blank\n") && st.error_shown.get();
             let Some(body) = message_body(&text, if own_error_page { "about:blank" } else { &current }) else { return };
             // a shortcut only follows a real key press in the page (seen by
             // GTK, not claimed by a script)
-            if is_shortcut_message(body) && (body != ":escape" || !view_state(&view).is_some_and(|s| s.key_at.get().is_some_and(|t| t.elapsed() <= KEY_WINDOW))) {
+            if is_shortcut_message(body) && (body != ":escape" || st.key_at.get().is_none_or(|t| t.elapsed() > KEY_WINDOW)) {
                 return;
             }
             o(PageSignal::Message(body.to_string()));
@@ -1902,11 +2071,13 @@ impl PageView {
         // ended alone — see `alone_in_its_process`)
         if let Some(o) = opener {
             state.related.set(true);
+            *state.opener.borrow_mut() = shown_uri(o);
             if let Some(theirs) = view_state(o) {
                 theirs.related.set(true);
             }
         }
         VIEW_STATES.with(|s| s.borrow_mut().push((view.downgrade(), state.clone())));
+        follow_loads(&view);
         *me.borrow_mut() = Some(view.downgrade());
         // real key presses in the page (they vouch for forwarded shortcuts)
         let keys = gtk::EventControllerKey::new();
@@ -1962,7 +2133,6 @@ impl PageView {
         let o = on.clone();
         let st = state.clone();
         view.connect_load_changed(move |v, ev| {
-            let uri = v.uri().map(|u| u.to_string()).unwrap_or_default();
             match ev {
                 // website settings: before the new page is made. (Right
                 // for an address Sanaga opens itself, a reload, back and
@@ -1970,13 +2140,14 @@ impl PageView {
                 // still gives the page being left here — see the response
                 // below, which knows where the page really comes from.)
                 LoadEvent::Started | LoadEvent::Redirected => {
-                    let host = host_of_uri(&uri);
+                    let host = host_of_uri(v.uri().as_deref().unwrap_or_default());
                     apply_site(v, &host);
                     *st.site.borrow_mut() = host;
-                    st.tls.set(0);
+                    // (the padlock is the page's on the screen: it stays
+                    // until another page answers)
                 }
                 LoadEvent::Committed => {
-                    *st.committed.borrow_mut() = uri.clone();
+                    let uri = st.shown.borrow().page().to_string();
                     st.error_shown.set(st.error_next.replace(false));
                     // the padlock: what the engine says of the certificate
                     // this very page came with (never for Sanaga's own
@@ -1996,13 +2167,16 @@ impl PageView {
                     st.typed.set(None);
                     st.asked.borrow_mut().answered();
                     st.asked_file.set(false);
-                    let js = crate::site_prefs::for_host(&host_of_uri(&uri)).script();
+                    let js = crate::site_prefs::for_host(&host_of_uri(&uri), in_private(v)).script();
                     if !js.is_empty() {
                         v.evaluate_javascript(&js, None, None, None::<&gtk::gio::Cancellable>, |_| {});
                     }
                     o(PageSignal::Started(uri))
                 }
-                LoadEvent::Finished => o(PageSignal::Finished(uri)),
+                LoadEvent::Finished => {
+                    let page = st.shown.borrow().page().to_string();
+                    o(PageSignal::Finished(page))
+                }
                 _ => {}
             }
         });
@@ -2057,15 +2231,10 @@ impl PageView {
         // the page's icon, as WebKit loaded it
         let o = on.clone();
         view.connect_favicon_notify(move |v| {
-            if let (Some(tex), Some(uri)) = (v.favicon(), v.uri()) {
-                o(PageSignal::Favicon(uri.to_string(), tex.save_to_png_bytes().to_vec()));
+            if let Some(tex) = v.favicon() {
+                o(PageSignal::Favicon(shown_uri(v), tex.save_to_png_bytes().to_vec()));
             }
         });
-        // the page's address changed without a new page being loaded:
-        // single-page sites (YouTube, Google, Facebook, X…) move with
-        // history.pushState, and #anchors — the address bar follows
-        let o = on.clone();
-        view.connect_uri_notify(move |v| o(PageSignal::Uri(v.uri().map(|u| u.to_string()).unwrap_or_default())));
         let o = on.clone();
         view.connect_create(move |v, action| {
             // window.open(): a real page linked to this one (sign-in windows
@@ -2128,7 +2297,7 @@ impl PageView {
                     // (a real click only, never a script's; a web address,
                     // or a local file from a local page: never Sanaga's own
                     // pages or other schemes)
-                    let page = v.uri().map(|u| u.to_string()).unwrap_or_default();
+                    let page = shown_uri(v);
                     if a.navigation_type() == webkit6::NavigationType::LinkClicked && (ctrl || middle || shift) && a.is_user_gesture() {
                         if let Some(u) = a.request().and_then(|r| r.uri()).map(|u| u.to_string()).filter(|u| crate::guard::link_may_open_elsewhere(u, &page)) {
                             let how = if (ctrl || middle) && shift {
@@ -2196,7 +2365,7 @@ impl PageView {
                                     st.asked.borrow_mut().sent_on(&https);
                                     gtk::glib::idle_add_local_once(move || {
                                         if let Some(v) = weak.upgrade() {
-                                            v.load_uri(&https);
+                                            ask_again(&v, &https);
                                         }
                                     });
                                     return true;
@@ -2241,7 +2410,7 @@ impl PageView {
                                     // started under the old page's address)
                                     let v = v.clone();
                                     st.asked.borrow_mut().sent_on(&uri);
-                                    gtk::glib::idle_add_local_once(move || v.load_uri(&uri));
+                                    gtk::glib::idle_add_local_once(move || ask_again(&v, &uri));
                                     return true;
                                 }
                             }
@@ -2257,9 +2426,7 @@ impl PageView {
                         mark_gesture(v);
                     }
                     if kind == webkit6::PolicyDecisionType::NavigationAction {
-                        if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
-                            st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
-                        }
+                        about_to_go(v, &a);
                     }
                 }
             }
@@ -2277,7 +2444,10 @@ impl PageView {
             }
             let Some(req) = action.request() else { return false };
             let uri = req.uri().map(|u| u.to_string()).unwrap_or_default();
-            let Some(host) = url::Url::parse(&uri).ok().and_then(|u| u.host_str().map(|h| h.to_string())) else { return false };
+            let host = host_of_uri(&uri);
+            if host.is_empty() {
+                return false;
+            }
             let get = req.http_method().is_none_or(|m| m == "GET");
             // "HTTPS first" for a link of the page too (one that opens in
             // this tab: a link aimed at a named frame stays in its frame)
@@ -2291,11 +2461,18 @@ impl PageView {
             // ask again with the new identity, or over https (a form being
             // sent goes on as it is)
             if get {
-                if let Some(st) = view_state(v) {
-                    st.asked.borrow_mut().sent_on(&target);
-                }
+                // (the tab goes where the person clicked; where a page's
+                // link leads is not an address they typed: the bar waits
+                // for it to answer)
                 decision.ignore();
-                v.load_uri(&target);
+                match view_state(v) {
+                    Some(st) => {
+                        *st.asked.borrow_mut() = crate::guard::Asked::by_person(&target);
+                        st.shown.borrow_mut().asks(&target, false);
+                        ask_engine(v, &st, &target);
+                    }
+                    None => v.load_uri(&target),
+                }
                 return true;
             }
             false
@@ -2347,7 +2524,7 @@ impl PageView {
                 menu.append(&webkit6::ContextMenuItem::from_gaction(&action, crate::i18n::tr("Demander à l’assistant…"), None));
                 // a link that opens the page at these very words (a "text
                 // fragment": the first and last words when there are many)
-                if v.uri().is_some_and(|u| u.starts_with("http")) {
+                if shown_uri(v).starts_with("http") {
                     let action = gtk::gio::SimpleAction::new("sanaga-link-to-selection", None);
                     let (tell, page) = (o.clone(), v.downgrade());
                     action.connect_activate(move |_, _| {
@@ -2436,7 +2613,7 @@ impl PageView {
             };
             // (the page that speaks is the one shown, not one on its way)
             let info = DialogInfo { kind, message: d.message().map(|m| m.to_string()).unwrap_or_default(), host: host_of_uri(&shown_uri(v)) };
-            let key = keep_dialog(Pending::Script(d.clone()), info);
+            let key = keep_dialog(Pending::Script(d.clone(), v.downgrade()), info);
             o(PageSignal::Dialog(key));
             true
         });
@@ -2495,9 +2672,11 @@ impl PageView {
     pub fn responsive(&self) -> bool {
         self.view.is_web_process_responsive()
     }
-    /// The address the page really shows (not what a page script claims).
+    /// The address of the page on the screen (not what a page script claims,
+    /// nor what is on its way); None when no page was shown yet.
     pub fn uri(&self) -> Option<String> {
-        self.view.uri().map(|u| u.to_string())
+        settle(&self.view, &self.state);
+        Some(self.state.shown.borrow().page().to_string()).filter(|p| !p.is_empty())
     }
     /// Replace the scripts run in this page (extensions switched on or off)
     /// and load it again so the change shows at once.
@@ -2506,6 +2685,7 @@ impl PageView {
             ucm.remove_all_scripts();
             ucm.remove_all_style_sheets();
             add_scripts(&ucm, own, page);
+            self.asks_itself();
             self.view.reload();
         }
     }
@@ -2526,11 +2706,25 @@ impl PageView {
                 return Ok(());
             }
         }
+        self.state.shown.borrow_mut().asks(url, by_person);
         let url = https_first(&self.view, &self.state, url);
         self.state.asked.borrow_mut().sent_on(&url);
         set_identity(&self.view, &host_of_uri(&url), &self.default_ua);
-        self.view.load_uri(&url);
+        ask_engine(&self.view, &self.state, &url);
         Ok(())
+    }
+    /// Show a page Sanaga made (a page's source).
+    pub fn load_own(&self, html: &str) {
+        self.asks_itself();
+        self.view.load_html(html, None);
+    }
+    fn asks_itself(&self) {
+        asks_itself(&self.state);
+    }
+    /// Give up what is on its way: the page shown stays.
+    pub fn stop(&self) {
+        *self.state.https_try.borrow_mut() = None;
+        self.view.stop_loading();
     }
     /// Run a script in the page's own world (the person's buttons, site
     /// settings): it has no access to Sanaga's channel.
@@ -2603,6 +2797,7 @@ impl PageView {
         Ok(())
     }
     pub fn reload(&self) -> R<()> {
+        self.asks_itself();
         self.view.reload();
         Ok(())
     }
@@ -2619,6 +2814,7 @@ impl PageView {
         self.view.restore_session_state(&state);
         match self.view.back_forward_list().and_then(|l| l.current_item()) {
             Some(item) => {
+                self.asks_itself();
                 self.view.go_to_back_forward_list_item(&item);
                 true
             }
@@ -2634,13 +2830,16 @@ impl PageView {
     }
     /// Load the page again from the network, nothing taken from the cache.
     pub fn reload_fresh(&self) {
+        self.asks_itself();
         self.view.reload_bypass_cache();
     }
     pub fn go_back(&self) -> R<()> {
+        self.asks_itself();
         self.view.go_back();
         Ok(())
     }
     pub fn go_forward(&self) -> R<()> {
+        self.asks_itself();
         self.view.go_forward();
         Ok(())
     }
@@ -2673,6 +2872,8 @@ impl PageView {
     pub fn show_error_page(&self, html: &str, url: &str) {
         if let Some(st) = view_state(&self.view) {
             st.error_next.set(true);
+            st.shown.borrow_mut().asks(url, false);
+            st.shown.borrow_mut().sends(url);
         }
         self.view.load_alternate_html(html, url, None);
     }
@@ -2731,9 +2932,9 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
     // the page shown, and the person's actions in it
     let state = Rc::new(ViewState::default());
     VIEW_STATES.with(|s| s.borrow_mut().push((view.downgrade(), state.clone())));
-    view.connect_load_changed(move |v, ev| {
+    follow_loads(&view);
+    view.connect_load_changed(move |_, ev| {
         if matches!(ev, LoadEvent::Committed) {
-            *state.committed.borrow_mut() = v.uri().map(|u| u.to_string()).unwrap_or_default();
             state.gesture.set(None);
             state.typed.set(None);
             state.asked.borrow_mut().answered();
@@ -2746,9 +2947,7 @@ pub fn plain_view(engine: Option<&Engine>) -> WebView {
                     if a.is_user_gesture() {
                         mark_gesture(v);
                     }
-                    if let (Some(st), Some(uri)) = (view_state(v), a.request().and_then(|r| r.uri())) {
-                        st.asked.borrow_mut().goes_to(&uri, a.is_user_gesture(), a.is_redirect());
-                    }
+                    about_to_go(v, &a);
                 }
             }
         }
@@ -2763,6 +2962,8 @@ pub fn load_by_person(view: &WebView, url: &str) {
     if let Some(s) = view_state(view) {
         s.typed.set(Some(Instant::now()));
         *s.asked.borrow_mut() = crate::guard::Asked::by_person(url);
+        s.shown.borrow_mut().asks(url, true);
+        s.shown.borrow_mut().sends(url);
     }
     view.load_uri(url);
 }

@@ -42,15 +42,17 @@ impl Sanaga {
             return;
         }
         let url = self.tabs[self.active].url().to_string();
-        if !(url.starts_with("http://") || url.starts_with("https://")) {
+        if !(url.starts_with("http://") || url.starts_with("https://")) || host_of(&url).is_empty() {
             self.site_panel = false;
             self.notice = Some((tr("Les réglages de site concernent les pages web.").into(), ctx.input(|i| i.time)));
             return;
         }
         let host = crate::site_prefs::key(&host_of(&url));
-        let before = crate::site_prefs::for_host(&host);
+        // (as this tab has them: an ordinary one's are those that are saved)
+        let private = self.tabs[self.active].private;
+        let before = crate::site_prefs::for_host(&host, private);
         let mut p = before.clone();
-        let mut identity = crate::identity::for_host(&host);
+        let mut identity = crate::identity::for_host(&host, private);
         let identity_before = identity;
         // (nothing to reset on a site left as it came)
         let changed = before != SitePrefs::default() || identity != Identity::Auto;
@@ -79,7 +81,8 @@ impl Sanaga {
                         super::chrome::site_badge(ui.painter(), badge.center(), 9.0, &url, &host);
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;
-                            ui.add(egui::Label::new(RichText::new(&host).size(15.0).family(bold()).color(th.text)).truncate());
+                            let name = super::question::site_in(ui.painter(), &host, &FontId::new(15.0, bold()), ui.available_width());
+                            ui.add(egui::Label::new(RichText::new(name).size(15.0).family(bold()).color(th.text)).truncate());
                             ui.label(RichText::new(tr("Réglages de ce site")).size(12.0).color(th.sub));
                         });
                     });

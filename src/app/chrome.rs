@@ -21,26 +21,69 @@ pub(super) fn focus_ring(ui: &Ui, resp: &Response, rect: egui::Rect, radius: f32
 /// is what is left of the clip from where the text starts.
 pub(super) trait Fit {
     fn fit(&self, pos: egui::Pos2, anchor: Align2, text: impl ToString, font: FontId, color: Color32) -> egui::Rect;
+    /// The site of `url`, as `site_label` says it: a name too long loses its
+    /// beginning, never its end, which says whose site it is.
+    fn fit_site(&self, pos: egui::Pos2, anchor: Align2, url: &str, font: FontId, color: Color32) -> egui::Rect;
+    /// What a page is called: its title or, without one, its site's name
+    /// (which keeps its end too).
+    fn fit_name(&self, pos: egui::Pos2, anchor: Align2, url: &str, title: &str, font: FontId, color: Color32) -> egui::Rect;
+}
+
+/// The room a text placed there has in this painter's clip.
+fn room_in(painter: &egui::Painter, x: f32, anchor: egui::Align) -> f32 {
+    let clip = painter.clip_rect();
+    let room = match anchor {
+        egui::Align::Min => clip.right() - x,
+        egui::Align::Max => x - clip.left(),
+        egui::Align::Center => 2.0 * (clip.right() - x).min(x - clip.left()),
+    };
+    room.max(0.0)
+}
+
+/// What a page is called in `room` (see `Fit::fit_name`).
+pub(super) fn name_in(painter: &egui::Painter, url: &str, title: &str, font: &FontId, room: f32) -> String {
+    let name = if title.is_empty() { page_name(url) } else { title.to_string() };
+    if name == host_of(url) {
+        site_label_in(painter, url, font, room)
+    } else {
+        name
+    }
+}
+
+/// The site of `url` in `room` (see `Fit::fit_site`).
+fn site_label_in(painter: &egui::Painter, url: &str, font: &FontId, room: f32) -> String {
+    // (a page made by a site, "blob:https://…", is of that site)
+    let page = url.trim_start_matches("blob:");
+    if page.starts_with("http") {
+        super::question::site_in(painter, &named(page), font, room)
+    } else {
+        site_label(url)
+    }
 }
 
 impl Fit for egui::Painter {
     fn fit(&self, pos: egui::Pos2, anchor: Align2, text: impl ToString, font: FontId, color: Color32) -> egui::Rect {
-        let clip = self.clip_rect();
-        let room = match anchor.x() {
-            egui::Align::Min => clip.right() - pos.x,
-            egui::Align::Max => pos.x - clip.left(),
-            egui::Align::Center => 2.0 * (clip.right() - pos.x).min(pos.x - clip.left()),
-        };
+        let room = room_in(self, pos.x, anchor.x());
         // (a right-to-left sentence: its words in the order they are seen,
         // cut where reading stops — see bidi.rs)
         let text = text.to_string();
-        let text = if crate::bidi::has_rtl(&text) { fitted(self, &text, &font, room.max(0.0)) } else { text };
+        let text = if crate::bidi::has_rtl(&text) { fitted(self, &text, &font, room) } else { text };
         let mut job = egui::text::LayoutJob::simple_singleline(text, font, color);
-        job.wrap = egui::text::TextWrapping { max_width: room.max(0.0), max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+        job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
         let galley = self.layout_job(job);
         let rect = anchor.anchor_size(pos, galley.size());
         self.galley(rect.min, galley, color);
         rect
+    }
+
+    fn fit_site(&self, pos: egui::Pos2, anchor: Align2, url: &str, font: FontId, color: Color32) -> egui::Rect {
+        let site = site_label_in(self, url, &font, room_in(self, pos.x, anchor.x()));
+        self.fit(pos, anchor, site, font, color)
+    }
+
+    fn fit_name(&self, pos: egui::Pos2, anchor: Align2, url: &str, title: &str, font: FontId, color: Color32) -> egui::Rect {
+        let name = name_in(self, url, title, &font, room_in(self, pos.x, anchor.x()));
+        self.fit(pos, anchor, name, font, color)
     }
 }
 
@@ -72,26 +115,62 @@ pub(super) fn fitted(painter: &egui::Painter, text: &str, font: &FontId, room: f
     made
 }
 
+/// How long a button asks "Confirm?" before it goes back to its own words.
+const ASKS_FOR: f64 = 4.0;
+
+/// A button that asks "Confirm?": since when, and the latest press of the
+/// mouse since.
+#[derive(Clone, Copy)]
+struct Asking {
+    since: f64,
+    press: Option<f64>,
+}
+
+/// Does this button ask "Confirm?" now? (Said before it is drawn.)
+pub(super) fn asks_again(ctx: &egui::Context, id: egui::Id) -> bool {
+    let (now, pressed) = ctx.input(|i| (i.time, i.pointer.primary_pressed()));
+    let Some(mut asking) = ctx.data(|d| d.get_temp::<Asking>(id)).filter(|a| now - a.since < ASKS_FOR) else { return false };
+    if pressed {
+        asking.press = Some(now);
+        ctx.data_mut(|d| d.insert_temp(id, asking));
+    }
+    true
+}
+
+/// It was clicked: the first click makes it ask, the next one confirms —
+/// true then —, as long as it began half a second later, like the click
+/// on the assistant's "Accept": the second click of a double click is not
+/// an answer.
+pub(super) fn clicked_again(ctx: &egui::Context, id: egui::Id) -> bool {
+    let (now, by_pointer) = ctx.input(|i| (i.time, i.pointer.primary_clicked()));
+    let asking = ctx.data(|d| d.get_temp::<Asking>(id)).filter(|a| now - a.since < ASKS_FOR);
+    match asking {
+        Some(a) if super::assistant::accept_armed(a.since, now, a.press, by_pointer) => {
+            ctx.data_mut(|d| d.remove::<Asking>(id));
+            true
+        }
+        Some(_) => false,
+        None => {
+            ctx.data_mut(|d| d.insert_temp(id, Asking { since: now, press: None }));
+            // (it goes back to its own words by itself)
+            ctx.request_repaint_after(std::time::Duration::from_secs_f64(ASKS_FOR));
+            false
+        }
+    }
+}
+
 /// A button for what can't be undone (erase the history, delete a password,
 /// remove an extension): the first press only arms it — it turns red and
 /// asks "Confirm?" for a few seconds — the second does it. One slip of the
 /// mouse no longer destroys anything.
 pub(super) fn confirm_button(ui: &mut Ui, what: impl std::hash::Hash + std::fmt::Debug, label: &str) -> bool {
     let id = egui::Id::new(("confirm-button", what));
-    let now = ui.input(|i| i.time);
-    let armed = ui.ctx().data(|d| d.get_temp::<f64>(id)).is_some_and(|t| now - t < 4.0);
-    let button = if armed { egui::Button::new(egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B)) } else { egui::Button::new(label) };
-    if !ui.add(button).clicked() {
-        return false;
+    let mut button = egui::Button::new(label);
+    if asks_again(ui.ctx(), id) {
+        let sure = egui::RichText::new(tr("Confirmer ?")).color(Color32::WHITE);
+        button = egui::Button::new(sure).fill(Color32::from_rgb(0xC8, 0x3A, 0x2B));
     }
-    if armed {
-        ui.ctx().data_mut(|d| d.remove::<f64>(id));
-        return true;
-    }
-    ui.ctx().data_mut(|d| d.insert_temp(id, now));
-    // (it goes back to its own words by itself)
-    ui.ctx().request_repaint_after(std::time::Duration::from_secs(4));
-    false
+    ui.add(button).clicked() && clicked_again(ui.ctx(), id)
 }
 
 pub(super) fn icon_button_small(ui: &mut Ui, icon: Icon, th: &Theme) -> Response {
@@ -543,4 +622,98 @@ pub(super) fn menu_sub<R>(ui: &mut Ui, icon: Icon, label: &str, add: impl FnOnce
     let lit = resp.hovered() || resp.has_focus() || inner.is_some();
     icons::paint(ui.painter(), Rect::from_center_size(pos2(resp.rect.left() + 14.0, resp.rect.center().y), vec2(13.0, 13.0)), icon, if lit { Color32::WHITE } else { text });
     inner.map(|i| i.inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A button that asks twice, in a window without a screen: what each
+    /// frame gave, at these times, for the mouse pressed (true) or let go.
+    fn answers(events: &[(f64, bool)]) -> Vec<bool> {
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(300.0, 100.0));
+        let frame = |time: f64, events: Vec<egui::Event>| {
+            let mut confirmed = false;
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), time: Some(time), events, ..Default::default() }, |ui| {
+                confirmed |= confirm_button(ui, "test", "Supprimer tout ceci");
+            });
+            out.textures_delta.clear();
+            confirmed
+        };
+        let pos = pos2(20.0, 12.0);
+        frame(0.0, vec![egui::Event::PointerMoved(pos)]);
+        events.iter().map(|&(time, pressed)| frame(time, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }])).collect()
+    }
+
+    #[test]
+    fn a_double_click_does_not_confirm() {
+        // a double click, and a third click begun too early
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false)]), [false; 4]);
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false), (1.4, true), (1.7, false)]), [false; 6]);
+        // two clicks, the second begun once the question was read
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.8, true), (1.9, false)]), [false, false, false, true]);
+        // (a double click by habit, then the answer)
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (1.2, true), (1.25, false), (2.0, true), (2.1, false)]), [false, false, false, false, false, true]);
+        // too late: it asks again
+        assert_eq!(answers(&[(1.0, true), (1.05, false), (6.0, true), (6.1, false)]), [false; 4]);
+    }
+    /// What is seen of a text given this room, and its place in it.
+    fn seen(room: f32, paint: impl Fn(&egui::Painter)) -> String {
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(room, 40.0));
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), ..Default::default() }, |ui| paint(&ui.painter().with_clip_rect(screen)));
+        out.textures_delta.clear();
+        let mut seen = String::new();
+        for s in out.shapes {
+            if let egui::Shape::Text(t) = s.shape {
+                assert!(screen.expand(1.0).contains_rect(t.visual_bounding_rect()), "{room}: {:?}", t.visual_bounding_rect());
+                seen.extend(t.galley.rows.iter().flat_map(|row| row.glyphs.iter().map(|g| g.chr)));
+            }
+        }
+        seen
+    }
+
+    #[test]
+    fn a_site_named_in_a_list_or_on_a_tab_keeps_its_end() {
+        let site = "accounts.google.com.signin.v2.identifier.session-7f3a9c21e5.continue.evil.example";
+        let url = format!("https://www.{site}/accounts.google.com");
+        let font = FontId::proportional(13.0);
+        for room in [110.0, 180.0, 368.0, 900.0] {
+            for anchor in [Align2::LEFT_CENTER, Align2::CENTER_CENTER, Align2::RIGHT_CENTER] {
+                let pos = pos2(anchor.x().to_factor() * room, 20.0);
+                let ends = |t: String| assert!(t.ends_with(".evil.example") && (t == site) == (room > 800.0), "{room}: {t:?}");
+                ends(seen(room, |p| {
+                    p.fit_site(pos, anchor, &url, font.clone(), Color32::BLACK);
+                }));
+                // (a page without a title, or called by its site's name)
+                ends(seen(room, |p| {
+                    p.fit_name(pos, anchor, &url, "", font.clone(), Color32::BLACK);
+                }));
+                ends(seen(room, |p| {
+                    p.fit_name(pos, anchor, &url, site, font.clone(), Color32::BLACK);
+                }));
+                ends(seen(room, |p| {
+                    p.fit_name(pos, anchor, &format!("blob:{url}"), "", font.clone(), Color32::BLACK);
+                }));
+            }
+        }
+        // a title is read from its beginning, as is a file's folder
+        let left = |f: &dyn Fn(&egui::Painter, egui::Pos2)| seen(110.0, |p| f(p, pos2(0.0, 20.0)));
+        let title = left(&|p, at| {
+            p.fit_name(at, Align2::LEFT_CENTER, &url, "A page with a rather long title", font.clone(), Color32::BLACK);
+        });
+        assert!(title.starts_with("A page") && title.ends_with('…'), "{title:?}");
+        let file = "file:///home/ada/Documents/a-long-folder/letter.pdf";
+        let folder = left(&|p, at| {
+            p.fit_site(at, Align2::LEFT_CENTER, file, font.clone(), Color32::BLACK);
+        });
+        assert!(!folder.starts_with('…') && folder.ends_with('…'), "{folder:?}");
+        assert_eq!(
+            left(&|p, at| {
+                p.fit_name(at, Align2::LEFT_CENTER, file, "", font.clone(), Color32::BLACK);
+            }),
+            "letter.pdf"
+        );
+    }
 }

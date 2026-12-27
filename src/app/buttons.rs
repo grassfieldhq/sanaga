@@ -82,14 +82,15 @@ pub(super) fn paint_symbol(p: &egui::Painter, r: Rect, b: &CustomButton, col: Co
 }
 
 impl Sanaga {
-    /// Is this toolbar button tucked away in the » menu?
+    /// Is this toolbar button tucked away in the » menu? (By the person, or
+    /// because the window is narrow.)
     pub(super) fn tb_overflow(&self, key: &str) -> bool {
-        self.store.settings.toolbar.split(',').any(|k| k.strip_prefix('~') == Some(key))
+        self.store.settings.toolbar.split(',').any(|k| k.strip_prefix('~') == Some(key)) || self.folded.contains(&key)
     }
 
     /// Something to show in the » menu?
     pub(super) fn has_overflow(&self) -> bool {
-        self.store.settings.toolbar.split(',').any(|k| k.starts_with('~'))
+        self.store.settings.toolbar.split(',').any(|k| k.starts_with('~')) || self.folded.iter().any(|k| *k != "memory")
     }
 
     /// Run the person's button `k`.

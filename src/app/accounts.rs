@@ -2,8 +2,9 @@
 //! extensions and profiles — the parts of Safari that look after the person's
 //! own data.
 
+use super::question::{self, Question};
 use super::*;
-use crate::icons::{self, Icon};
+use crate::icons::Icon;
 use crate::keyring;
 use eframe::egui::{Align, Color32, Layout, Margin, RichText, Sense, TextEdit};
 
@@ -21,13 +22,23 @@ fn decode(s: &str) -> String {
     percent_encoding::percent_decode_str(s).decode_utf8_lossy().to_string()
 }
 
-/// A page's origin as its `location.origin` says it (`https://site:port`, `file://`).
-pub(super) fn origin_of(url: &str) -> String {
-    match url::Url::parse(url) {
-        Ok(u) if u.scheme() == "file" => "file://".into(),
-        Ok(u) => u.origin().ascii_serialization(),
-        Err(_) => String::new(),
-    }
+pub(super) use crate::guard::origin_of;
+
+/// A user name inside a sentence of Sanaga's: it comes from a page, which
+/// may put anything in it. On one line, and no longer than a name is.
+fn shown_name(ui: &Ui, user: &str) -> String {
+    let line: String = user.chars().take(40).map(|c| if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') { ' ' } else { c }).collect();
+    let line = if user.chars().nth(40).is_some() { line + "…" } else { line };
+    super::chrome::fitted(ui.painter(), line.trim(), &FontId::proportional(question::SIZE), 220.0)
+}
+
+/// Keep this password? Gives the answer chosen: 0 for no.
+fn save_question(ui: &mut Ui, th: &Theme, site: &str, user: &str) -> Option<usize> {
+    let user = shown_name(ui, user);
+    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
+    let sentence = |names: &[String]| tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &names[0]]);
+    let answers = [(tr("Pas maintenant").to_string(), false), (tr("Enregistrer").to_string(), true)];
+    question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[site.to_string()], sentence: &sentence, answers: &answers })
 }
 
 impl Sanaga {
@@ -45,8 +56,9 @@ impl Sanaga {
         // The page names its site in the message, and any page script can
         // send one: it must be the site the tab really shows, so a page only
         // ever reaches the passwords of its own site.
-        let real = t.web.as_ref().and_then(|w| w.uri()).map(|u| origin_of(&u)).unwrap_or_else(|| origin_of(t.url()));
-        if parts.get(1).is_none_or(|s| *s != real) {
+        // (a page of no site has none to keep, or to be given)
+        let real = t.web.as_ref().and_then(|w| w.uri()).map(|u| origin_of(&u)).unwrap_or_default();
+        if real.is_empty() || parts.get(1).is_none_or(|s| *s != real) {
             return;
         }
         match parts.first().map(|s| s.as_str()) {
@@ -147,64 +159,52 @@ impl Sanaga {
     pub(super) fn password_bar(&mut self, ui: &mut Ui, th: &Theme) {
         let Some(prompt) = self.pw_prompt.take() else { return };
         let mut keep = true;
-        ui.horizontal_centered(|ui| {
-            ui.add_space(14.0);
-            let (r, _) = ui.allocate_exact_size(vec2(18.0, 18.0), Sense::hover());
-            icons::paint(ui.painter(), r, Icon::Lock, th.accent);
-            ui.add_space(6.0);
-            match &prompt {
-                PwPrompt::Save { tab: _, site, user, pass } => {
-                    let who = if user.is_empty() { String::new() } else { tf(" de « {} »", &[&user]) };
-                    ui.label(RichText::new(tf("Enregistrer le mot de passe{} pour {} dans votre Coffre ?", &[&who, &host_of(site)])).size(13.0).color(th.text));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add_space(12.0);
-                        if ui.button(tr("Pas maintenant")).clicked() {
-                            keep = false;
-                        }
-                        let save = egui::Button::new(RichText::new(tr("Enregistrer")).color(th.on_accent)).fill(th.accent);
-                        if ui.add(save).clicked() {
-                            keep = false;
-                            let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
-                            let (s, u) = (site.clone(), user.clone());
-                            self.off_thread(
-                                move || keyring::store(&profile, &s, &u, &pass),
-                                move |app, ok| {
-                                    if ok {
-                                        if !app.store.logins.iter().any(|(s, u)| *s == site && *u == user) {
-                                            app.store.logins.push((site, user));
-                                            app.store.save_logins();
-                                        }
-                                        app.say(tr("Mot de passe enregistré dans le Coffre."));
-                                    } else {
-                                        app.say(tr("Le Coffre du système n’est pas disponible."));
+        match &prompt {
+            PwPrompt::Save { tab: _, site, user, pass } => {
+                let answer = save_question(ui, th, &site_said(site), user);
+                match answer {
+                    Some(0) => keep = false,
+                    Some(_) => {
+                        keep = false;
+                        let (profile, site, user, pass) = (self.store.profile.clone(), site.clone(), user.clone(), pass.clone());
+                        let (s, u) = (site.clone(), user.clone());
+                        self.off_thread(
+                            move || keyring::store(&profile, &s, &u, &pass),
+                            move |app, ok| {
+                                if ok {
+                                    if !app.store.logins.iter().any(|(s, u)| *s == site && *u == user) {
+                                        app.store.logins.push((site, user));
+                                        app.store.save_logins();
                                     }
-                                },
-                            );
-                        }
-                    });
-                }
-                PwPrompt::Fill { tab, site, users } => {
-                    ui.label(RichText::new(tf("Mot de passe enregistré pour {}", &[&host_of(site)])).size(13.0).color(th.text));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add_space(12.0);
-                        if ui.button(tr("Ignorer")).clicked() {
-                            keep = false;
-                            // not offered again on this site in this tab
-                            self.pw_fill_dismissed = Some((*tab, site.clone()));
-                        }
-                        for u in users.iter().take(3) {
-                            let label = if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&u]) };
-                            let b = egui::Button::new(RichText::new(label).color(th.on_accent)).fill(th.accent);
-                            if ui.add(b).clicked() {
-                                keep = false;
-                                let (tab, site, u) = (*tab, site.clone(), u.clone());
-                                self.fill_login(tab, &site, &u);
-                            }
-                        }
-                    });
+                                    app.say(tr("Mot de passe enregistré dans le Coffre."));
+                                } else {
+                                    app.say(tr("Le Coffre du système n’est pas disponible."));
+                                }
+                            },
+                        );
+                    }
+                    None => {}
                 }
             }
-        });
+            PwPrompt::Fill { tab, site, users } => {
+                let sentence = |names: &[String]| tf("Mot de passe enregistré pour {}", &[&names[0]]);
+                let fill = |u: &String| (if u.is_empty() { tr("Remplir").to_string() } else { tf("Remplir : {}", &[&shown_name(ui, u)]) }, true);
+                let answers: Vec<(String, bool)> = std::iter::once((tr("Ignorer").to_string(), false)).chain(users.iter().take(3).map(fill)).collect();
+                match question::bar(ui, th, "pwbar", &Question { icon: Icon::Lock, names: &[site_said(site)], sentence: &sentence, answers: &answers }) {
+                    Some(0) => {
+                        keep = false;
+                        // not offered again on this site in this tab
+                        self.pw_fill_dismissed = Some((*tab, site.clone()));
+                    }
+                    Some(k) => {
+                        keep = false;
+                        let (tab, site, u) = (*tab, site.clone(), users[k - 1].clone());
+                        self.fill_login(tab, &site, &u);
+                    }
+                    None => {}
+                }
+            }
+        }
         if keep && self.pw_prompt.is_none() {
             self.pw_prompt = Some(prompt);
         }
@@ -346,10 +346,10 @@ impl Sanaga {
                     ui.spacing_mut().item_spacing.y = gap;
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
-                        super::chrome::site_badge(ui.painter(), pos2(ui.cursor().left() + 10.0, ui.cursor().center().y + 6.0), 9.0, site, &host_of(site));
+                        super::chrome::site_badge(ui.painter(), pos2(ui.cursor().left() + 10.0, ui.cursor().center().y + 6.0), 9.0, site, &named(site));
                         ui.add_space(26.0);
                         ui.vertical(|ui| {
-                            ui.label(RichText::new(host_of(site)).size(14.0).family(bold()).color(th.text));
+                            ui.label(RichText::new(named(site)).size(14.0).family(bold()).color(th.text));
                             // (shown on its own account's line only — it was
                             // tied to the line's number, and showed on
                             // another account once the list changed)
@@ -575,6 +575,26 @@ mod tests {
         // blob is an opaque origin, read in a small stack.
         let nested = format!("{}https://example.org/", "blob:".repeat(10_000));
         let origin = std::thread::Builder::new().stack_size(256 * 1024).spawn(move || origin_of(&nested)).unwrap().join().unwrap();
-        assert_eq!(origin, "null");
+        assert_eq!(origin, "");
+    }
+
+    /// Whatever a page gives as a user name, the question keeps its size and
+    /// names the whole site.
+    #[test]
+    fn a_user_name_never_takes_the_place_of_the_sites() {
+        let th = theme(false, false);
+        let site = "connexion.mon-compte.exemple.fr";
+        for user in ["", "prenom.nom@exemple.fr", &"a\n".repeat(60), &"\r\n\u{85}\u{b}\u{c}\t\u{2028}\u{2029}".repeat(9), "Marie\nCurie\u{2028}!", &"W".repeat(500), &"漢".repeat(40)] {
+            for width in [560.0, 700.0, 1280.0] {
+                let texts = question::texts_drawn(width, |ui| {
+                    save_question(ui, &th, site, user);
+                });
+                let (said, place) = texts.iter().max_by_key(|t| t.0.len()).unwrap();
+                assert!(said.contains(site), "{width}: {said:?}");
+                assert!(!said.contains(|c: char| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}')), "{said:?}");
+                // two lines at the most
+                assert!(place.height() < 2.5 * question::SIZE * 1.3, "{width}: {said:?} {place:?}");
+            }
+        }
     }
 }

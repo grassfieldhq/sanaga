@@ -661,8 +661,10 @@ pub fn float_window(engine: Option<&crate::page::Engine>, title: &str, url: Opti
         b.add_css_class("suggested-action");
         let (v, wn) = (view.clone(), win.clone());
         b.connect_clicked(move |_| {
-            if let Some(u) = v.uri() {
-                open_in_last_window(u.to_string());
+            // (the page it shows)
+            let page = crate::page::shown_uri(&v);
+            if !page.is_empty() {
+                open_in_last_window(page);
             }
             wn.close();
         });

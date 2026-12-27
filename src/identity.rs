@@ -94,11 +94,13 @@ fn matches(host: &str, site: &str) -> bool {
     host == site || host.ends_with(&format!(".{site}"))
 }
 
-/// The identity for a host: the person's choice, else the built-in list.
-pub fn for_host(host: &str) -> Identity {
+/// The identity for a host: the person's choice, else the built-in list. In
+/// a private tab, what was chosen in private comes first; an ordinary tab
+/// knows nothing of it.
+pub fn for_host(host: &str, private: bool) -> Identity {
     let host = host.trim_start_matches("www.");
     let built_in = || BUILT_IN.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i).unwrap_or(Identity::Auto);
-    if let Some(i) = PRIVATE.lock().ok().and_then(|c| c.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i)) {
+    if let Some(i) = PRIVATE.lock().ok().filter(|_| private).and_then(|c| c.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i)) {
         return if i == Identity::Auto { built_in() } else { i };
     }
     if let Some(i) = CHOSEN.lock().ok().and_then(|c| c.iter().find(|(s, _)| matches(host, s)).map(|(_, i)| *i)) {
@@ -322,10 +324,15 @@ mod tests {
 
     #[test]
     fn identities_and_drm_sites() {
-        assert_eq!(for_host("web.whatsapp.com"), Identity::Chrome);
-        assert_eq!(for_host("www.example.com"), Identity::Auto);
+        assert_eq!(for_host("web.whatsapp.com", false), Identity::Chrome);
+        assert_eq!(for_host("www.example.com", false), Identity::Auto);
         set_choices(vec![("example.com".into(), Identity::Firefox)]);
-        assert_eq!(for_host("shop.example.com"), Identity::Firefox);
+        assert_eq!(for_host("shop.example.com", false), Identity::Firefox);
+        // chosen in a private tab: for private tabs only, until the last closes
+        set_private("private.example", Identity::Chrome);
+        assert_eq!((for_host("private.example", true), for_host("private.example", false)), (Identity::Chrome, Identity::Auto));
+        end_private();
+        assert_eq!(for_host("private.example", true), Identity::Auto);
         set_choices(Vec::new());
         assert_eq!(drm_service("www.netflix.com"), Some("Netflix"));
         assert_eq!(drm_service("open.spotify.com"), Some("Spotify"));

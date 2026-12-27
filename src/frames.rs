@@ -391,10 +391,15 @@ fn glyph(cr: &Context, gl: Glyph, cx: f64, cy: f64, col: (f64, f64, f64)) {
 }
 
 /// Short text that fits `max` wide (with "…").
-fn fit_text(cr: &Context, text: &str, max: f64) -> String {
+/// (`site`: a site's name, which loses its beginning and not its end.)
+fn fit_text(cr: &Context, text: &str, max: f64, site: bool) -> String {
     let width = |t: &str| cr.text_extents(t).map(|e| e.x_advance()).unwrap_or(0.0);
     if width(text) <= max {
         return text.to_string();
+    }
+    if site {
+        let mut from = text.char_indices().map(|(i, _)| format!("…{}", &text[i..])).skip(1);
+        return from.find(|t| width(t) <= max).unwrap_or_else(|| "…".to_string());
     }
     let mut chars: Vec<char> = text.chars().collect();
     while !chars.is_empty() && width(&format!("{}…", chars.iter().collect::<String>())) > max {
@@ -429,8 +434,8 @@ fn draw_browser(cr: &Context, style: Style, g: &Geom, landscape: bool, page: &Pa
         cr.set_source_rgb(0.2, 0.2, 0.22);
         cr.select_font_face("Sans", gtk::cairo::FontSlant::Normal, gtk::cairo::FontWeight::Normal);
         cr.set_font_size(12.0);
-        let title = if page.title.trim().is_empty() { page.domain } else { page.title };
-        let t = fit_text(cr, title, w - 46.0);
+        let unnamed = page.title.trim().is_empty();
+        let t = fit_text(cr, if unnamed { page.domain } else { page.title }, w - 46.0, unnamed);
         cr.arc(x + 16.0, y + h / 2.0, 6.0, 0.0, 2.0 * PI);
         cr.set_source_rgb(0.75, 0.77, 0.8);
         let _ = cr.fill();
@@ -452,7 +457,7 @@ fn draw_browser(cr: &Context, style: Style, g: &Geom, landscape: bool, page: &Pa
     cr.select_font_face("Sans", gtk::cairo::FontSlant::Normal, gtk::cairo::FontWeight::Normal);
     cr.set_font_size(p.font);
     let room = pw - if p.centred { 90.0 } else { 44.0 };
-    let text = fit_text(cr, page.domain, room);
+    let text = fit_text(cr, page.domain, room, true);
     let tw = cr.text_extents(&text).map(|e| e.x_advance()).unwrap_or(0.0);
     let lock_w = if page.secure { 14.0 } else { 0.0 };
     let tx = if p.centred { px + pw / 2.0 - (tw + lock_w) / 2.0 + lock_w } else { px + 16.0 + lock_w };
@@ -788,6 +793,21 @@ mod tests {
         let below = g.page().1 + g.page().3 + 20.0;
         assert_eq!(px(pxx + pw / 2.0, below), 255, "browser bar must be drawn");
         assert!(g.page().3 < 852.0 - 54.0 - 90.0, "the page is smaller than the screen, as on the device");
+    }
+
+    #[test]
+    fn a_long_name_keeps_its_end_in_the_phone_s_bar() {
+        let surface = ImageSurface::create(gtk::cairo::Format::ARgb32, 10, 10).expect("surface");
+        let cr = Context::new(&surface).expect("context");
+        cr.set_font_size(13.0);
+        let site = "accounts.google.com.signin.v2.identifier.evil.example";
+        let seen = fit_text(&cr, site, 150.0, true);
+        assert!(seen.starts_with('…') && seen.ends_with(".evil.example"), "{seen:?}");
+        assert!(cr.text_extents(&seen).expect("width").x_advance() <= 150.0);
+        assert_eq!(fit_text(&cr, "example.com", 150.0, true), "example.com");
+        // (a title is read from its beginning)
+        let title = fit_text(&cr, "A page with a rather long title to read", 150.0, false);
+        assert!(title.starts_with("A page") && title.ends_with('…'), "{title:?}");
     }
 
     #[test]

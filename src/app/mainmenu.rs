@@ -28,7 +28,7 @@ impl Sanaga {
         let dark = self.store.settings.dark;
         let (focus, on_top) = (self.focus_mode, self.on_top);
         let editing = self.editing_text == Some(self.tabs[self.active].id);
-        let unlocked = crate::site_prefs::for_host(&host_of(&cur_url)).unlock;
+        let unlocked = crate::site_prefs::for_host(&host_of(&cur_url), self.tabs[self.active].private).unlock;
         let area = egui::Area::new(egui::Id::new("main-menu")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(pos).show(ctx, |ui| {
             Frame::new()
                 .fill(th.page)

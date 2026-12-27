@@ -332,21 +332,37 @@ fn kinds_of(path: &std::path::Path) -> Option<(String, String)> {
 /// picture, sound, video or an archive (see `guard::opens_on_click`); any
 /// other file is shown in its folder, so that nothing downloaded runs at a
 /// click.
+///
+/// It goes straight to the application the system has for the type that was
+/// just checked. (Not through xdg-open, nor GIO's "open this file", which in
+/// a Flatpak hands it to the desktop: each works the type out once more, by
+/// rules of its own.) None that shows such a file, as from inside a Flatpak,
+/// where the computer's applications are not seen: it is shown in its folder.
 pub fn open_download(path: &std::path::Path) {
-    if opens_on_click(path) {
-        open_file(path);
-    } else {
+    use gtk::gio::{self, prelude::AppInfoExt};
+    let opened = checked_kind(path).and_then(|kind| application_for(&kind)).is_some_and(|app| app.launch(&[gio::File::for_path(path)], gio::AppLaunchContext::NONE).is_ok());
+    if !opened {
         show_file(path);
     }
 }
 
-fn opens_on_click(path: &std::path::Path) -> bool {
-    kinds_of(path).is_some_and(|(kind, inside)| crate::guard::opens_on_click(path, &kind, &inside))
+/// The type of a download that opens at a click (nothing for the others).
+fn checked_kind(path: &std::path::Path) -> Option<String> {
+    kinds_of(path).filter(|(kind, inside)| crate::guard::opens_on_click(path, kind, inside)).map(|(kind, _)| kind)
 }
 
-/// Open a file with the app chosen for its kind.
-pub fn open_file(path: &std::path::Path) {
-    let _ = Command::new("xdg-open").arg(path).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+/// The application chosen for this type of file, when it is one that shows
+/// files (see `guard::takes_downloads`).
+fn application_for(kind: &str) -> Option<gtk::gio::AppInfo> {
+    use gtk::gio::prelude::AppInfoExt;
+    let app = gtk::gio::AppInfo::default_for_type(kind, false)?;
+    let me = std::env::current_exe().ok().and_then(|p| Some(p.file_name()?.to_string_lossy().to_string())).unwrap_or_default();
+    crate::guard::takes_downloads(&app.commandline()?.to_string_lossy(), &me).then_some(app)
+}
+
+/// Open a folder in the file manager.
+pub fn open_folder(dir: &std::path::Path) {
+    let _ = Command::new("xdg-open").arg(dir).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
 }
 
 /// Show a file in the file manager, chosen in its folder (the freedesktop
@@ -357,7 +373,7 @@ pub fn show_file(path: &std::path::Path) {
     let folder = path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| path.to_path_buf());
     let uri = gtk::gio::prelude::FileExt::uri(&gtk::gio::File::for_path(path)).to_string();
     gtk::gio::bus_get(gtk::gio::BusType::Session, None::<&gtk::gio::Cancellable>, move |bus| {
-        let Ok(bus) = bus else { return open_file(&folder) };
+        let Ok(bus) = bus else { return open_folder(&folder) };
         bus.call(
             Some("org.freedesktop.FileManager1"),
             "/org/freedesktop/FileManager1",
@@ -370,7 +386,7 @@ pub fn show_file(path: &std::path::Path) {
             None::<&gtk::gio::Cancellable>,
             move |answer| {
                 if answer.is_err() {
-                    open_file(&folder);
+                    open_folder(&folder);
                 }
             },
         );
@@ -505,10 +521,11 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("sanaga-opens-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
+        let opens_on_click = |path: &std::path::Path| super::checked_kind(path).is_some();
         let opens = |name: &str, content: &[u8]| {
             let path = dir.join(name);
             std::fs::write(&path, content).unwrap();
-            super::opens_on_click(&path)
+            opens_on_click(&path)
         };
         let pdf = b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n1 0 obj\n".as_slice();
         let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x02\0\0\0".as_slice();
@@ -529,9 +546,86 @@ mod tests {
         // a link, a folder, a file that may run: never opened either
         std::os::unix::fs::symlink(dir.join("rapport.pdf"), dir.join("lien.pdf")).unwrap();
         std::fs::create_dir(dir.join("dossier.pdf")).unwrap();
-        assert!(!super::opens_on_click(&dir.join("lien.pdf")) && !super::opens_on_click(&dir.join("dossier.pdf")));
+        assert!(!opens_on_click(&dir.join("lien.pdf")) && !opens_on_click(&dir.join("dossier.pdf")));
         std::fs::set_permissions(dir.join("rapport.pdf"), std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert!(!super::opens_on_click(&dir.join("rapport.pdf")));
+        assert!(!opens_on_click(&dir.join("rapport.pdf")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A Java program under the name of an archive or of a document: other
+    /// tools name it by what they find in it, the system by its name.
+    const JAR: &[u8] = b"PK\x03\x04\x14\0\x08\x08\x08\0\0\0\x21\0\0\0\0\0\0\0\0\0\0\0\0\0\x09\0\x04\0META-INF/\xfe\xca\0\0";
+
+    /// (Started by the test after it, in a session that has its own
+    /// applications: GIO reads the session's folders once per process.)
+    #[test]
+    #[ignore = "run by a_download_opens_with_the_application_of_its_checked_type"]
+    fn in_a_session_of_its_own() {
+        let Some(dir) = std::env::var_os("SANAGA_TEST_SESSION").map(PathBuf::from) else { return };
+        let app = |kind: &str| application_for(kind).and_then(|a| gtk::gio::prelude::AppInfoExt::id(&a)).map(|id| id.to_string());
+        assert_eq!(app("application/zip").as_deref(), Some("viewer.desktop"));
+        assert_eq!(app("application/pdf").as_deref(), Some("viewer.desktop"));
+        // (chosen for that type, but not for a download; and a type without any)
+        for kind in ["application/java-archive", "text/plain", "image/png", "audio/mpeg", "text/csv", "application/x-lz4"] {
+            assert_eq!(app(kind), None, "{kind}");
+        }
+        for name in ["photos.zip", "report.docx"] {
+            let path = dir.join(name);
+            std::fs::write(&path, JAR).unwrap();
+            open_download(&path);
+            let told = dir.join("opened");
+            let since = std::time::Instant::now();
+            while !told.exists() && since.elapsed().as_secs() < 20 {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            assert_eq!(std::fs::read_to_string(&told).unwrap_or_default(), format!("viewer {}\n", path.display()));
+            std::fs::remove_file(&told).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_download_opens_with_the_application_of_its_checked_type() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("sanaga-session-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let entries = dir.join("data/applications");
+        for d in [&entries, &dir.join("bin"), &dir.join("config"), &dir.join("system")] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        // the system's list of types, and none of its applications
+        std::os::unix::fs::symlink("/usr/share/mime", dir.join("system/mime")).unwrap();
+        let mut chosen = String::from("[Default Applications]\n");
+        for (name, kinds) in [
+            ("viewer", &["application/zip", "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"][..]),
+            ("java", &["application/java-archive", "application/x-java-archive"]),
+            ("sh", &["text/plain", "text/csv"]),
+            ("sanaga", &["image/png"]),
+            ("wine", &["audio/mpeg"]),
+        ] {
+            // each stand-in only writes that it was called, and with what
+            let program = dir.join("bin").join(name);
+            std::fs::write(&program, format!("#!/bin/sh\necho \"{name} $*\" > \"{0}/new\" && mv \"{0}/new\" \"{0}/opened\"\n", dir.display())).unwrap();
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let list: String = kinds.iter().map(|k| format!("{k};")).collect();
+            std::fs::write(entries.join(format!("{name}.desktop")), format!("[Desktop Entry]\nType=Application\nName={name}\nExec={} %f\nMimeType={list}\n", program.display())).unwrap();
+            kinds.iter().for_each(|k| chosen.push_str(&format!("{k}={name}.desktop\n")));
+        }
+        std::fs::write(dir.join("config/mimeapps.list"), chosen).unwrap();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["desktop::tests::in_a_session_of_its_own", "--exact", "--ignored"])
+            .env("SANAGA_TEST_SESSION", &dir)
+            .env("HOME", &dir)
+            .env("XDG_DATA_HOME", dir.join("data"))
+            .env("XDG_CONFIG_HOME", dir.join("config"))
+            .env("XDG_DATA_DIRS", dir.join("system"))
+            .env("XDG_CONFIG_DIRS", dir.join("system"))
+            .env("XDG_CURRENT_DESKTOP", "Test")
+            .env("WAYLAND_DISPLAY", "none")
+            .env_remove("DISPLAY")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

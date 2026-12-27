@@ -1072,8 +1072,6 @@ impl Sanaga {
         let extensions = self.extensions_kept();
         let ext_on = self.store.extensions_on.clone();
         let mobile_on = self.tb("mobile");
-        let confirm_key = egui::Id::new("settings-confirm-delete");
-        let confirm_del: Option<(String, f64)> = ui.ctx().data(|d| d.get_temp(confirm_key));
         let keyring_ok = self.keyring_ok();
         // what the pages reached from here hold, to find them by it
         let mut site_words: Vec<String> = permissions.iter().map(|p| p.0.clone()).chain(crate::site_prefs::all().into_iter().map(|s| s.0)).chain(self.store.site_zoom.keys().cloned()).collect();
@@ -1083,15 +1081,14 @@ impl Sanaga {
         // (the other profiles' folder names; the first of the list is the main profile)
         let profile_words: Vec<String> = self.profiles_kept().iter().skip(1).map(|p| p.key.clone()).collect();
         let restorable = self.store.settings.differs_from_origin(self.settings_section.slug());
-        let now = ui.input(|i| i.time);
-        let confirm_clear = self.settings_confirm.is_some_and(|t| now - t < 4.0);
+        let clear_id = egui::Id::new("settings-clear-history");
+        let confirm_clear = super::chrome::asks_again(ui.ctx(), clear_id);
         let key_input = &mut self.ai_key_input;
         let sync_phrase = &mut self.sync_phrase_input;
         let profile_key = self.store.profile.clone();
         let st = &mut self.store.settings;
         let show = Shown { section, query: &query };
         let mut any = false;
-        let mut ask_confirm = false;
 
         // ---------------- General ----------------
         if show.shows(Section::General, tr("Navigateur par défaut"), &[]) {
@@ -1564,7 +1561,7 @@ impl Sanaga {
             if !permissions.is_empty() {
                 group(ui, th, tr("Autorisations des sites"), |ui, rows| {
                     for (site, kind, allowed) in &permissions {
-                        rows.row(ui, &host_of(site), super::plus::kind_label(kind), false, |ui| {
+                        rows.row(ui, &named(site), super::plus::kind_label(kind), false, |ui| {
                             if small_icon_button(ui, th, Icon::Close, tr("Oublier ce choix")) {
                                 acts.push(Act::SetPermission(site.clone(), kind.clone(), None));
                             }
@@ -1612,12 +1609,9 @@ impl Sanaga {
                 }
                 rows.row(ui, tr("Historique de navigation"), "", false, |ui| {
                     let (text, col) = if confirm_clear { (tr("Confirmer l’effacement"), Color32::from_rgb(0xC0, 0x30, 0x2A)) } else { (tr("Effacer…"), th.text) };
-                    if ui.add(egui::Button::new(RichText::new(text).color(if confirm_clear { Color32::WHITE } else { col })).fill(if confirm_clear { col } else { th.track })).clicked() {
-                        if confirm_clear {
-                            acts.push(Act::ClearHistory);
-                        } else {
-                            ask_confirm = true;
-                        }
+                    let button = egui::Button::new(RichText::new(text).color(if confirm_clear { Color32::WHITE } else { col })).fill(if confirm_clear { col } else { th.track });
+                    if ui.add(button).clicked() && super::chrome::clicked_again(ui.ctx(), clear_id) {
+                        acts.push(Act::ClearHistory);
                     }
                 });
             });
@@ -1662,7 +1656,7 @@ impl Sanaga {
                 group(ui, th, tr("Comptes enregistrés"), |ui, rows| {
                     for (i, (site, user)) in login_list.iter().take(shown).enumerate() {
                         let who = if user.is_empty() { tr("(sans identifiant)").to_string() } else { user.clone() };
-                        rows.row(ui, &host_of(site), &who, false, |ui| {
+                        rows.row(ui, &named(site), &who, false, |ui| {
                             if small_icon_button(ui, th, Icon::Close, tr("Supprimer")) {
                                 acts.push(Act::DeletePassword(i));
                             }
@@ -1791,18 +1785,20 @@ impl Sanaga {
                     let mut on = ext_on.contains(&e.id);
                     let sub = if e.builtin { tr("Intégrée à Sanaga").to_string() } else { e.description.clone() };
                     let id = e.id.clone();
-                    let confirming = confirm_del.as_ref().is_some_and(|(cid, t)| *cid == id && now - t < 4.0);
+                    let ask_id = egui::Id::new(("settings-extension", &id));
+                    let confirming = super::chrome::asks_again(ui.ctx(), ask_id);
                     let mut toggled = false;
                     let resp = rows.row(ui, &e.name, &sub, false, |ui| {
                         toggled = switch(ui, th, &mut on);
                         if !e.builtin {
                             ui.add_space(6.0);
                             if confirming {
-                                if ui.add(egui::Button::new(RichText::new(tr("Confirmer")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC0, 0x30, 0x2A))).clicked() {
+                                let sure = egui::Button::new(RichText::new(tr("Confirmer")).color(Color32::WHITE)).fill(Color32::from_rgb(0xC0, 0x30, 0x2A));
+                                if ui.add(sure).clicked() && super::chrome::clicked_again(ui.ctx(), ask_id) {
                                     acts.push(Act::DeleteExt(id.clone()));
                                 }
                             } else if small_icon_button(ui, th, Icon::Close, tr("Supprimer l’extension")) {
-                                ui.ctx().data_mut(|d| d.insert_temp(confirm_key, (id.clone(), now)));
+                                super::chrome::clicked_again(ui.ctx(), ask_id);
                             }
                         }
                     });
@@ -1979,8 +1975,7 @@ impl Sanaga {
         // back to how Sanaga comes, one category at a time (asked twice)
         if query.is_empty() && restorable {
             let confirm_id = egui::Id::new(("settings-restore", section.slug()));
-            let asked: Option<f64> = ui.ctx().data(|d| d.get_temp(confirm_id));
-            let sure = asked.is_some_and(|t| now - t < 5.0);
+            let sure = super::chrome::asks_again(ui.ctx(), confirm_id);
             ui.add_space(8.0);
             group(ui, th, "", |ui, rows| {
                 let sub = if sure {
@@ -1988,14 +1983,9 @@ impl Sanaga {
                 } else {
                     tr("Vos données (favoris, mots de passe, coordonnées, langue) ne sont pas touchées.")
                 };
-                if rows.action(ui, &tf("Rétablir les réglages d’origine : {}", &[&section.label()]), sub, if sure { tr("Confirmer") } else { tr("Rétablir") }) {
-                    if sure {
-                        ui.ctx().data_mut(|d| d.remove::<f64>(confirm_id));
-                        acts.push(Act::Restore(section));
-                    } else {
-                        ui.ctx().data_mut(|d| d.insert_temp(confirm_id, now));
-                        ui.ctx().request_repaint_after(std::time::Duration::from_secs(5));
-                    }
+                let clicked = rows.action(ui, &tf("Rétablir les réglages d’origine : {}", &[&section.label()]), sub, if sure { tr("Confirmer") } else { tr("Rétablir") });
+                if clicked && super::chrome::clicked_again(ui.ctx(), confirm_id) {
+                    acts.push(Act::Restore(section));
                 }
             });
         }
@@ -2004,9 +1994,6 @@ impl Sanaga {
             ui.vertical_centered(|ui| {
                 ui.label(RichText::new(tr("Aucun réglage ne correspond à votre recherche.")).color(th.sub));
             });
-        }
-        if ask_confirm {
-            self.settings_confirm = Some(now);
         }
         if changed {
             crate::i18n::set_language(&self.store.settings.language);
@@ -2032,7 +2019,6 @@ impl Sanaga {
                 Act::ClearHistory => {
                     self.store.clear_history();
                     self.visited.clear();
-                    self.settings_confirm = None;
                     self.notice = Some((tr("Historique effacé.").into(), self.ctx.input(|i| i.time)));
                 }
                 Act::SyncNow => self.sync_now(),

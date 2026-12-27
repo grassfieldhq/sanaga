@@ -48,7 +48,7 @@ fn list_row(ui: &mut Ui, th: &Theme, url: &str, title: &str, meta: &str, go: &mu
     let p = ui.painter().with_clip_rect(clip);
     let t = if title.is_empty() { url } else { title };
     let g = p.fit(pos2(clip.left(), r.center().y), Align2::LEFT_CENTER, t, FontId::proportional(14.0), th.text);
-    p.fit(pos2(g.right() + 10.0, r.center().y), Align2::LEFT_CENTER, site_label(url), FontId::proportional(12.5), th.sub);
+    p.fit_site(pos2(g.right() + 10.0, r.center().y), Align2::LEFT_CENTER, url, FontId::proportional(12.5), th.sub);
     if !meta.is_empty() {
         ui.painter().text(pos2(right - 4.0, r.center().y), Align2::RIGHT_CENTER, meta, FontId::proportional(12.0), th.sub);
     }
@@ -616,7 +616,7 @@ impl Sanaga {
             };
             ui.label(RichText::new(title).size(24.0).family(bold()).color(th.text));
             ui.add_space(6.0);
-            ui.label(RichText::new(host_of(&url)).size(15.0).color(th.sub));
+            ui.label(RichText::new(page_name(&url)).size(15.0).color(th.sub));
             ui.add_space(6.0);
             let m = if msg.is_empty() { tr("Cliquez sur Actualiser pour ouvrir cette page.") } else { msg };
             ui.set_max_width(560.0);

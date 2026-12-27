@@ -1501,3 +1501,10 @@ Importé depuis {} : {}, {}, {}.	Importado desde {}: {}, {}, {}.
 {} ligne · {}	{} línea · {}
 Traduction en {} avec {}… ({} partie faite)	Traduciendo al {} con {}… ({} parte hecha)
 Pages actives : {} sur {} onglet	Páginas activas: {} de {} pestaña
+Page sans titre	Página sin título
+Connexion chiffrée	Conexión cifrada
+La connexion à ce site est chiffrée.	La conexión con este sitio está cifrada.
+Certificat non valide	Certificado no válido
+Le certificat de ce site n’est pas valide : vous avez choisi de continuer.	El certificado de este sitio no es válido: usted eligió continuar.
+Non sécurisé	No seguro
+La connexion à ce site n’est pas chiffrée (http) : ce que vous y écrivez peut être lu en chemin.	La conexión con este sitio no está cifrada (http): lo que escriba en él puede leerse por el camino.

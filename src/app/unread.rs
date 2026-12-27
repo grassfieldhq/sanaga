@@ -43,7 +43,7 @@ impl Sanaga {
                 }
                 if ui.button(tr("Ouvrir le dossier")).clicked() {
                     if let Some(dir) = self.store.data_dir() {
-                        crate::desktop::open_file(dir);
+                        crate::desktop::open_folder(dir);
                     }
                 }
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {

@@ -1501,3 +1501,10 @@ Importé depuis {} : {}, {}, {}.	Imported from {}: {}, {}, {}.
 {} ligne · {}	{} line · {}
 Traduction en {} avec {}… ({} partie faite)	Translating into {} with {}… ({} part done)
 Pages actives : {} sur {} onglet	Running pages: {} of {} tab
+Page sans titre	Untitled page
+Connexion chiffrée	Encrypted connection
+La connexion à ce site est chiffrée.	The connection to this site is encrypted.
+Certificat non valide	Invalid certificate
+Le certificat de ce site n’est pas valide : vous avez choisi de continuer.	This site’s certificate is not valid: you chose to go on.
+Non sécurisé	Not secure
+La connexion à ce site n’est pas chiffrée (http) : ce que vous y écrivez peut être lu en chemin.	The connection to this site is not encrypted (http): what you type there can be read on the way.

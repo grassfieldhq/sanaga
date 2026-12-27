@@ -1506,3 +1506,10 @@ Importé depuis {} : {}, {}, {}.⟂Imported from {}: {}, {}, {}.⟂Importado de
 {} ligne · {}⟂{} line · {}⟂{} línea · {}⟂{} linha · {}⟂{} Zeile · {}
 Traduction en {} avec {}… ({} partie faite)⟂Translating into {} with {}… ({} part done)⟂Traduciendo al {} con {}… ({} parte hecha)⟂A traduzir para {} com {}… ({} parte feita)⟂Übersetzung auf {} mit {}… ({} Teil fertig)
 Pages actives : {} sur {} onglet⟂Running pages: {} of {} tab⟂Páginas activas: {} de {} pestaña⟂Páginas ativas: {} de {} separador⟂Aktive Seiten: {} von {} Tab
+Page sans titre⟂Untitled page⟂Página sin título⟂Página sem título⟂Seite ohne Titel
+Connexion chiffrée⟂Encrypted connection⟂Conexión cifrada⟂Ligação cifrada⟂Verschlüsselte Verbindung
+La connexion à ce site est chiffrée.⟂The connection to this site is encrypted.⟂La conexión con este sitio está cifrada.⟂A ligação a este site é cifrada.⟂Die Verbindung zu dieser Website ist verschlüsselt.
+Certificat non valide⟂Invalid certificate⟂Certificado no válido⟂Certificado inválido⟂Ungültiges Zertifikat
+Le certificat de ce site n’est pas valide : vous avez choisi de continuer.⟂This site’s certificate is not valid: you chose to go on.⟂El certificado de este sitio no es válido: usted eligió continuar.⟂O certificado deste site não é válido: escolheu continuar.⟂Das Zertifikat dieser Website ist ungültig: Sie haben entschieden fortzufahren.
+Non sécurisé⟂Not secure⟂No seguro⟂Não seguro⟂Nicht sicher
+La connexion à ce site n’est pas chiffrée (http) : ce que vous y écrivez peut être lu en chemin.⟂The connection to this site is not encrypted (http): what you type there can be read on the way.⟂La conexión con este sitio no está cifrada (http): lo que escriba en él puede leerse por el camino.⟂A ligação a este site não é cifrada (http): o que lá escrever pode ser lido pelo caminho.⟂Die Verbindung zu dieser Website ist nicht verschlüsselt (http): Was Sie dort eingeben, kann unterwegs mitgelesen werden.

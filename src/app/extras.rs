@@ -83,6 +83,9 @@ impl Sanaga {
             return None;
         }
         let host = host_of(&u);
+        if host.is_empty() {
+            return None;
+        }
         let exe = std::env::current_exe().ok()?;
         let dir = std::env::var_os("XDG_DATA_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/share")))?.join("applications");
         std::fs::create_dir_all(&dir).ok()?;
@@ -159,7 +162,6 @@ impl Sanaga {
         let now = ctx.input(|i| i.time);
         let copied = now - self.share_copied_at < 2.0;
         let dark = self.store.settings.dark;
-        let host = host_of(&url);
         let area = egui::Area::new(egui::Id::new("share-pop")).order(egui::Order::Foreground).pivot(pivot).fixed_pos(pos).show(ctx, |ui| {
             Frame::new()
                 .fill(th.page)
@@ -178,8 +180,8 @@ impl Sanaga {
                     site_badge(ui.painter(), tile.center(), 11.0, &url, &title);
                     let clip = Rect::from_min_max(pos2(tile.right() + 12.0, head.top()), head.max);
                     let p = ui.painter().with_clip_rect(clip);
-                    p.fit(pos2(clip.left(), head.top() + 13.0), Align2::LEFT_CENTER, if title.is_empty() { &host } else { &title }, FontId::new(14.5, bold()), th.text);
-                    p.fit(pos2(clip.left(), head.top() + 33.0), Align2::LEFT_CENTER, &host, FontId::proportional(12.5), th.sub);
+                    p.fit_name(pos2(clip.left(), head.top() + 13.0), Align2::LEFT_CENTER, &url, &title, FontId::new(14.5, bold()), th.text);
+                    p.fit_site(pos2(clip.left(), head.top() + 33.0), Align2::LEFT_CENTER, &url, FontId::proportional(12.5), th.sub);
                     ui.add_space(12.0);
                     // the link and Copy
                     let (lr, _) = ui.allocate_exact_size(vec2(iw, 36.0), Sense::hover());
