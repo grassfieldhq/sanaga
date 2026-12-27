@@ -72,6 +72,9 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/site.grassfield.Sanaga/LICENSE
       # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
       - install -Dm644 assets/FONTS-LICENSE.md /app/share/licenses/site.grassfield.Sanaga/FONTS-LICENSE.md
+      # the notices of the libraries built into the program
+      - CARGO_NET_OFFLINE=true python3 tools/notices.py --target "$(rustc -vV | sed -n 's/host: //p')"
+      - install -Dm644 target/THIRD-PARTY-NOTICES.txt /app/share/licenses/site.grassfield.Sanaga/THIRD-PARTY-NOTICES.txt
     sources:
       - type: dir
         path: ../..

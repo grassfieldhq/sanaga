@@ -48,6 +48,8 @@ assets = [
     ["LICENSE", "usr/share/doc/sanaga/", "644"],
     # the notice of the fonts built into the program (OFL 1.1 asks for it in every copy)
     ["assets/FONTS-LICENSE.md", "usr/share/doc/sanaga/", "644"],
+    # the notices of the libraries built into the program (`python3 tools/notices.py` first)
+    ["target/THIRD-PARTY-NOTICES.txt", "usr/share/doc/sanaga/", "644"],
 ]
 
 # Fedora package (`cargo generate-rpm`, after `cargo build --release`): the
@@ -62,6 +64,7 @@ assets = [
     { source = "packaging/site.grassfield.Sanaga.metainfo.xml", dest = "/usr/share/metainfo/site.grassfield.Sanaga.metainfo.xml", mode = "644" },
     { source = "LICENSE", dest = "/usr/share/licenses/sanaga/LICENSE", mode = "644", doc = true },
     { source = "assets/FONTS-LICENSE.md", dest = "/usr/share/licenses/sanaga/FONTS-LICENSE.md", mode = "644", doc = true },
+    { source = "target/THIRD-PARTY-NOTICES.txt", dest = "/usr/share/licenses/sanaga/THIRD-PARTY-NOTICES.txt", mode = "644", doc = true },
     { source = "README.md", dest = "/usr/share/doc/sanaga/README.md", mode = "644", doc = true },
 ]
 
